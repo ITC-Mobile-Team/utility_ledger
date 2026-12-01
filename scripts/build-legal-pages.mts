@@ -92,6 +92,9 @@ const embedPalette = (palette: (typeof colors)['light']) =>
   `--surface: ${palette.surface}; --text: ${palette.ink}; --muted: ${palette.muted}; ` +
   `--line: ${palette.line}; --accent-soft: ${palette.purpleSoft}; --accent: ${palette.purpleInk};`;
 
+// @supports нижче — лише iOS (WebKit з touch-callout): база — Dynamic Type
+// (17 pt за стандартного розміру), текст — 15/17 від неї. Коментар поза CSS,
+// щоб у HTML англійських сторінок не було українського тексту.
 const EMBED_STYLE = `
 :root[data-embed][data-theme=light] { color-scheme: light; ${embedPalette(colors.light)} }
 :root[data-embed][data-theme=dark] { color-scheme: dark; ${embedPalette(colors.dark)} }
@@ -104,7 +107,6 @@ const EMBED_STYLE = `
 [data-embed] h2 { font-size: 1.133em; line-height: 1.3; margin: 18px 0 12px; }
 [data-embed] li { margin: 0 0 12px; }
 @supports (font: -apple-system-body) and (-webkit-touch-callout: none) {
-  /* Лише iOS (WebKit з touch-callout): база — Dynamic Type (17 pt за стандартного розміру), текст — 15/17 від неї */
   :root[data-embed] { font: -apple-system-body; }
   [data-embed] body { font-size: 0.882rem; line-height: 1.6; }
 }
@@ -238,8 +240,18 @@ const supportPage = (content: LegalSiteContent): Page => {
 
 const pagesFor = (content: LegalSiteContent) => [
   supportPage(content),
-  documentPage(content, 'privacy.html', content.privacy, content.descriptions.privacy),
-  documentPage(content, 'terms.html', content.terms, content.descriptions.terms),
+  documentPage(
+    content,
+    'privacy.html',
+    content.privacy,
+    content.descriptions.privacy,
+  ),
+  documentPage(
+    content,
+    'terms.html',
+    content.terms,
+    content.descriptions.terms,
+  ),
 ];
 
 // Мовні версії документа мають однакову структуру: та сама кількість розділів,
