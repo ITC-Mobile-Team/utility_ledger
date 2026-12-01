@@ -12,6 +12,7 @@ import {
   termsOfUse,
   type LegalDocumentContent,
 } from '../src/constants/legal.ts';
+import { colors } from '../src/constants/colors.ts';
 
 const outDir = join(dirname(fileURLToPath(import.meta.url)), '..', 'legal');
 
@@ -74,16 +75,55 @@ footer { text-align: center; color: var(--muted); font-size: 13px; margin-top: 2
 .links a { display: block; padding: 14px 0; font-weight: 600; text-decoration: none; }
 `;
 
-type Page = { file: string; title: string; body: string; description: string };
+// Режим застосунку (?embed=1&theme=light|dark): екран документа показує сторінку
+// у WebView під своїм навбаром — без шапки, навігації й футера сайту, з прозорим
+// фоном і кольорами застосунку. Контракт — specs/015-legal-web-pages/contracts/embed-page.md
+const EMBED_SCRIPT = `(function () {
+  var params = new URLSearchParams(location.search);
+  if (params.get('embed') !== '1') return;
+  var root = document.documentElement;
+  root.setAttribute('data-embed', '');
+  root.setAttribute('data-theme', params.get('theme') === 'dark' ? 'dark' : 'light');
+})();`;
 
-const layout = ({ title, body, description }: Page) => `<!doctype html>
+const embedPalette = (palette: (typeof colors)['light']) =>
+  `--surface: ${palette.surface}; --text: ${palette.ink}; --muted: ${palette.muted}; ` +
+  `--line: ${palette.line}; --accent-soft: ${palette.purpleSoft}; --accent: ${palette.purpleInk};`;
+
+const EMBED_STYLE = `
+:root[data-embed][data-theme=light] { color-scheme: light; ${embedPalette(colors.light)} }
+:root[data-embed][data-theme=dark] { color-scheme: dark; ${embedPalette(colors.dark)} }
+[data-embed] body { background: transparent; font-size: 15px; line-height: 24px; }
+[data-embed] header, [data-embed] nav, [data-embed] footer { display: none; }
+[data-embed] main { max-width: none; margin: 0; padding: 0; }
+[data-embed] .card { box-shadow: none; border-radius: 22px; padding: 22px 20px; }
+[data-embed] .badge { font-size: 12px; line-height: 16px; padding: 4px 10px; }
+[data-embed] .intro { margin: 12px 0 0; }
+[data-embed] h2 { font-size: 1.133em; line-height: 1.3; margin: 18px 0 12px; }
+[data-embed] li { margin: 0 0 12px; }
+@supports (font: -apple-system-body) and (-webkit-touch-callout: none) {
+  /* Лише iOS (WebKit з touch-callout): база — Dynamic Type (17 pt за стандартного розміру), текст — 15/17 від неї */
+  :root[data-embed] { font: -apple-system-body; }
+  [data-embed] body { font-size: 0.882rem; line-height: 1.6; }
+}
+`;
+
+type Page = {
+  file: string;
+  title: string;
+  body: string;
+  description: string;
+  embed?: boolean;
+};
+
+const layout = ({ title, body, description, embed }: Page) => `<!doctype html>
 <html lang="uk">
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>${escape(title)} — ${LEGAL_APP_NAME}</title>
 <meta name="description" content="${escape(description)}">
-<style>${STYLE}</style>
+${embed ? `<script>${EMBED_SCRIPT}</script>\n` : ''}<style>${STYLE}${embed ? EMBED_STYLE : ''}</style>
 </head>
 <body>
 ${body}
@@ -120,6 +160,7 @@ ${body}${items}
     file,
     title: doc.title,
     description,
+    embed: true,
     body: `<header><div class="wrap">
 <p class="app"><a href="index.html">${LEGAL_APP_NAME}</a></p>
 <h1>${escape(doc.title)}</h1>
