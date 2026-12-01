@@ -123,7 +123,7 @@ description: "Task list for 015-legal-web-pages"
 - [X] T025 Створити `.claude/skills/ui-check/flows/legal.flow` за форматом наявних `.flow` (див. `profile.flow`, `sign-out.flow`): профіль → `profile.privacy` → `privacy.web` → `navigationBar.back` → `profile.terms` → `terms.web` → назад; прогнати його через `ui-check`
 - [ ] T026 Пройти сценарії 5–8 з [quickstart.md](quickstart.md): тема без білого кадру (покадровий запис), найбільший системний шрифт без горизонтальної прокрутки (iOS і Android), Android-емулятор — сценарії 1, 3, 5, 6 вручну; знайдені проблеми виправити в `src/views/legal/legal-web-document.tsx` або `scripts/build-legal-pages.mts`
 - [ ] T027 У `specs/015-legal-web-pages/spec.md` поставити **Status**: Implemented і коротко підсумувати українською, що змінилося
-- [ ] T028 Запустити `npx expo lint` і `npx tsc --noEmit`, виправити всі помилки
+- [X] T028 Запустити `npx expo lint` і `npx tsc --noEmit`, виправити всі помилки
 
 ---
 
