@@ -129,7 +129,8 @@
         }
       ],
       "./plugins/with-gradle-memory",
-      "./plugins/with-force-dark-disabled"
+      "./plugins/with-force-dark-disabled",
+      "expo-localization"
     ],
     "experiments": {
       "typedRoutes": true,
