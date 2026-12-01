@@ -1,0 +1,26 @@
+# Документи з екрана входу (specs/015-legal-web-pages US2a, specs/016-legal-pages-english T025): «умови» й
+# «політику приватності» під кнопками входу відкривають той самий екран документа, «Назад» — на екран входу.
+# Потрібно вийти з акаунта (група (auth) закрита Stack.Protected для тих, хто увійшов) і мережа.
+# Мова документа — мова пристрою: для англійської запустити з `launch -AppleLanguages (en)`, мову
+# підтверджує журнал сервера сторінок (GET /uk/terms.html чи /terms.html) або скріншот.
+# Посилання з пробілом у назві — через `role=other&label~=…`: селектор розбивається по пробілу.
+# Запуск з кореня проєкту (локальні сторінки — див. legal.flow):
+# UI_METRO=http://localhost:8082 .claude/skills/ui-check/scripts/ui run .claude/skills/ui-check/flows/legal-signin.flow
+launch
+tap id=welcome.signIn
+see Вхід і реєстрація
+tap label=умови
+wait id=signIn.terms.screen
+see Умови використання
+gone id=signIn.terms.loading timeout=5
+check id=signIn.terms.web
+tap id=navigationBar.back
+see Вхід і реєстрація
+tap role=other&label~=приватності
+wait id=signIn.privacy.screen
+see Політика конфіденційності
+gone id=signIn.privacy.loading timeout=5
+check id=signIn.privacy.web
+tap id=navigationBar.back
+see Вхід і реєстрація
+check id=signIn.apple
