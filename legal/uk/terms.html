@@ -1,0 +1,140 @@
+<!doctype html>
+<html lang="uk">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Умови використання — Utility Ledger</title>
+<meta name="description" content="Правила користування застосунком Utility Ledger.">
+<link rel="alternate" hreflang="en" href="https://itc-mobile-team.github.io/utility_ledger/terms.html">
+<link rel="alternate" hreflang="uk" href="https://itc-mobile-team.github.io/utility_ledger/uk/terms.html">
+<link rel="alternate" hreflang="x-default" href="https://itc-mobile-team.github.io/utility_ledger/terms.html">
+<script>(function () {
+  var params = new URLSearchParams(location.search);
+  if (params.get('embed') !== '1') return;
+  var root = document.documentElement;
+  root.setAttribute('data-embed', '');
+  root.setAttribute('data-theme', params.get('theme') === 'dark' ? 'dark' : 'light');
+})();</script>
+<style>
+:root {
+  color-scheme: light dark;
+  --bg: #f4f5fa; --surface: #ffffff; --text: #14213a; --muted: #5b6478;
+  --accent: #6b4fd8; --accent-soft: #ece8fb; --hero: #14213a; --line: #e3e5ee;
+}
+@media (prefers-color-scheme: dark) {
+  :root {
+    --bg: #0d1424; --surface: #18213a; --text: #eef1f8; --muted: #a3abc0;
+    --accent: #b7a6ff; --accent-soft: #2b2650; --hero: #0a1020; --line: #28324d;
+  }
+}
+* { box-sizing: border-box; }
+body {
+  margin: 0; background: var(--bg); color: var(--text);
+  font: 16px/1.6 -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
+  -webkit-text-size-adjust: 100%;
+}
+header { background: var(--hero); color: #fff; padding: 40px 20px 72px; }
+header .wrap { max-width: 760px; margin: 0 auto; }
+.app { margin: 0 0 8px; font-size: 14px; letter-spacing: .08em; text-transform: uppercase; opacity: .7; }
+.app a { color: inherit; text-decoration: none; }
+h1 { margin: 0; font-size: clamp(28px, 6vw, 40px); line-height: 1.15; }
+main { max-width: 760px; margin: -48px auto 0; padding: 0 16px 48px; }
+.card { background: var(--surface); border-radius: 22px; padding: 28px 24px; box-shadow: 0 8px 30px rgba(20, 33, 58, .08); }
+.badge { display: inline-block; background: var(--accent-soft); color: var(--accent); font-weight: 600; font-size: 14px; border-radius: 999px; padding: 4px 12px; }
+.intro { color: var(--muted); margin: 16px 0 8px; }
+h2 { font-size: 19px; margin: 28px 0 8px; line-height: 1.3; }
+p, li { color: var(--muted); }
+p { margin: 0 0 8px; }
+ul { margin: 0; padding-left: 22px; }
+li { margin: 6px 0; }
+a { color: var(--accent); overflow-wrap: anywhere; }
+nav { display: flex; flex-wrap: wrap; gap: 8px 20px; margin-top: 24px; font-size: 15px; }
+footer { text-align: center; color: var(--muted); font-size: 13px; margin-top: 24px; }
+.links { list-style: none; padding: 0; margin: 16px 0 0; }
+.links li { margin: 0; border-top: 1px solid var(--line); }
+.links a { display: block; padding: 14px 0; font-weight: 600; text-decoration: none; }
+
+:root[data-embed][data-theme=light] { color-scheme: light; --surface: #FFFFFF; --text: #0F1B2D; --muted: #566173; --line: #E2E6EC; --accent-soft: #EFE8F8; --accent: #5A2E88; }
+:root[data-embed][data-theme=dark] { color-scheme: dark; --surface: #222327; --text: #F2F3F5; --muted: #A3A9B3; --line: #34363C; --accent-soft: rgba(160,120,220,0.18); --accent: #C3A2EE; }
+[data-embed] body { background: transparent; font-size: 15px; line-height: 24px; }
+[data-embed] header, [data-embed] nav, [data-embed] footer { display: none; }
+[data-embed] main { max-width: none; margin: 0; padding: 0; }
+[data-embed] .card { box-shadow: none; border-radius: 22px; padding: 22px 20px; }
+[data-embed] .badge { font-size: 12px; line-height: 16px; padding: 4px 10px; }
+[data-embed] .intro { margin: 12px 0 0; }
+[data-embed] h2 { font-size: 1.133em; line-height: 1.3; margin: 18px 0 12px; }
+[data-embed] li { margin: 0 0 12px; }
+@supports (font: -apple-system-body) and (-webkit-touch-callout: none) {
+  /* Лише iOS (WebKit з touch-callout): база — Dynamic Type (17 pt за стандартного розміру), текст — 15/17 від неї */
+  :root[data-embed] { font: -apple-system-body; }
+  [data-embed] body { font-size: 0.882rem; line-height: 1.6; }
+}
+</style>
+</head>
+<body>
+<header><div class="wrap">
+<p class="app"><a href="index.html">Utility Ledger</a></p>
+<h1>Умови використання</h1>
+</div></header>
+<main>
+<article class="card">
+<span class="badge">Набирають чинності: 1 грудня 2026 року</span>
+<p class="intro">Ці умови регулюють користування застосунком Utility Ledger, який розробляє Bohdan Pokhidnia. Встановлюючи застосунок або користуючись ним, ви погоджуєтеся з цими умовами й з Політикою конфіденційності.</p>
+<section>
+<h2>1. Що робить застосунок</h2>
+<p>Застосунок допомагає вести облік комунальних послуг: зберігати показники лічильників і тарифи, рахувати суми, переглядати аналітику й графіки відключень світла. Застосунок безкоштовний, не приймає платежі й не передає показники постачальникам послуг.</p>
+</section>
+<section>
+<h2>2. Ваш акаунт</h2>
+<p>Вхід відбувається через Apple або Google. Ви відповідаєте за доступ до свого пристрою й акаунта провайдера та за дані, які вносите.</p>
+</section>
+<section>
+<h2>3. Точність розрахунків</h2>
+<p>Суми рахуються за тарифами й показниками, які ви вносите самі. Вони довідкові й можуть відрізнятися від рахунку постачальника. Остаточну суму до сплати визначає постачальник послуги.</p>
+</section>
+<section>
+<h2>4. Графіки відключень</h2>
+<p>Графіки відключень світла застосунок отримує зі сторонніх джерел, зокрема неофіційних. Вони мають довідковий характер, можуть бути неповними, застарілими чи відрізнятися від фактичних відключень. Сповіщення можуть надійти із запізненням або не надійти. Звіряйте графік з офіційним сайтом свого обленерго й не покладайтеся на застосунок у ситуаціях, де від наявності світла залежать здоровʼя, безпека чи майно.</p>
+</section>
+<section>
+<h2>5. Допустиме використання</h2>
+<p>Не намагайтеся порушити роботу застосунку чи сервісів, через які він працює, обійти обмеження доступу, отримати доступ до чужих даних або використовувати застосунок з незаконною метою.</p>
+</section>
+<section>
+<h2>6. Інтелектуальна власність</h2>
+<p>Застосунок, його дизайн і код належать розробнику. Дані, які ви вносите, належать вам: ми використовуємо їх лише для роботи застосунку, як описано в Політиці конфіденційності.</p>
+</section>
+<section>
+<h2>7. Відмова від гарантій</h2>
+<p>Застосунок надається «як є». Ми докладаємо зусиль, щоб він працював стабільно, але не гарантуємо безперервної, безпомилкової роботи чи доступності сторонніх сервісів і джерел даних.</p>
+</section>
+<section>
+<h2>8. Обмеження відповідальності</h2>
+<p>У межах, дозволених законом, розробник не відповідає за непрямі збитки, втрату даних чи прибутку, а також за рішення, ухвалені на підставі розрахунків або графіків відключень у застосунку.</p>
+</section>
+<section>
+<h2>9. Видалення акаунта</h2>
+<p>Ви можете видалити акаунт у будь-який момент у розділі «Профіль». Разом з ним назавжди видаляються всі ваші записи. Ми можемо обмежити доступ до застосунку, якщо ви порушуєте ці умови.</p>
+</section>
+<section>
+<h2>10. App Store</h2>
+<p>Якщо ви завантажили застосунок з App Store, додатково діють Стандартні умови ліцензії Apple для застосунків (<a href="https://www.apple.com/legal/internet-services/itunes/dev/stdeula/" rel="noopener">https://www.apple.com/legal/internet-services/itunes/dev/stdeula/</a>). Apple не є стороною цих умов і не відповідає за застосунок чи його підтримку.</p>
+</section>
+<section>
+<h2>11. Застосовне право</h2>
+<p>Ці умови регулюються законодавством України, якщо обовʼязкові норми країни вашого проживання не передбачають іншого.</p>
+</section>
+<section>
+<h2>12. Зміни умов і контакти</h2>
+<p>Ми можемо оновлювати ці умови; про суттєві зміни повідомимо в застосунку. Продовжуючи користуватися застосунком після змін, ви погоджуєтеся з новою редакцією. Питання й підтримка: <a href="mailto:bohdan.pokhidnia@itechcraft.com">bohdan.pokhidnia@itechcraft.com</a>.</p>
+</section>
+<nav>
+  <a href="index.html">Підтримка</a>
+  <a href="privacy.html">Політика конфіденційності</a>
+  <a href="terms.html">Умови використання</a>
+</nav>
+</article>
+</main>
+<footer>© 2026 Bohdan Pokhidnia</footer>
+</body>
+</html>

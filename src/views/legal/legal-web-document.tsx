@@ -14,7 +14,11 @@ import WebView, {
   type WebViewNavigation,
 } from 'react-native-webview';
 import { ActionButton, NavigationView, ThemedText, VStack } from '@/components';
-import { legalPages, type LegalPageId } from '@/constants/legal';
+import {
+  legalPages,
+  legalPageUrl,
+  type LegalPageId,
+} from '@/constants/legal';
 import { useThemeColor } from '@/hooks/use-theme-colors';
 import {
   buildEmbedUrl,
@@ -43,7 +47,9 @@ const stripQuery = (url: string) => url.split(/[?#]/)[0];
 // Екран документа: опублікована сторінка (режим embed) у WebView під навбаром.
 // Патерн — docs/patterns/web-documents.md
 export function LegalWebDocument({ page, testID }: LegalWebDocumentProps) {
-  const { title, url } = legalPages[page];
+  const { title } = legalPages[page];
+  // Тимчасово українська; мова пристрою — 016 US4
+  const url = legalPageUrl(page, 'uk');
   const base = testID.replace(/\.screen$/, '');
   const scheme: LegalColorScheme =
     useColorScheme() === 'dark' ? 'dark' : 'light';

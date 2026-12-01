@@ -1,5 +1,6 @@
-// Генерує статичні сторінки для GitHub Pages з src/constants/legal.ts:
-// legal/index.html (підтримка), legal/privacy.html, legal/terms.html.
+// Генерує статичні сторінки для GitHub Pages з src/constants/legal.ts двома мовами:
+// англійська — legal/index.html (підтримка), legal/privacy.html, legal/terms.html;
+// українська — те саме в legal/uk/. Перед записом звіряє структуру документів мов.
 // Запуск: npm run legal:build (Node 23.6+ запускає TS без збірки)
 import { mkdirSync, writeFileSync } from 'node:fs';
 import { dirname, join } from 'node:path';
@@ -7,10 +8,11 @@ import { fileURLToPath } from 'node:url';
 import {
   LEGAL_APP_NAME,
   LEGAL_DEVELOPER,
-  LEGAL_EMAIL,
-  privacyPolicy,
-  termsOfUse,
+  LEGAL_SITE_URL,
+  legalContent,
   type LegalDocumentContent,
+  type LegalLanguage,
+  type LegalSiteContent,
 } from '../src/constants/legal.ts';
 import { colors } from '../src/constants/colors.ts';
 
@@ -108,21 +110,47 @@ const EMBED_STYLE = `
 }
 `;
 
+type PageFile = 'index.html' | 'privacy.html' | 'terms.html';
+
 type Page = {
-  file: string;
+  file: PageFile;
   title: string;
   body: string;
   description: string;
   embed?: boolean;
 };
 
-const layout = ({ title, body, description, embed }: Page) => `<!doctype html>
-<html lang="uk">
+const LANGUAGES: LegalLanguage[] = ['en', 'uk'];
+// Мова кореня сайту; решта — у підкаталозі з кодом мови
+const ROOT_LANGUAGE: LegalLanguage = 'en';
+
+const languageDir = (language: LegalLanguage) =>
+  language === ROOT_LANGUAGE ? '' : `${language}/`;
+
+// Адреса сторінки на опублікованому сайті (для hreflang); підтримка — корінь каталогу
+const siteUrl = (language: LegalLanguage, file: PageFile) =>
+  `${LEGAL_SITE_URL}/${languageDir(language)}${file === 'index.html' ? '' : file}`;
+
+const alternates = (file: PageFile) =>
+  [
+    ...LANGUAGES.map(
+      (language) =>
+        `<link rel="alternate" hreflang="${language}" href="${siteUrl(language, file)}">`,
+    ),
+    `<link rel="alternate" hreflang="x-default" href="${siteUrl(ROOT_LANGUAGE, file)}">`,
+  ].join('\n');
+
+const layout = (
+  content: LegalSiteContent,
+  { file, title, body, description, embed }: Page,
+) => `<!doctype html>
+<html lang="${content.language}">
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>${escape(title)} — ${LEGAL_APP_NAME}</title>
 <meta name="description" content="${escape(description)}">
+${alternates(file)}
 ${embed ? `<script>${EMBED_SCRIPT}</script>\n` : ''}<style>${STYLE}${embed ? EMBED_STYLE : ''}</style>
 </head>
 <body>
@@ -132,14 +160,25 @@ ${body}
 </html>
 `;
 
-const nav = `<nav>
-  <a href="index.html">Підтримка</a>
-  <a href="privacy.html">Політика конфіденційності</a>
-  <a href="terms.html">Умови використання</a>
+const header = (content: LegalSiteContent, title: string, appLink: boolean) => {
+  const app = appLink
+    ? `<a href="index.html">${LEGAL_APP_NAME}</a>`
+    : LEGAL_APP_NAME;
+  return `<header><div class="wrap">
+<p class="app">${app}</p>
+<h1>${escape(title)}</h1>
+</div></header>`;
+};
+
+const nav = ({ support, privacy, terms }: LegalSiteContent) => `<nav>
+  <a href="index.html">${escape(support.title)}</a>
+  <a href="privacy.html">${escape(privacy.title)}</a>
+  <a href="terms.html">${escape(terms.title)}</a>
 </nav>`;
 
 const documentPage = (
-  file: string,
+  content: LegalSiteContent,
+  file: PageFile,
   doc: LegalDocumentContent,
   description: string,
 ): Page => {
@@ -161,63 +200,99 @@ ${body}${items}
     title: doc.title,
     description,
     embed: true,
-    body: `<header><div class="wrap">
-<p class="app"><a href="index.html">${LEGAL_APP_NAME}</a></p>
-<h1>${escape(doc.title)}</h1>
-</div></header>
+    body: `${header(content, doc.title, true)}
 <main>
 <article class="card">
 <span class="badge">${escape(doc.badge)}</span>
 <p class="intro">${rich(doc.intro)}</p>
 ${sections}
-${nav}
+${nav(content)}
 </article>
 </main>`,
   };
 };
 
-const supportPage: Page = {
-  file: 'index.html',
-  title: 'Підтримка',
-  description: `${LEGAL_APP_NAME} — облік комунальних послуг: підтримка й документи.`,
-  body: `<header><div class="wrap">
-<p class="app">${LEGAL_APP_NAME}</p>
-<h1>Підтримка</h1>
-</div></header>
+const supportPage = (content: LegalSiteContent): Page => {
+  const { support, privacy, terms } = content;
+  return {
+    file: 'index.html',
+    title: support.title,
+    description: content.descriptions.support,
+    body: `${header(content, support.title, false)}
 <main>
 <article class="card">
-<p class="intro">${LEGAL_APP_NAME} допомагає вести облік комунальних послуг: показники лічильників, тарифи, суми, аналітика й графіки відключень світла.</p>
-<h2>Звʼязатися з нами</h2>
-<p>Питання, помилки, пропозиції чи запити щодо даних — пишіть на ${rich(LEGAL_EMAIL)}. Ми відповідаємо українською.</p>
-<h2>Як видалити акаунт</h2>
-<p>Відкрийте вкладку «Профіль» і натисніть «Видалити акаунт». Акаунт і всі ваші дані буде видалено назавжди. Якщо доступу до застосунку немає, напишіть нам з адреси, привʼязаної до акаунта.</p>
-<h2>Документи</h2>
+<p class="intro">${rich(support.intro)}</p>
+<h2>${escape(support.contactTitle)}</h2>
+<p>${rich(support.contactBody)}</p>
+<h2>${escape(support.deleteTitle)}</h2>
+<p>${rich(support.deleteBody)}</p>
+<h2>${escape(support.documentsTitle)}</h2>
 <ul class="links">
-<li><a href="privacy.html">Політика конфіденційності</a></li>
-<li><a href="terms.html">Умови використання</a></li>
+<li><a href="privacy.html">${escape(privacy.title)}</a></li>
+<li><a href="terms.html">${escape(terms.title)}</a></li>
 </ul>
 </article>
 </main>`,
+  };
 };
 
-const pages = [
-  supportPage,
-  documentPage(
-    'privacy.html',
-    privacyPolicy,
-    `Які дані збирає ${LEGAL_APP_NAME} і як ними керувати.`,
-  ),
-  documentPage(
-    'terms.html',
-    termsOfUse,
-    `Правила користування застосунком ${LEGAL_APP_NAME}.`,
-  ),
+const pagesFor = (content: LegalSiteContent) => [
+  supportPage(content),
+  documentPage(content, 'privacy.html', content.privacy, content.descriptions.privacy),
+  documentPage(content, 'terms.html', content.terms, content.descriptions.terms),
 ];
+
+// Мовні версії документа мають однакову структуру: та сама кількість розділів,
+// у кожному розділі — однакова наявність body і кількість пунктів
+const structureErrors = (): string[] => {
+  const errors: string[] = [];
+  const [base, ...others] = LANGUAGES;
+  for (const key of ['privacy', 'terms'] as const) {
+    const reference = legalContent[base][key];
+    for (const language of others) {
+      const doc = legalContent[language][key];
+      const where = `${key} (${base} ↔ ${language})`;
+      if (doc.sections.length !== reference.sections.length) {
+        errors.push(
+          `${where}: розділів ${reference.sections.length} ↔ ${doc.sections.length}`,
+        );
+        continue;
+      }
+      doc.sections.forEach((section, index) => {
+        const expected = reference.sections[index];
+        const number = `розділ ${index + 1}`;
+        if (Boolean(section.body) !== Boolean(expected.body)) {
+          errors.push(`${where}, ${number}: body є лише в одній мові`);
+        }
+        const count = section.items?.length ?? 0;
+        const expectedCount = expected.items?.length ?? 0;
+        if (count !== expectedCount) {
+          errors.push(
+            `${where}, ${number}: пунктів ${expectedCount} ↔ ${count}`,
+          );
+        }
+      });
+    }
+  }
+  return errors;
+};
+
+const errors = structureErrors();
+if (errors.length > 0) {
+  console.error('Структура мовних версій не збігається, legal/ не змінено:');
+  for (const error of errors) console.error(`  ${error}`);
+  process.exit(1);
+}
 
 mkdirSync(outDir, { recursive: true });
 // .nojekyll — GitHub Pages віддає файли як є, без обробки Jekyll
 writeFileSync(join(outDir, '.nojekyll'), '');
-for (const page of pages) {
-  writeFileSync(join(outDir, page.file), layout(page));
-  console.log(`legal/${page.file}`);
+for (const language of LANGUAGES) {
+  const content = legalContent[language];
+  const dir = languageDir(language);
+  mkdirSync(join(outDir, dir), { recursive: true });
+  for (const page of pagesFor(content)) {
+    writeFileSync(join(outDir, dir, page.file), layout(content, page));
+    console.log(`legal/${dir}${page.file}`);
+  }
 }

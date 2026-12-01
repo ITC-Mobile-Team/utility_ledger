@@ -1,6 +1,9 @@
-// Тексти політики конфіденційності й умов використання — одне джерело для
-// екранів профілю і HTML-сторінок (`npm run legal:build`).
+// Тексти політики конфіденційності, умов використання й сторінки підтримки
+// двома мовами — одне джерело для HTML-сторінок (`npm run legal:build`) і
+// адрес, які відкриває екран документа в застосунку.
 // Без імпортів: файл читає Node-скрипт поза бандлером.
+
+export type LegalLanguage = 'uk' | 'en';
 
 export type LegalSection = {
   title: string;
@@ -15,23 +18,44 @@ export type LegalDocumentContent = {
   sections: LegalSection[];
 };
 
+export type LegalSupportContent = {
+  title: string;
+  intro: string;
+  contactTitle: string;
+  contactBody: string;
+  deleteTitle: string;
+  deleteBody: string;
+  documentsTitle: string;
+};
+
+export type LegalSiteContent = {
+  language: LegalLanguage;
+  // Назва мови її ж мовою — підпис перемикача на сторінках
+  languageName: string;
+  updated: string;
+  privacy: LegalDocumentContent;
+  terms: LegalDocumentContent;
+  support: LegalSupportContent;
+  descriptions: { support: string; privacy: string; terms: string };
+};
+
 export const LEGAL_APP_NAME = 'Utility Ledger';
 export const LEGAL_DEVELOPER = 'Bohdan Pokhidnia';
 export const LEGAL_EMAIL = 'bohdan.pokhidnia@itechcraft.com';
-export const LEGAL_UPDATED = '1 грудня 2026 року';
 
-// Адреси сторінок на GitHub Pages (див. docs/legal-pages.md).
+// Опублікована адреса сайту (GitHub Pages, див. docs/legal-pages.md): англійська
+// версія в корені, українська — у /uk/. Використовується і для hreflang.
+export const LEGAL_SITE_URL = 'https://itc-mobile-team.github.io/utility_ledger';
 // EXPO_PUBLIC_LEGAL_BASE_URL — лише для розробки: локальна копія legal/
 // (`python3 -m http.server 8090 -d legal`), поки зміни сторінок не задеплоєні.
 export const LEGAL_BASE_URL =
-  process.env.EXPO_PUBLIC_LEGAL_BASE_URL ||
-  'https://itc-mobile-team.github.io/utility_ledger';
-export const PRIVACY_URL = `${LEGAL_BASE_URL}/privacy.html`;
-export const TERMS_URL = `${LEGAL_BASE_URL}/terms.html`;
+  process.env.EXPO_PUBLIC_LEGAL_BASE_URL || LEGAL_SITE_URL;
 
-export const privacyPolicy: LegalDocumentContent = {
+const UK_UPDATED = '1 грудня 2026 року';
+
+const privacyUk: LegalDocumentContent = {
   title: 'Політика конфіденційності',
-  badge: `Оновлено: ${LEGAL_UPDATED}`,
+  badge: `Оновлено: ${UK_UPDATED}`,
   intro: `Ця політика пояснює, які дані збирає застосунок ${LEGAL_APP_NAME} (далі — «застосунок»), як вони використовуються й зберігаються та як ви можете ними керувати. Застосунок розробляє й підтримує ${LEGAL_DEVELOPER} (далі — «ми»).`,
   sections: [
     {
@@ -98,9 +122,9 @@ export const privacyPolicy: LegalDocumentContent = {
   ],
 };
 
-export const termsOfUse: LegalDocumentContent = {
+const termsUk: LegalDocumentContent = {
   title: 'Умови використання',
-  badge: `Набирають чинності: ${LEGAL_UPDATED}`,
+  badge: `Набирають чинності: ${UK_UPDATED}`,
   intro: `Ці умови регулюють користування застосунком ${LEGAL_APP_NAME}, який розробляє ${LEGAL_DEVELOPER}. Встановлюючи застосунок або користуючись ним, ви погоджуєтеся з цими умовами й з Політикою конфіденційності.`,
   sections: [
     {
@@ -154,10 +178,47 @@ export const termsOfUse: LegalDocumentContent = {
   ],
 };
 
-// Документи, які застосунок показує на екрані документа (опублікована сторінка у WebView)
+const supportUk: LegalSupportContent = {
+  title: 'Підтримка',
+  intro: `${LEGAL_APP_NAME} допомагає вести облік комунальних послуг: показники лічильників, тарифи, суми, аналітика й графіки відключень світла.`,
+  contactTitle: 'Звʼязатися з нами',
+  contactBody: `Питання, помилки, пропозиції чи запити щодо даних — пишіть на ${LEGAL_EMAIL}. Ми відповідаємо українською або англійською.`,
+  deleteTitle: 'Як видалити акаунт',
+  deleteBody:
+    'Відкрийте вкладку «Профіль» і натисніть «Видалити акаунт». Акаунт і всі ваші дані буде видалено назавжди. Якщо доступу до застосунку немає, напишіть нам з адреси, привʼязаної до акаунта.',
+  documentsTitle: 'Документи',
+};
+
+const uk: LegalSiteContent = {
+  language: 'uk',
+  languageName: 'Українська',
+  updated: UK_UPDATED,
+  privacy: privacyUk,
+  terms: termsUk,
+  support: supportUk,
+  descriptions: {
+    support: `${LEGAL_APP_NAME} — облік комунальних послуг: підтримка й документи.`,
+    privacy: `Які дані збирає ${LEGAL_APP_NAME} і як ними керувати.`,
+    terms: `Правила користування застосунком ${LEGAL_APP_NAME}.`,
+  },
+};
+
+// Тимчасово — копія української, переклад у 016 US1/US2
+const en: LegalSiteContent = { ...uk, language: 'en', languageName: 'English' };
+
+export const legalContent: Record<LegalLanguage, LegalSiteContent> = { uk, en };
+
+// Документи, які застосунок показує на екрані документа (опублікована сторінка у WebView).
+// Назва — для навбару, завжди українською: інтерфейс застосунку одномовний.
 export type LegalPageId = 'privacy' | 'terms';
 
-export const legalPages: Record<LegalPageId, { title: string; url: string }> = {
-  privacy: { title: privacyPolicy.title, url: PRIVACY_URL },
-  terms: { title: termsOfUse.title, url: TERMS_URL },
+export const legalPages: Record<LegalPageId, { title: string }> = {
+  privacy: { title: privacyUk.title },
+  terms: { title: termsUk.title },
 };
+
+// Адреса сторінки документа потрібною мовою: англійська — корінь сайту, українська — /uk/
+export const legalPageUrl = (page: LegalPageId, language: LegalLanguage) =>
+  language === 'uk'
+    ? `${LEGAL_BASE_URL}/uk/${page}.html`
+    : `${LEGAL_BASE_URL}/${page}.html`;
