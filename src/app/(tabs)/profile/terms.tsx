@@ -1,6 +1,5 @@
-import { termsOfUse } from '@/constants/legal';
-import { LegalDocument } from '@/views/profile';
+import { LegalWebDocument } from '@/views/legal';
 
 export default function TermsScreen() {
-  return <LegalDocument document={termsOfUse} testID='terms.screen' />;
+  return <LegalWebDocument page='terms' testID='terms.screen' />;
 }

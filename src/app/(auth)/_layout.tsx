@@ -6,6 +6,8 @@ export default function SignInLayout() {
       <Stack.Screen name='index' />
       <Stack.Screen name='sign-in' />
       <Stack.Screen name='auth-error' />
+      <Stack.Screen name='privacy' />
+      <Stack.Screen name='terms' />
     </Stack>
   );
 }

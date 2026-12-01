@@ -1,6 +1,5 @@
-import { privacyPolicy } from '@/constants/legal';
-import { LegalDocument } from '@/views/profile';
+import { LegalWebDocument } from '@/views/legal';
 
 export default function PrivacyScreen() {
-  return <LegalDocument document={privacyPolicy} testID='privacy.screen' />;
+  return <LegalWebDocument page='privacy' testID='privacy.screen' />;
 }

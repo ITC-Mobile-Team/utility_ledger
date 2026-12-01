@@ -1,0 +1,26 @@
+# Документи з опублікованих сторінок (specs/015-legal-web-pages): «Профіль → Політика / Умови»
+# показують сторінку GitHub Pages у WebView під навбаром, без шапки сайту; «Назад» — у профіль.
+# Потрібен вхід і мережа. Без задеплоєного режиму embed — Metro з EXPO_PUBLIC_LEGAL_BASE_URL
+# (конфігурація metro-local-legal у .claude/launch.json і `python3 -m http.server 8090 -d legal`).
+# Запуск з кореня проєкту: .claude/skills/ui-check/scripts/ui run .claude/skills/ui-check/flows/legal.flow
+launch
+tap label=Профіль
+wait id=profile.screen
+swipe id=profile.screen up distance=0.7
+tap id=profile.privacy
+wait id=privacy.screen
+# SC-001: сторінка не пізніше ніж за 3 с (WebView у дереві й під час завантаження — дивимось на індикатор)
+gone id=privacy.loading timeout=3
+check id=privacy.web
+see 1. Які дані ми збираємо
+nosee Підтримка
+tap id=navigationBar.back
+wait id=profile.screen
+swipe id=profile.screen up distance=0.7
+tap id=profile.terms
+wait id=terms.screen
+gone id=terms.loading timeout=3
+check id=terms.web
+see 1. Що робить застосунок
+tap id=navigationBar.back
+check role=tab&label=Профіль value=1

@@ -20,8 +20,11 @@ export const LEGAL_DEVELOPER = 'Bohdan Pokhidnia';
 export const LEGAL_EMAIL = 'bohdan.pokhidnia@itechcraft.com';
 export const LEGAL_UPDATED = '1 грудня 2026 року';
 
-// Адреси сторінок на GitHub Pages (див. docs/legal-pages.md)
+// Адреси сторінок на GitHub Pages (див. docs/legal-pages.md).
+// EXPO_PUBLIC_LEGAL_BASE_URL — лише для розробки: локальна копія legal/
+// (`python3 -m http.server 8090 -d legal`), поки зміни сторінок не задеплоєні.
 export const LEGAL_BASE_URL =
+  process.env.EXPO_PUBLIC_LEGAL_BASE_URL ||
   'https://itc-mobile-team.github.io/utility_ledger';
 export const PRIVACY_URL = `${LEGAL_BASE_URL}/privacy.html`;
 export const TERMS_URL = `${LEGAL_BASE_URL}/terms.html`;
@@ -149,4 +152,12 @@ export const termsOfUse: LegalDocumentContent = {
       body: `Ми можемо оновлювати ці умови; про суттєві зміни повідомимо в застосунку. Продовжуючи користуватися застосунком після змін, ви погоджуєтеся з новою редакцією. Питання й підтримка: ${LEGAL_EMAIL}.`,
     },
   ],
+};
+
+// Документи, які застосунок показує на екрані документа (опублікована сторінка у WebView)
+export type LegalPageId = 'privacy' | 'terms';
+
+export const legalPages: Record<LegalPageId, { title: string; url: string }> = {
+  privacy: { title: privacyPolicy.title, url: PRIVACY_URL },
+  terms: { title: termsOfUse.title, url: TERMS_URL },
 };
