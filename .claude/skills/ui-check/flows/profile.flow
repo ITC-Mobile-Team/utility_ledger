@@ -45,7 +45,7 @@ check id=terms.web
 tap id=navigationBar.back
 check role=tab&label=Профіль value=1
 
-# Статус «Світла» в «Сповіщеннях»: Київ — постачальника немає; кнопка «Налаштувати»
+# Статус «Світла» в «Сповіщеннях»: Херсон — постачальника немає; кнопка «Налаштувати»
 # відкриває налаштування, «Назад» веде на головний екран «Світла»; після вибору
 # Полтави й черги 1.1 статус зникає. Сценарій змінює місто «Світла» і наприкінці
 # повертає Полтаву з чергою 1.1.
@@ -53,7 +53,14 @@ open /outage-settings
 wait id=outageSettings.screen
 tap id=outageSettings.city
 sleep 1
-tap label~=Київ
+# Херсон — у розділі «Незабаром» унизу шторки; XCUITest не гортає її свайпом по елементу — drag за координатами
+drag 200,760 200,260
+sleep 0.5
+drag 200,760 200,260
+sleep 0.5
+drag 200,760 200,260
+sleep 0.6
+tap label~=Херсон
 sleep 0.8
 tap id=outageSettings.save
 sleep 1
@@ -75,6 +82,7 @@ tap id=outageSettings.city
 sleep 1
 tap "label~=Полтава, Полтаваобленерго"
 sleep 0.8
+# Після Херсона (черг немає) черга не обрана — обираємо 1.1
 tap id=outageSettings.queue.1.1
 tap id=outageSettings.save
 sleep 1

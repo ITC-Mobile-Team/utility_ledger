@@ -3,7 +3,7 @@
 ## Передумови
 
 1. `npm run legal:build`, зміни `legal/` у `main`, workflow «Legal pages» пройшов; у браузері `…/privacy.html?embed=1&theme=dark` — без шапки й футера, темна картка; `…/privacy.html` — як раніше.
-   - **Локально, без деплою**: `npx serve legal -l 8090` і `EXPO_PUBLIC_LEGAL_BASE_URL=http://localhost:8090 npx expo start`; на Android-емуляторі — `http://10.0.2.2:8090`.
+   - **Локально, без деплою**: `python3 -m http.server 8090 -d legal --bind 127.0.0.1` і `EXPO_PUBLIC_LEGAL_BASE_URL=http://localhost:8090 npx expo start --port 8082`; на Android-емуляторі — `http://10.0.2.2:8090`; `ui` — з `UI_METRO=http://localhost:8082` (див. `docs/patterns/web-documents.md`, «Перевірка без деплою»).
 2. `npx expo install react-native-webview`; нова development build: `npx expo run:ios` і `npx expo run:android` (або `bunx eas-cli build --profile development`).
 3. `npx expo start`.
 

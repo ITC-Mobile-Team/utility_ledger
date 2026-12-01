@@ -1,8 +1,10 @@
 # Документи з опублікованих сторінок (specs/015-legal-web-pages): «Профіль → Політика / Умови»
 # показують сторінку GitHub Pages у WebView під навбаром, без шапки сайту; «Назад» — у профіль.
-# Потрібен вхід і мережа. Без задеплоєного режиму embed — Metro з EXPO_PUBLIC_LEGAL_BASE_URL
-# (конфігурація metro-local-legal у .claude/launch.json і `python3 -m http.server 8090 -d legal`).
-# Запуск з кореня проєкту: .claude/skills/ui-check/scripts/ui run .claude/skills/ui-check/flows/legal.flow
+# Потрібен вхід і мережа. Без задеплоєного режиму embed — локальні сторінки (docs/patterns/web-documents.md,
+# «Перевірка без деплою»): `python3 -m http.server 8090 -d legal --bind 127.0.0.1` і
+# `EXPO_PUBLIC_LEGAL_BASE_URL=http://localhost:8090 npx expo start --port 8082`.
+# Запуск з кореня проєкту: UI_METRO=http://localhost:8082 .claude/skills/ui-check/scripts/ui run .claude/skills/ui-check/flows/legal.flow
+# (із задеплоєними сторінками — без UI_METRO, звичайний Metro на 8081)
 launch
 tap label=Профіль
 wait id=profile.screen

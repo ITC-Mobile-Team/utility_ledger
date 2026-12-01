@@ -113,9 +113,9 @@ export function LegalWebDocument({ page, testID }: LegalWebDocumentProps) {
       } else if (/^https?:/.test(target)) {
         openBrowserAsync(target);
       } else {
-        Linking.canOpenURL(target)
-          .then((canOpen) => (canOpen ? Linking.openURL(target) : undefined))
-          .catch(() => {});
+        // Без canOpenURL: на iOS він повертає false для tel:/sms: без
+        // LSApplicationQueriesSchemes, і посилання мовчки ігнорувалось
+        Linking.openURL(target).catch(() => {});
       }
       return false;
     },

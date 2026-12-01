@@ -23,7 +23,7 @@
 
 ## Посилання
 
-`onShouldStartLoadWithRequest` пропускає лише сам документ (адреса без `?…` і `#…` збігається), решту відкриває поза екраном і повертає `false`: `mailto:` — `Linking.openURL`, `http(s)` — `openBrowserAsync`, інші схеми — `Linking.openURL`, якщо `canOpenURL`. `dataDetectorTypes='none'`, `allowsLinkPreview={false}`. На Android колбек не викликається для першого завантаження — так і треба.
+`onShouldStartLoadWithRequest` пропускає лише сам документ (адреса без `?…` і `#…` збігається), решту відкриває поза екраном і повертає `false`: `mailto:` — `Linking.openURL`, `http(s)` — `openBrowserAsync`, інші схеми (`tel:`, `sms:`) — теж `Linking.openURL` з `.catch`, без `canOpenURL` (на iOS він повертає `false` без `LSApplicationQueriesSchemes`). `dataDetectorTypes='none'`, `allowsLinkPreview={false}`. На Android колбек не викликається для першого завантаження — так і треба.
 
 ## Web і збірка
 
@@ -34,4 +34,6 @@
 
 ## Перевірка без деплою
 
-`python3 -m http.server 8090 -d legal` і Metro з `EXPO_PUBLIC_LEGAL_BASE_URL=http://localhost:8090` (конфігурація `metro-local-legal` у `.claude/launch.json`); на Android-емуляторі — `http://10.0.2.2:8090`. Сценарій — `.claude/skills/ui-check/flows/legal.flow`.
+1. Сервер сторінок: `python3 -m http.server 8090 -d legal --bind 127.0.0.1`.
+2. Окремий Metro з локальною адресою: `EXPO_PUBLIC_LEGAL_BASE_URL=http://localhost:8090 npx expo start --port 8082` (на Android-емуляторі адреса — `http://10.0.2.2:8090`). Змінна вбудовується в бандл, тож звичайний Metro на 8081 нічого не знає про локальні сторінки.
+3. Сценарій: `UI_METRO=http://localhost:8082 .claude/skills/ui-check/scripts/ui run .claude/skills/ui-check/flows/legal.flow`.
