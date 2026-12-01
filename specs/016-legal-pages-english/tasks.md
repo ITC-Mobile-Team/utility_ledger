@@ -78,8 +78,8 @@ description: "Task list for 016-legal-pages-english"
 
 **Independent Test**: на кожній сторінці натиснути перемикач → та сама сторінка іншою мовою; `?embed=1` — перемикача немає
 
-- [ ] T013 [US3] У `scripts/build-legal-pages.mts` додати перемикач у `header` (research R6, contracts/site.md «Посилання»): на англійській сторінці — поточна "English" текстом і посилання «Українська» на `uk/{файл}`; на українській — «Українська» текстом і "English" на `../{файл}`; для підтримки `{файл}` = `index.html`. Підписи — `legalContent[*].languageName`. Стиль у `STYLE`: дрібний текст у шапці, колір як `.app`, посилання підкреслене; жодного JS і перенаправлень (FR-005a). Окреме правило для embed не потрібне — `header` уже прихований
-- [ ] T014 [US3] `npm run legal:build`; перевірити перемикач на всіх 6 сторінках і `/uk` без косої риски на локальному сервері, `privacy.html?embed=1&theme=light` і `uk/privacy.html?embed=1&theme=light` без перемикача (quickstart §2); закомітити `scripts/` і `legal/`
+- [X] T013 [US3] У `scripts/build-legal-pages.mts` додати перемикач у `header` (research R6, contracts/site.md «Посилання»): на англійській сторінці — поточна "English" текстом і посилання «Українська» на `uk/{файл}`; на українській — «Українська» текстом і "English" на `../{файл}`; для підтримки `{файл}` = `index.html`. Підписи — `legalContent[*].languageName`. Стиль у `STYLE`: дрібний текст у шапці, колір як `.app`, посилання підкреслене; жодного JS і перенаправлень (FR-005a). Окреме правило для embed не потрібне — `header` уже прихований
+- [X] T014 [US3] `npm run legal:build`; перевірити перемикач на всіх 6 сторінках і `/uk` без косої риски на локальному сервері, `privacy.html?embed=1&theme=light` і `uk/privacy.html?embed=1&theme=light` без перемикача (quickstart §2); закомітити `scripts/` і `legal/`
 
 **Checkpoint**: сайт повністю двомовний
 

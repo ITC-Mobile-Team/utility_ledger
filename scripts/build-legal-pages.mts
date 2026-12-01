@@ -59,6 +59,11 @@ header { background: var(--hero); color: #fff; padding: 40px 20px 72px; }
 header .wrap { max-width: 760px; margin: 0 auto; }
 .app { margin: 0 0 8px; font-size: 14px; letter-spacing: .08em; text-transform: uppercase; opacity: .7; }
 .app a { color: inherit; text-decoration: none; }
+.top { display: flex; justify-content: space-between; align-items: baseline; gap: 16px; margin: 0 0 8px; }
+.top .app { margin: 0; }
+.lang { display: flex; gap: 16px; margin: 0; font-size: 15px; font-weight: 600; }
+.lang span { opacity: .55; }
+.lang a { color: inherit; }
 h1 { margin: 0; font-size: clamp(28px, 6vw, 40px); line-height: 1.15; }
 main { max-width: 760px; margin: -48px auto 0; padding: 0 16px 48px; }
 .card { background: var(--surface); border-radius: 22px; padding: 28px 24px; box-shadow: 0 8px 30px rgba(20, 33, 58, .08); }
@@ -162,12 +167,35 @@ ${body}
 </html>
 `;
 
-const header = (content: LegalSiteContent, title: string, appLink: boolean) => {
+// Перемикач мови: та сама сторінка іншою мовою, поточна мова — текстом.
+// Лише посилання, без перенаправлень; у режимі embed прихований разом із шапкою
+const languageSwitch = (current: LegalLanguage, file: PageFile) => {
+  const items = LANGUAGES.map((language) => {
+    const { languageName } = legalContent[language];
+    if (language === current) {
+      return `<span aria-current="true">${escape(languageName)}</span>`;
+    }
+    // Шлях від каталогу поточної мови до кореня сайту
+    const toRoot = languageDir(current) ? '../' : '';
+    return `<a href="${toRoot}${languageDir(language)}${file}" hreflang="${language}" lang="${language}">${escape(languageName)}</a>`;
+  });
+  return `<p class="lang">${items.join('')}</p>`;
+};
+
+const header = (
+  content: LegalSiteContent,
+  file: PageFile,
+  title: string,
+  appLink: boolean,
+) => {
   const app = appLink
     ? `<a href="index.html">${LEGAL_APP_NAME}</a>`
     : LEGAL_APP_NAME;
   return `<header><div class="wrap">
+<div class="top">
 <p class="app">${app}</p>
+${languageSwitch(content.language, file)}
+</div>
 <h1>${escape(title)}</h1>
 </div></header>`;
 };
@@ -202,7 +230,7 @@ ${body}${items}
     title: doc.title,
     description,
     embed: true,
-    body: `${header(content, doc.title, true)}
+    body: `${header(content, file, doc.title, true)}
 <main>
 <article class="card">
 <span class="badge">${escape(doc.badge)}</span>
@@ -220,7 +248,7 @@ const supportPage = (content: LegalSiteContent): Page => {
     file: 'index.html',
     title: support.title,
     description: content.descriptions.support,
-    body: `${header(content, support.title, false)}
+    body: `${header(content, 'index.html', support.title, false)}
 <main>
 <article class="card">
 <p class="intro">${rich(support.intro)}</p>
