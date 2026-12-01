@@ -18,7 +18,7 @@
 
 **Testing**: тестового раннера немає; `ui-check` у iOS Simulator (новий `legal.flow`), ручна перевірка на Android-емуляторі, покадровий запис для SC-004 ([quickstart.md](quickstart.md)).
 
-**Target Platform**: iOS і Android. Web — поза обсягом (WebView на web не підтримується; маршрути документа на web не відкриваються з UI).
+**Target Platform**: iOS і Android. Web: WebView не підтримується — документ відкривається в новій вкладці (T007).
 
 **Project Type**: mobile-app
 
