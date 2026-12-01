@@ -5,6 +5,10 @@
 # `EXPO_PUBLIC_LEGAL_BASE_URL=http://localhost:8090 npx expo start --port 8082`.
 # Запуск з кореня проєкту: UI_METRO=http://localhost:8082 .claude/skills/ui-check/scripts/ui run .claude/skills/ui-check/flows/legal.flow
 # (із задеплоєними сторінками — без UI_METRO, звичайний Metro на 8081)
+# Мова документа (specs/016-legal-pages-english): сценарій однаковий для мови запуску uk і en —
+# українська система відкриває /uk/…, інша — англійську з кореня. Вміст WebView у дерево ui не потрапляє,
+# тож мову підтверджує журнал сервера сторінок (GET /uk/privacy.html чи /privacy.html) або скріншот.
+# Мова запуску на iOS Simulator: xcrun simctl launch booted <bundle id> -AppleLanguages "(en)".
 launch
 tap label=Профіль
 wait id=profile.screen
