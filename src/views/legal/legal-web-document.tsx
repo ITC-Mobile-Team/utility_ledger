@@ -14,11 +14,7 @@ import WebView, {
   type WebViewNavigation,
 } from 'react-native-webview';
 import { ActionButton, NavigationView, ThemedText, VStack } from '@/components';
-import {
-  legalPages,
-  legalPageUrl,
-  type LegalPageId,
-} from '@/constants/legal';
+import { legalPages, legalPageUrl, type LegalPageId } from '@/constants/legal';
 import { useThemeColor } from '@/hooks/use-theme-colors';
 import {
   buildEmbedUrl,
@@ -27,6 +23,7 @@ import {
   parseHeightMessage,
   themeScript,
 } from './legal-web-script';
+import { useLegalLanguage } from './use-legal-language';
 
 // Без відповіді за цей час — помилка з повтором (SC-003)
 const LOAD_TIMEOUT_MS = 10_000;
@@ -48,8 +45,8 @@ const stripQuery = (url: string) => url.split(/[?#]/)[0];
 // Патерн — docs/patterns/web-documents.md
 export function LegalWebDocument({ page, testID }: LegalWebDocumentProps) {
   const { title } = legalPages[page];
-  // Тимчасово українська; мова пристрою — 016 US4
-  const url = legalPageUrl(page, 'uk');
+  // Текст документа — мовою пристрою, навбар і стани — українською
+  const url = legalPageUrl(page, useLegalLanguage());
   const base = testID.replace(/\.screen$/, '');
   const scheme: LegalColorScheme =
     useColorScheme() === 'dark' ? 'dark' : 'light';

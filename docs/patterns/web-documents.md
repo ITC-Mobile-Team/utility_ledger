@@ -2,6 +2,12 @@
 
 Еталон — «Політика конфіденційності» й «Умови використання» (`src/views/legal/legal-web-document.tsx`). Екран показує сторінку GitHub Pages (`legal/*.html`, див. [legal-pages.md](../legal-pages.md)) у `react-native-webview` під навбаром застосунку. Той самий екран відкривається з профілю (`src/app/(tabs)/profile/privacy.tsx`, `terms.tsx`) і з екрана входу (`src/app/(auth)/privacy.tsx`, `terms.tsx` — посилання в `LegalNotice`).
 
+## Мова документа
+
+- Сайт двомовний: англійська — у корені (`…/privacy.html`), українська — у `…/uk/` (див. [legal-pages.md](../legal-pages.md)). Екран відкриває версію за основною мовою пристрою: `useLegalLanguage()` (`src/views/legal/use-legal-language.ts`) — `getLocales()[0].languageCode === 'uk'` → `'uk'`, інакше `'en'`; адреса — `legalPageUrl(page, language)` з `src/constants/legal.ts`. Мова обчислюється один раз при відкритті екрана (на iOS `getLocales()` не змінюється, поки застосунок працює); «Спробувати ще» лишається на тій самій мові.
+- Змінюється лише текст сторінки: заголовок у навбарі (`legalPages[page].title`), «Назад», повідомлення про помилку й «Спробувати ще» — українською для обох мов, бо інтерфейс застосунку одномовний.
+- `expo-localization` — нативний модуль: потрібна development build, що його містить.
+
 ## Скрол і навбар
 
 - WebView лежить усередині `NavigationView` як звичайний блок контенту, власний скрол вимкнено (`scrollEnabled={false}`). Висоту задає сама сторінка: `HEIGHT_SCRIPT` (`injectedJavaScript`) шле `{ type: 'height', value }` через `postMessage` при завантаженні і на кожну зміну (`ResizeObserver`), застосунок оновлює висоту лише при різниці > 1.
@@ -37,3 +43,4 @@
 1. Сервер сторінок: `python3 -m http.server 8090 -d legal --bind 127.0.0.1`.
 2. Окремий Metro з локальною адресою: `EXPO_PUBLIC_LEGAL_BASE_URL=http://localhost:8090 npx expo start --port 8082` (на Android-емуляторі адреса — `http://10.0.2.2:8090`). Змінна вбудовується в бандл, тож звичайний Metro на 8081 нічого не знає про локальні сторінки.
 3. Сценарій: `UI_METRO=http://localhost:8082 .claude/skills/ui-check/scripts/ui run .claude/skills/ui-check/flows/legal.flow`.
+4. Мова: на iOS Simulator застосунок запускається з потрібною мовою без зміни налаштувань — `xcrun simctl launch booted <bundle id> -AppleLanguages "(en)"` (або `"(uk)"`). Вміст WebView у дерево доступності не потрапляє, тож мову підтверджує журнал сервера сторінок (`GET /uk/privacy.html…` чи `GET /privacy.html…`) або скріншот. На Android — змінити мову емулятора в налаштуваннях.
