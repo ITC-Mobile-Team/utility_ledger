@@ -181,7 +181,9 @@ export function LegalWebDocument({ page, testID }: LegalWebDocumentProps) {
           cacheMode='LOAD_NO_CACHE'
           scrollEnabled={false}
           bounces={false}
-          dataDetectorTypes='none'
+          // Масивом, не рядком: WebView.ios сам обгортає рядок у масив, а на Android
+          // рядок доходить до C++-розбору маски й застосунок падає (signal 6)
+          dataDetectorTypes={['none']}
           allowsLinkPreview={false}
           showsVerticalScrollIndicator={false}
           showsHorizontalScrollIndicator={false}

@@ -29,7 +29,7 @@
 
 ## Посилання
 
-`onShouldStartLoadWithRequest` пропускає лише сам документ (адреса без `?…` і `#…` збігається), решту відкриває поза екраном і повертає `false`: `mailto:` — `Linking.openURL`, `http(s)` — `openBrowserAsync`, інші схеми (`tel:`, `sms:`) — теж `Linking.openURL` з `.catch`, без `canOpenURL` (на iOS він повертає `false` без `LSApplicationQueriesSchemes`). `dataDetectorTypes='none'`, `allowsLinkPreview={false}`. На Android колбек не викликається для першого завантаження — так і треба.
+`onShouldStartLoadWithRequest` пропускає лише сам документ (адреса без `?…` і `#…` збігається), решту відкриває поза екраном і повертає `false`: `mailto:` — `Linking.openURL`, `http(s)` — `openBrowserAsync`, інші схеми (`tel:`, `sms:`) — теж `Linking.openURL` з `.catch`, без `canOpenURL` (на iOS він повертає `false` без `LSApplicationQueriesSchemes`). `dataDetectorTypes={['none']}` — **масивом**: рядок `'none'` на iOS працює (WebView.ios обгортає його в масив), а на Android доходить до C++-розбору маски `RNCWebViewDataDetectorTypesMaskWrapped` і застосунок падає при відкритті документа (assertion `value.isObject()`, signal 6). `allowsLinkPreview={false}`. На Android колбек не викликається для першого завантаження — так і треба.
 
 ## Web і збірка
 
