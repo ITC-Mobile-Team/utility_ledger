@@ -25,7 +25,7 @@ description: "Task list for 015-legal-web-pages"
 **Purpose**: нативний модуль і збірка
 
 - [X] T001 Встановити `react-native-webview` командою `npx expo install react-native-webview` (рекомендована для SDK 58 — 14.0.1); перевірити, що в `package.json` зʼявилась залежність, а `npx expo-doctor` не скаржиться. `app.json` і `ios/`/`android/` не чіпати (config plugin не потрібен)
-- [ ] T002 Зібрати нову development build з модулем: `npx expo run:ios` (iOS Simulator) і `npx expo run:android` (емулятор); переконатися, що застосунок запускається. Без цієї збірки екрани з WebView падають — OTA на старі збірки не доставляється (plan, принцип III)
+- [X] T002 Зібрати нову development build з модулем: `npx expo run:ios` (iOS Simulator) і `npx expo run:android` (емулятор); переконатися, що застосунок запускається. Без цієї збірки екрани з WebView падають — OTA на старі збірки не доставляється (plan, принцип III)
 
 ---
 
@@ -94,7 +94,7 @@ description: "Task list for 015-legal-web-pages"
 **Independent Test**: режим «у літаку» → `….error` ≤ 10 с; мережа повернулась → «Спробувати ще» → `….web`
 
 - [X] T016 [US3] У `src/views/legal/legal-web-document.tsx` додати стан `error` за [data-model.md](data-model.md): перехід з `loading` по `onError`, по `onHttpError` з `nativeEvent.statusCode >= 400` і по тайм-ауту 10 с без `ready` (таймер скасовується при `ready`, помилці й розмонтуванні); у `error` WebView не рендериться, показується блок по центру: заголовок «Не вдалося завантажити документ» (`font='heading'`, `testID={`${base}.error`}` на контейнері), пояснення «Перевірте зʼєднання з інтернетом і спробуйте ще раз.» (`color='muted'`, `align='center'`), `ActionButton` «Спробувати ще» з `testID={`${base}.retry`}` — інкрементує `key` WebView, скидає висоту й ставить `loading`. Не використовувати `renderError`/`startInLoadingState` бібліотеки; не вмикати офлайн-режими кешу (`cacheMode`) — research R6
-- [ ] T017 [US3] Перевірити в iOS Simulator: вимкнути мережу, відкрити документ — помилка ≤ 10 с; увімкнути — «Спробувати ще» показує сторінку. Тимчасово змінити `LEGAL_BASE_URL` у `src/constants/legal.ts` на неіснуючий шлях — той самий стан помилки замість сторінки 404 GitHub; повернути адресу
+- [X] T017 [US3] Перевірити в iOS Simulator: вимкнути мережу, відкрити документ — помилка ≤ 10 с; увімкнути — «Спробувати ще» показує сторінку. Тимчасово змінити `LEGAL_BASE_URL` у `src/constants/legal.ts` на неіснуючий шлях — той самий стан помилки замість сторінки 404 GitHub; повернути адресу
 - [ ] T018 [US3] Додати на канвас дизайну (`docs/design.md`, інструмент Artifact) артборд «18a · Документ — немає зʼєднання» за станом з T016 і оновити підписи артбордів 18 і 19: вміст картки — опублікована сторінка; опублікувати канвас лише після згоди користувача
 
 **Checkpoint**: без мережі — зрозумілий стан і повтор
@@ -120,7 +120,7 @@ description: "Task list for 015-legal-web-pages"
 - [X] T022 [P] Створити `docs/patterns/web-documents.md` (WebView усередині `NavigationView` без власного скролу, висота з повідомлення сторінки, режим `?embed=1&theme=`, тема через `injectJavaScript`, стани loading/ready/error, тайм-аут 10 с, правила посилань, нова development build при додаванні модуля) і додати рядок в індекс `docs/patterns/README.md`
 - [X] T023 [P] Оновити `docs/legal-pages.md`: режим embed і що його використовує застосунок (сторінки треба задеплоїти до релізу застосунку), кольори embed беруться з `src/constants/colors.ts` (після зміни палітри — `npm run legal:build`), екран входу тепер відкриває документ у застосунку
 - [X] T024 [P] Оновити `docs/patterns/test-ids.md`: екрани документа — корінь `privacy.screen`/`terms.screen`/`signIn.privacy.screen`/`signIn.terms.screen`, похідні `.loading`, `.web`, `.error`, `.retry`; `LegalWebDocument` — проп `testID`
-- [ ] T025 Створити `.claude/skills/ui-check/flows/legal.flow` за форматом наявних `.flow` (див. `profile.flow`, `sign-out.flow`): профіль → `profile.privacy` → `privacy.web` → `navigationBar.back` → `profile.terms` → `terms.web` → назад; прогнати його через `ui-check`
+- [X] T025 Створити `.claude/skills/ui-check/flows/legal.flow` за форматом наявних `.flow` (див. `profile.flow`, `sign-out.flow`): профіль → `profile.privacy` → `privacy.web` → `navigationBar.back` → `profile.terms` → `terms.web` → назад; прогнати його через `ui-check`
 - [ ] T026 Пройти сценарії 5–8 з [quickstart.md](quickstart.md): тема без білого кадру (покадровий запис), найбільший системний шрифт без горизонтальної прокрутки (iOS і Android), Android-емулятор — сценарії 1, 3, 5, 6 вручну; знайдені проблеми виправити в `src/views/legal/legal-web-document.tsx` або `scripts/build-legal-pages.mts`
 - [ ] T027 У `specs/015-legal-web-pages/spec.md` поставити **Status**: Implemented і коротко підсумувати українською, що змінилося
 - [ ] T028 Запустити `npx expo lint` і `npx tsc --noEmit`, виправити всі помилки
@@ -156,3 +156,9 @@ T021 | T022 | T023 | T024
 2. US2 (один файл) → US2a (екран входу) → US3 (помилка) → US4 (посилання), кожна історія — окремий коміт.
 3. Polish: документація, патерн, `legal.flow`, Android, lint і typecheck.
 4. Реліз: сторінки з embed уже на Pages (T004a), потім новий бінарник — OTA на старі збірки не підходить.
+
+## Phase 9: Convergence
+
+- [X] T029 Усунути падіння development build при запуску (dyld «Symbol not found: facebook::hermes::cdp::CDPDebugAPI::addConsoleMessage» у `React.framework`): застарілі розпаковані `ios/Pods/React-Core-prebuilt` (release, 15.10) і `ios/Pods/hermes-engine` (27.09) не відповідали Debug-конфігурації та версії з `ios/Podfile.lock`; видалити ці каталоги, `LANG=en_US.UTF-8 pod install`, перезібрати й переконатися, що застосунок стартує; записати симптом і виправлення в розділ «Web і збірка» `docs/patterns/web-documents.md` per plan: development build (partial)
+- [X] T030 У `.claude/skills/ui-check/flows/profile.flow` після `wait id=privacy.screen` / `wait id=terms.screen` чекати `gone id=privacy.loading timeout=3` / `gone id=terms.loading timeout=3` перед `see` тексту документа: текст тепер приходить із WebView після завантаження per FR-001, FR-009 (partial)
+- [X] T031 Вимкнути HTTP-кеш WebView у `src/views/legal/legal-web-document.tsx` (`cacheEnabled={false}`, Android `cacheMode='LOAD_NO_CACHE'`): без мережі екран показував раніше завантажену сторінку з кешу замість помилки; оновити research R6 у `docs/patterns/web-documents.md` per FR-005, Clarifications 2026-12-01 (contradicts)

@@ -12,8 +12,7 @@ wait id=privacy.screen
 # SC-001: сторінка не пізніше ніж за 3 с (WebView у дереві й під час завантаження — дивимось на індикатор)
 gone id=privacy.loading timeout=3
 check id=privacy.web
-see 1. Які дані ми збираємо
-nosee Підтримка
+# Вміст WebView у дерево доступності ui не потрапляє: текст і відсутність шапки — скріншотом
 tap id=navigationBar.back
 wait id=profile.screen
 swipe id=profile.screen up distance=0.7
@@ -21,6 +20,5 @@ tap id=profile.terms
 wait id=terms.screen
 gone id=terms.loading timeout=3
 check id=terms.web
-see 1. Що робить застосунок
 tap id=navigationBar.back
 check role=tab&label=Профіль value=1

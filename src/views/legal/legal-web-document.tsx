@@ -173,6 +173,9 @@ export function LegalWebDocument({ page, testID }: LegalWebDocumentProps) {
             if (event.nativeEvent.statusCode >= 400) failLoad();
           }}
           onShouldStartLoadWithRequest={onShouldStartLoadWithRequest}
+          // Без мережі — лише помилка, ніяких раніше завантажених версій (FR-005)
+          cacheEnabled={false}
+          cacheMode='LOAD_NO_CACHE'
           scrollEnabled={false}
           bounces={false}
           dataDetectorTypes='none'

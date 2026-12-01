@@ -31,13 +31,17 @@ nosee 2026
 swipe id=profile.screen up distance=0.7
 tap id=profile.privacy
 wait id=privacy.screen
-see 1. Які дані ми збираємо
+# Текст документа — у WebView після завантаження (specs/015-legal-web-pages); у дерево ui він не потрапляє
+gone id=privacy.loading timeout=3
+check id=privacy.web
 tap id=navigationBar.back
 wait id=profile.screen
 swipe id=profile.screen up distance=0.7
 tap id=profile.terms
 wait id=terms.screen
-see 1. Що робить застосунок
+# Текст документа — у WebView після завантаження (specs/015-legal-web-pages); у дерево ui він не потрапляє
+gone id=terms.loading timeout=3
+check id=terms.web
 tap id=navigationBar.back
 check role=tab&label=Профіль value=1
 
