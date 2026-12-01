@@ -155,6 +155,8 @@ PODS:
     - ExpoModulesCore
   - ExpoLinking (58.0.13):
     - ExpoModulesCore
+  - ExpoLocalization (58.0.5):
+    - ExpoModulesCore
   - ExpoLogBox (58.0.12):
     - React-Core
   - ExpoModulesCore (58.0.22):
@@ -2536,6 +2538,7 @@ DEPENDENCIES:
   - ExpoKeepAwake (from `../node_modules/expo-keep-awake/ios`)
   - ExpoLinearGradient (from `../node_modules/expo-linear-gradient/ios`)
   - ExpoLinking (from `../node_modules/expo-linking/ios`)
+  - ExpoLocalization (from `../node_modules/expo-localization/ios`)
   - "ExpoLogBox (from `../node_modules/@expo/log-box`)"
   - ExpoModulesCore (from `../node_modules/expo/node_modules/expo-modules-core/ExpoModulesCore.podspec`)
   - ExpoModulesJSI (from `../node_modules/expo-modules-jsi/apple`)
@@ -2698,6 +2701,8 @@ EXTERNAL SOURCES:
     :path: "../node_modules/expo-linear-gradient/ios"
   ExpoLinking:
     :path: "../node_modules/expo-linking/ios"
+  ExpoLocalization:
+    :path: "../node_modules/expo-localization/ios"
   ExpoLogBox:
     :path: "../node_modules/@expo/log-box"
   ExpoModulesCore:
@@ -2947,6 +2952,7 @@ SPEC CHECKSUMS:
   ExpoKeepAwake: fd18a5d233329013c578030ad399d8e10b252b5f
   ExpoLinearGradient: 0a669599d57e1421c4718d59eed8c96fe02c1467
   ExpoLinking: 5e84f6510eef3dd1985e3afce4de809610f7f0c4
+  ExpoLocalization: ed930f5d68e7b3c2073a04787358839e1a8e1680
   ExpoLogBox: 14c42e5429c85e1e2acfb9316b4e821db8e40d42
   ExpoModulesCore: a2edf9c1bc24ef1433b32ef05fb03d0a68b89398
   ExpoModulesJSI: c2111838d63bf8351b556e1cde21da5d763ef224
