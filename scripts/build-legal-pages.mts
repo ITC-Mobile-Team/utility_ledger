@@ -1,0 +1,182 @@
+// Генерує статичні сторінки для GitHub Pages з src/constants/legal.ts:
+// legal/index.html (підтримка), legal/privacy.html, legal/terms.html.
+// Запуск: npm run legal:build (Node 23.6+ запускає TS без збірки)
+import { mkdirSync, writeFileSync } from 'node:fs';
+import { dirname, join } from 'node:path';
+import { fileURLToPath } from 'node:url';
+import {
+  LEGAL_APP_NAME,
+  LEGAL_DEVELOPER,
+  LEGAL_EMAIL,
+  privacyPolicy,
+  termsOfUse,
+  type LegalDocumentContent,
+} from '../src/constants/legal.ts';
+
+const outDir = join(dirname(fileURLToPath(import.meta.url)), '..', 'legal');
+
+const escape = (text: string) =>
+  text
+    .replace(/&/g, '&amp;')
+    .replace(/</g, '&lt;')
+    .replace(/>/g, '&gt;')
+    .replace(/"/g, '&quot;');
+
+// Екранує текст і робить посилання з URL та email
+const rich = (text: string) =>
+  escape(text)
+    .replace(
+      /https?:\/\/[^\s)]+[^\s).,;]/g,
+      (url) => `<a href="${url}" rel="noopener">${url}</a>`,
+    )
+    .replace(
+      /[\w.+-]+@[\w-]+\.[\w.-]*\w/g,
+      (email) => `<a href="mailto:${email}">${email}</a>`,
+    );
+
+const STYLE = `
+:root {
+  color-scheme: light dark;
+  --bg: #f4f5fa; --surface: #ffffff; --text: #14213a; --muted: #5b6478;
+  --accent: #6b4fd8; --accent-soft: #ece8fb; --hero: #14213a; --line: #e3e5ee;
+}
+@media (prefers-color-scheme: dark) {
+  :root {
+    --bg: #0d1424; --surface: #18213a; --text: #eef1f8; --muted: #a3abc0;
+    --accent: #b7a6ff; --accent-soft: #2b2650; --hero: #0a1020; --line: #28324d;
+  }
+}
+* { box-sizing: border-box; }
+body {
+  margin: 0; background: var(--bg); color: var(--text);
+  font: 16px/1.6 -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
+  -webkit-text-size-adjust: 100%;
+}
+header { background: var(--hero); color: #fff; padding: 40px 20px 72px; }
+header .wrap { max-width: 760px; margin: 0 auto; }
+.app { margin: 0 0 8px; font-size: 14px; letter-spacing: .08em; text-transform: uppercase; opacity: .7; }
+.app a { color: inherit; text-decoration: none; }
+h1 { margin: 0; font-size: clamp(28px, 6vw, 40px); line-height: 1.15; }
+main { max-width: 760px; margin: -48px auto 0; padding: 0 16px 48px; }
+.card { background: var(--surface); border-radius: 22px; padding: 28px 24px; box-shadow: 0 8px 30px rgba(20, 33, 58, .08); }
+.badge { display: inline-block; background: var(--accent-soft); color: var(--accent); font-weight: 600; font-size: 14px; border-radius: 999px; padding: 4px 12px; }
+.intro { color: var(--muted); margin: 16px 0 8px; }
+h2 { font-size: 19px; margin: 28px 0 8px; line-height: 1.3; }
+p, li { color: var(--muted); }
+p { margin: 0 0 8px; }
+ul { margin: 0; padding-left: 22px; }
+li { margin: 6px 0; }
+a { color: var(--accent); overflow-wrap: anywhere; }
+nav { display: flex; flex-wrap: wrap; gap: 8px 20px; margin-top: 24px; font-size: 15px; }
+footer { text-align: center; color: var(--muted); font-size: 13px; margin-top: 24px; }
+.links { list-style: none; padding: 0; margin: 16px 0 0; }
+.links li { margin: 0; border-top: 1px solid var(--line); }
+.links a { display: block; padding: 14px 0; font-weight: 600; text-decoration: none; }
+`;
+
+type Page = { file: string; title: string; body: string; description: string };
+
+const layout = ({ title, body, description }: Page) => `<!doctype html>
+<html lang="uk">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>${escape(title)} — ${LEGAL_APP_NAME}</title>
+<meta name="description" content="${escape(description)}">
+<style>${STYLE}</style>
+</head>
+<body>
+${body}
+<footer>© ${new Date().getFullYear()} ${escape(LEGAL_DEVELOPER)}</footer>
+</body>
+</html>
+`;
+
+const nav = `<nav>
+  <a href="index.html">Підтримка</a>
+  <a href="privacy.html">Політика конфіденційності</a>
+  <a href="terms.html">Умови використання</a>
+</nav>`;
+
+const documentPage = (
+  file: string,
+  doc: LegalDocumentContent,
+  description: string,
+): Page => {
+  const sections = doc.sections
+    .map((section) => {
+      const body = section.body ? `<p>${rich(section.body)}</p>` : '';
+      const items = section.items
+        ? `<ul>${section.items.map((item) => `<li>${rich(item)}</li>`).join('')}</ul>`
+        : '';
+      return `<section>
+<h2>${escape(section.title)}</h2>
+${body}${items}
+</section>`;
+    })
+    .join('\n');
+
+  return {
+    file,
+    title: doc.title,
+    description,
+    body: `<header><div class="wrap">
+<p class="app"><a href="index.html">${LEGAL_APP_NAME}</a></p>
+<h1>${escape(doc.title)}</h1>
+</div></header>
+<main>
+<article class="card">
+<span class="badge">${escape(doc.badge)}</span>
+<p class="intro">${rich(doc.intro)}</p>
+${sections}
+${nav}
+</article>
+</main>`,
+  };
+};
+
+const supportPage: Page = {
+  file: 'index.html',
+  title: 'Підтримка',
+  description: `${LEGAL_APP_NAME} — облік комунальних послуг: підтримка й документи.`,
+  body: `<header><div class="wrap">
+<p class="app">${LEGAL_APP_NAME}</p>
+<h1>Підтримка</h1>
+</div></header>
+<main>
+<article class="card">
+<p class="intro">${LEGAL_APP_NAME} допомагає вести облік комунальних послуг: показники лічильників, тарифи, суми, аналітика й графіки відключень світла.</p>
+<h2>Звʼязатися з нами</h2>
+<p>Питання, помилки, пропозиції чи запити щодо даних — пишіть на ${rich(LEGAL_EMAIL)}. Ми відповідаємо українською.</p>
+<h2>Як видалити акаунт</h2>
+<p>Відкрийте вкладку «Профіль» і натисніть «Видалити акаунт». Акаунт і всі ваші дані буде видалено назавжди. Якщо доступу до застосунку немає, напишіть нам з адреси, привʼязаної до акаунта.</p>
+<h2>Документи</h2>
+<ul class="links">
+<li><a href="privacy.html">Політика конфіденційності</a></li>
+<li><a href="terms.html">Умови використання</a></li>
+</ul>
+</article>
+</main>`,
+};
+
+const pages = [
+  supportPage,
+  documentPage(
+    'privacy.html',
+    privacyPolicy,
+    `Які дані збирає ${LEGAL_APP_NAME} і як ними керувати.`,
+  ),
+  documentPage(
+    'terms.html',
+    termsOfUse,
+    `Правила користування застосунком ${LEGAL_APP_NAME}.`,
+  ),
+];
+
+mkdirSync(outDir, { recursive: true });
+// .nojekyll — GitHub Pages віддає файли як є, без обробки Jekyll
+writeFileSync(join(outDir, '.nojekyll'), '');
+for (const page of pages) {
+  writeFileSync(join(outDir, page.file), layout(page));
+  console.log(`legal/${page.file}`);
+}

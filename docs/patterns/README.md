@@ -22,3 +22,4 @@
 - [Пульсація порожніх станів](empty-state-pulse.md) — `PulseRings` + `PulseCore` з `@/components`, кольори кілець за станом, кільця під колами ілюстрації, вимикається поза фокусом і при «Зменшити рух»
 - [testID для UI-перевірок](test-ids.md) — схема `екран.компонент.елемент`, індекс для списків, testID на `Pressable` і на видимому блоці прихованих інпутів; як передати його в спільні компоненти; ряд кнопок навбару `navigationBar.buttons` гортається кроком `drag`
 - [Центрований текст](centered-text.md) — блок заголовка й опису по центру розтягнутий на всю ширину (`align='stretch'` + `textAlign`), щоб на Android після зміни теми заголовок з від’ємним `letterSpacing` не переносився з обрізаним другим рядком
+- [Юридичні документи й сторінки](../legal-pages.md) — тексти політики й умов лише в `src/constants/legal.ts`, `npm run legal:build` генерує `legal/*.html` для GitHub Pages, URL для App Store Connect і анкета App Privacy

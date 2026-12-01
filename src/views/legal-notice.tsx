@@ -1,9 +1,7 @@
 import { StyleSheet, type TextProps } from 'react-native';
 import { openBrowserAsync } from 'expo-web-browser';
 import { guardPress, ThemedText } from '@/components';
-
-const TERMS_URL = 'https://google.com.ua';
-const PRIVACY_URL = 'https://google.com.ua';
+import { PRIVACY_URL, TERMS_URL } from '@/constants/legal';
 
 export const LegalNotice = ({ style }: TextProps) => {
   return (

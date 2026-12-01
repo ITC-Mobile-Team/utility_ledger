@@ -1,12 +1,6 @@
 import { NavigationView, ThemedText, ThemedView, VStack } from '@/components';
+import type { LegalDocumentContent } from '@/constants/legal';
 import { StyleSheet } from 'react-native';
-
-export type LegalDocumentContent = {
-  title: string;
-  badge: string;
-  intro: string;
-  sections: { title: string; body: string }[];
-};
 
 type LegalDocumentProps = {
   document: LegalDocumentContent;
@@ -42,9 +36,17 @@ export function LegalDocument({ document, testID }: LegalDocumentProps) {
               >
                 {section.title}
               </ThemedText>
-              <ThemedText color='muted' style={styles.paragraph}>
-                {section.body}
-              </ThemedText>
+              {section.body ? (
+                <ThemedText color='muted' style={styles.paragraph}>
+                  {section.body}
+                </ThemedText>
+              ) : null}
+              {section.items?.map((item) => (
+                <ThemedText key={item} color='muted' style={styles.paragraph}>
+                  {'•  '}
+                  {item}
+                </ThemedText>
+              ))}
             </VStack>
           ))}
         </VStack>
