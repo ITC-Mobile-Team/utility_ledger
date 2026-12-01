@@ -51,7 +51,7 @@ description: "Task list for 016-legal-pages-english"
 
 **Independent Test**: `http://localhost:8090/privacy.html` — англійською, `lang="en"`, розділів і пунктів стільки ж, як в `uk/privacy.html`, email і дата збігаються; навігація веде на англійські сторінки
 
-- [ ] T008 [US1] Перекласти `legalContent.en.privacy` у `src/constants/legal.ts` з `legalContent.uk.privacy`: `title: 'Privacy Policy'`, `badge: \`Updated: ${…en.updated}\``, `updated: 'December 1, 2026'`, intro і всі 11 розділів зі збереженням кількості пунктів. Власні назви без змін (Utility Ledger, Apple, Google, Firebase Authentication, Cloud Firestore, Google Cloud, svitlo-proxy, svitlo.live); «ПАТ «Полтаваобленерго»» → "Poltavaoblenergo PJSC", Полтава/Кременчук → Poltava/Kremenchuk; «Уповноважений Верховної Ради України з прав людини» → "Ukrainian Parliament Commissioner for Human Rights"; назви розділів застосунку в лапках («Профіль», «Видалити акаунт») передавати як "Profile", "Delete Account" (research R7). `descriptions.privacy` англійською
+- [ ] T008 [US1] Перекласти `legalContent.en.privacy` у `src/constants/legal.ts` з `legalContent.uk.privacy`: `title: 'Privacy Policy'`, `badge: \`Updated: ${…en.updated}\``, `updated: 'December 1, 2026'`, intro і всі 11 розділів зі збереженням кількості пунктів. Власні назви без змін (Utility Ledger, Apple, Google, Firebase Authentication, Cloud Firestore, Google Cloud, svitlo-proxy, svitlo.live); «ПАТ «Полтаваобленерго»» → "Poltavaoblenergo PJSC", Полтава/Кременчук → Poltava/Kremenchuk; «Уповноважений Верховної Ради України з прав людини» → "Ukrainian Parliament Commissioner for Human Rights"; назви кнопок і розділів застосунку — англійською з українським оригіналом у дужках: "Profile (Профіль)", "Delete Account (Видалити акаунт)" (research R7, edge case spec). `descriptions.privacy` англійською
 - [ ] T009 [US1] Перекласти англійські підписи навігації (`Support`, `Privacy Policy`, `Terms of Use`) і футер у `legalContent.en` (`src/constants/legal.ts`); `npm run legal:build`, перевірити `legal/privacy.html` у браузері (quickstart §2): англійською без українських фрагментів, крім власних назв (SC-002), навігація на англійські сторінки; `?embed=1&theme=dark` — режим застосунку. Закомітити `legal.ts` і `legal/`
 
 **Checkpoint**: англійська політика готова до показу рецензенту
@@ -65,7 +65,7 @@ description: "Task list for 016-legal-pages-english"
 **Independent Test**: `http://localhost:8090/terms.html` і `http://localhost:8090/` — англійською; посилання між сторінками ведуть на англійські версії
 
 - [ ] T010 [US2] Перекласти `legalContent.en.terms` у `src/constants/legal.ts`: `title: 'Terms of Use'`, `badge: \`Effective: ${…en.updated}\``, intro і всі 12 розділів зі збереженням кількості пунктів; посилання на Apple EULA без змін; правила власних назв — як у T008. `descriptions.terms` англійською
-- [ ] T011 [US2] Перекласти `legalContent.en.support` у `src/constants/legal.ts`: `title: 'Support'`, intro, "Contact us" + email і "We reply in Ukrainian or English", "How to delete your account" (вкладка "Profile" → "Delete Account" з поясненням, що назви кнопок у застосунку українські: «Профіль», «Видалити акаунт»), `documentsTitle: 'Documents'`; `descriptions.support` англійською
+- [ ] T011 [US2] Перекласти `legalContent.en.support` у `src/constants/legal.ts`: `title: 'Support'`, intro, "Contact us" + email і "We reply in Ukrainian or English", "How to delete your account" (вкладка "Profile (Профіль)" → "Delete Account (Видалити акаунт)" — те саме правило назв, що й у T008), `documentsTitle: 'Documents'`; `descriptions.support` англійською
 - [ ] T012 [US2] `npm run legal:build`, перевірити `legal/terms.html`, `legal/index.html` і всі посилання між трьома англійськими сторінками (quickstart §2); закомітити `legal.ts` і `legal/`
 
 **Checkpoint**: усі 3 англійські сторінки готові
@@ -93,7 +93,8 @@ description: "Task list for 016-legal-pages-english"
 
 - [ ] T015 [P] [US4] Створити `src/views/legal/use-legal-language.ts` за [contracts/app-language.md](contracts/app-language.md): `useLegalLanguage(): LegalLanguage` — `useState(() => getLocales()[0]?.languageCode === 'uk' ? 'uk' : 'en')[0]` з `expo-localization` (обчислення один раз на монтування; порожній список чи `null` → `'en'`). Експортувати з `src/views/legal/index.ts`, якщо там є публічні експорти модуля
 - [ ] T016 [US4] У `src/views/legal/legal-web-document.tsx` замінити тимчасове `legalPageUrl(page, 'uk')` на `const language = useLegalLanguage(); const url = legalPageUrl(page, language)`; той самий `url` — у `buildEmbedUrl`, порівнянні в `onShouldStartLoadWithRequest` (через `stripQuery`) і web-гілці `openBrowserAsync`; «Спробувати ще» лишається на тій самій мові. `title` — з `legalPages[page].title` (українською), тексти помилки не змінювати; testID не змінювати
-- [ ] T017 [US4] Перевірити на iOS Simulator з локальними сторінками (quickstart §3): мова запуску `uk` і `en` для «Профіль → Політика», «Профіль → Умови» й посилань на екрані входу (після виходу з акаунта); журнал `python3 -m http.server` показує відповідні шляхи; без сервера — українська помилка й «Спробувати ще» для обох мов; скріншот англійського документа під українським навбаром. Повторити два перші пункти на Android-емуляторі зі зміненою мовою системи. Закомітити `src/views/legal/`
+- [ ] T017 [US4] Оновити `docs/patterns/web-documents.md` (мова документа — `useLegalLanguage`, `uk` → `/uk/…`, інше → корінь, інтерфейс екрана український; потрібна збірка з `expo-localization`; перевірка мовою запуску `-AppleLanguages`) і рядок «Юридичні документи й сторінки» в `docs/patterns/README.md` (дві мови, `legal/uk/`) — патерн змінюється, тож документація йде в одному коміті з кодом (конституція, «Процес»)
+- [ ] T018 [US4] Перевірити на iOS Simulator з локальними сторінками (quickstart §3): мова запуску `uk` і `en` для «Профіль → Політика», «Профіль → Умови» й посилань на екрані входу (після виходу з акаунта); журнал `python3 -m http.server` показує відповідні шляхи; без сервера — українська помилка й «Спробувати ще» для обох мов; скріншот англійського документа під українським навбаром. Повторити два перші пункти на Android-емуляторі зі зміненою мовою системи. Закомітити `src/views/legal/`, `docs/patterns/web-documents.md` і `docs/patterns/README.md` одним комітом
 
 **Checkpoint**: усі історії працюють
 
@@ -101,12 +102,12 @@ description: "Task list for 016-legal-pages-english"
 
 ## Phase 7: Polish & Cross-Cutting Concerns
 
-- [ ] T018 [P] Оновити `docs/legal-pages.md`: таблиця 6 адрес (англійська в корені, українська в `uk/`), обидві мови в `legalContent` у `src/constants/legal.ts`, порядок оновлення («змінити обидві мови й `updated` обох; `npm run legal:build` відмовить, якщо структура розійдеться»), перемикач без автоперенаправлення, App Store Connect: Privacy Policy URL і Support URL — кореневі (англійські) адреси
-- [ ] T019 [P] Оновити `docs/patterns/web-documents.md` (мова документа — `useLegalLanguage`, `uk` → `/uk/…`, інше → корінь, інтерфейс екрана український; потрібна збірка з `expo-localization`; перевірка мовою запуску `-AppleLanguages`) і рядок «Юридичні документи й сторінки» в `docs/patterns/README.md` (дві мови, `legal/uk/`)
-- [ ] T020 [P] У `.claude/skills/ui-check/flows/legal.flow` дописати в коментар заголовка, що сценарій однаковий для мов запуску `uk` і `en`, а мову тексту підтверджує журнал сервера сторінок або скріншот; прогнати `legal.flow` з локальними сторінками (quickstart §3)
-- [ ] T021 `npx expo lint` і `npx tsc --noEmit` без помилок (принцип VI); закомітити T018–T020
+- [ ] T019 [P] Оновити `docs/legal-pages.md`: таблиця 6 адрес (англійська в корені, українська в `uk/`), обидві мови в `legalContent` у `src/constants/legal.ts`, порядок оновлення («змінити обидві мови й `updated` обох — генератор перевіряє лише структуру, дати звіряти вручну; `npm run legal:build` відмовить, якщо структура розійдеться»), правило назв кнопок застосунку в англійському тексті ("Profile (Профіль)"), перемикач без автоперенаправлення, App Store Connect: Privacy Policy URL і Support URL — кореневі (англійські) адреси
+- [ ] T020 [P] У `.claude/skills/ui-check/flows/legal.flow` дописати в коментар заголовка, що сценарій однаковий для мов запуску `uk` і `en`, а мову тексту підтверджує журнал сервера сторінок або скріншот; прогнати `legal.flow` з локальними сторінками двічі — з мовою запуску `uk` і `en` (quickstart §3)
+- [ ] T021 `npx expo lint` і `npx tsc --noEmit` без помилок перед публікацією; закомітити T019–T020
 - [ ] T022 Опублікувати (FR-009, research R10): запушити `feature/legal` і створити PR у `main` — **лише після підтвердження користувача в чаті**; після злиття дочекатися workflow **Legal pages** і перевірити 7 адрес командою з quickstart §4 (`200` для всіх), відкрити корінь і `/uk/` у браузері без входу. Тоді повторити перевірку застосунку зі звичайним Metro (без `EXPO_PUBLIC_LEGAL_BASE_URL`)
 - [ ] T023 У `specs/016-legal-pages-english/spec.md` поставити **Status**: Implemented і коротко підсумувати українською, що змінилось; закомітити
+- [ ] T024 Фінально запустити `npx expo lint` і `npx tsc --noEmit` і виправити помилки (принцип VI — остання задача)
 
 ---
 
@@ -118,8 +119,8 @@ description: "Task list for 016-legal-pages-english"
 - **Foundational (T003–T007)** — блокує всі історії
 - **US1 (T008–T009)**, **US2 (T010–T012)** — після Phase 2; T009 додає спільні англійські підписи навігації, тож T012 перевіряти після T009
 - **US3 (T013–T014)** — після Phase 2; повноцінно перевіряється після US1–US2 (інакше «English» веде на сторінки з українським текстом)
-- **US4 (T015–T017)** — після Phase 2 і Setup; перевірка англійської гілки — після US1/US2
-- **Polish (T018–T023)** — після всіх історій; T022 — після T021; T023 — останнім
+- **US4 (T015–T018)** — після Phase 2 і Setup; перевірка англійської гілки — після US1/US2; T017 (документація патерну) комітиться разом з T018
+- **Polish (T019–T024)** — після всіх історій; T022 — після T021; T024 — останнім
 
 ### User Story Dependencies
 
@@ -130,7 +131,7 @@ description: "Task list for 016-legal-pages-english"
 - T001–T002 (збірка) паралельно з T003–T014
 - T010 і T011 — один файл (`legal.ts`), тож послідовно
 - T015 паралельно з US1–US3
-- T018, T019, T020 — різні файли
+- T019 і T020 — різні файли
 
 ## Parallel Example: User Story 4
 
@@ -152,4 +153,4 @@ Phase 2 + US1 → англійська політика за `…/privacy.html` 
 3. US2 → усі англійські сторінки
 4. US3 → перемикач
 5. US4 → застосунок за мовою пристрою (нова збірка)
-6. Polish → документація, lint/typecheck, публікація (з підтвердженням), Status: Implemented
+6. Polish → документація, lint/typecheck, публікація (з підтвердженням), Status: Implemented, фінальні lint/typecheck
