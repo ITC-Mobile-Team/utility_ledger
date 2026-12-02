@@ -189,3 +189,13 @@ description: "Task list for 017-zero-amount-meter-digits"
 2. T004–T008 + T017–T018 — світло 7 + 2, коміт з патерном і flow.
 3. T009–T014 + T016 — анімація цифр суми, коміт з патерном.
 4. T019 — UI-сценарій суми; T020 — статус Implemented у spec.md; T021 — lint і typecheck.
+
+## Phase 9: Convergence
+
+- [ ] T022 Перевірити анімацію цифр суми на око в iOS Simulator (`src/views/amount/amount-input.tsx`): повільно й у записі екрана пройти [quickstart.md](quickstart.md) сценарії 4–9 — нова цифра піднімається знизу з проявом, стерта зникає вниз і її місце стискається, «₴» і курсор їдуть плавно, пробіл тисяч на `9999` зсуває цифри, «0» → «5» і чип — одним переходом, відкриття збереженої суми — без анімації; кожна анімація ≤ 0,25 с per FR-012, FR-013, FR-014, SC-006 (partial)
+- [ ] T023 Перевірити швидкий набір і стирання (≈ 5 дотиків/с, 10 символів) та «Зменшити рух» (Settings › Accessibility › Motion › Reduce Motion) на екрані «Сума з рахунку»: жоден дотик не губиться, показане значення точне; при «Зменшити рух» цифри змінюються миттєво. Якщо анімація при «Зменшити рух» грає — задати `.reduceMotion(ReduceMotion.System)` явно в `src/views/amount/amount-input.tsx` per FR-015, FR-016, SC-005, US5/AC6, US5/AC9–AC10 (partial)
+- [ ] T024 Перевірити на Android-емуляторі: екран «Сума з рахунку» (0 ₴, анімація появи й стирання, масштаб `999999,99`) і барабан світла на 9 клітинок в один рядок (`src/views/meter/meter-reading-input.tsx`) per FR-010, US5 (T014), T006 (partial)
+- [ ] T025 Перевірити барабан світла на симуляторі шириною 375 pt (напр. iPhone 16e / 13 mini): 9 клітинок в один рядок без обрізання (`shot id=reading.value`); змінювати `src/views/meter/meter-reading-input.tsx` лише якщо не вміщається per SC-004, US2/AC4 (partial)
+- [ ] T026 Після перезапуску Simulator (HID-клавіатура зависла) запустити `.claude/skills/ui-check/scripts/ui run .claude/skills/ui-check/flows/amount.flow` і досягти PASS усіх кроків; виправити селектори flow, якщо щось не збігається per T019, quickstart «UI-сценарії» (partial)
+- [ ] T027 Прибрати зайвий елемент доступності «₴»: коли довга сума масштабується (`transform: scale` у `src/views/amount/amount-input.tsx`), дерево доступності показувало окремий `text label=₴` поруч із рядком «999 999,99 ₴»; символи й «₴» мають бути приховані, видно лише рядок з `accessibilityLabel` (напр. `importantForAccessibility='no-hide-descendants'` / `accessibilityElementsHidden` на дочірніх) per contracts «AmountInput», plan R4 «Доступність» (partial)
+- [ ] T028 Перевірити в застосунку чип з нулем: зберегти 0 ₴ за місяць і відкрити суму наступного місяця тієї ж послуги — чип «Минулого місяця 0,00 ₴», тап підставляє «0» і показує «Без платежу за …»; після перевірки скинути тестові суми per FR-005, US1 (T003) (partial)
