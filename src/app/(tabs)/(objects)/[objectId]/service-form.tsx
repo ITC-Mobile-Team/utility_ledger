@@ -38,7 +38,7 @@ import {
   ServiceIcon,
 } from '@/views';
 import { useReadOnlyGuard } from '@/hooks/use-read-only-guard';
-import { router, useLocalSearchParams } from 'expo-router';
+import { useRouter, useLocalSearchParams } from 'expo-router';
 import { useState } from 'react';
 import { StyleSheet, View } from 'react-native';
 
@@ -67,6 +67,7 @@ const tariffTitles: Record<BillingMode, string> = {
 };
 
 export default function ServiceForm() {
+  const router = useRouter();
   const {
     objectId,
     serviceId,

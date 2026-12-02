@@ -12,12 +12,13 @@ import { serviceIconSections } from '@/constants/service-icons';
 import { useThemeColor } from '@/hooks/use-theme-colors';
 import { FormFooter, ServiceIcon } from '@/views';
 import { Image } from 'expo-image';
-import { router, useLocalSearchParams } from 'expo-router';
+import { useRouter, useLocalSearchParams } from 'expo-router';
 import { useState } from 'react';
 import { ScrollView, StyleSheet } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
 export default function IconPicker() {
+  const router = useRouter();
   const { objectId, serviceId, icon, serviceName } = useLocalSearchParams<{
     objectId: string;
     serviceId?: string;

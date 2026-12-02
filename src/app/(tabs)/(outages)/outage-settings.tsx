@@ -38,7 +38,7 @@ import {
   StartQueueRow,
   useFormFooterKeyboardInsets,
 } from '@/views';
-import { router } from 'expo-router';
+import { useRouter } from 'expo-router';
 import * as WebBrowser from 'expo-web-browser';
 import { useRef, useState } from 'react';
 import {
@@ -59,6 +59,7 @@ const NAME_ROW_BELOW_TEXT =
   (NAME_ROW_HEIGHT - typography.rowTitle.lineHeight) / 2;
 
 export default function OutageSettingsScreen() {
+  const router = useRouter();
   const repository = useOutageRepository();
   const settings = useOutageSettings();
   const ledger = useLedgerState();

@@ -1,5 +1,5 @@
 import { StyleSheet, type TextProps } from 'react-native';
-import { router } from 'expo-router';
+import { useRouter } from 'expo-router';
 import { guardPress, ThemedText } from '@/components';
 
 export const LegalNotice = ({ style }: TextProps) => {
@@ -19,6 +19,7 @@ function TextLink({
   href: '/terms' | '/privacy';
   children: string;
 }) {
+  const router = useRouter();
   return (
     <ThemedText
       color='blueInk'

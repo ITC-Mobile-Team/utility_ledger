@@ -17,6 +17,13 @@ module.exports = defineConfig([
         {
           paths: [
             {
+              // docs/patterns/navigation.md
+              name: 'expo-router',
+              importNames: ['router'],
+              message:
+                'Використовуй useRouter() — глобальний router на Android відвʼязується після перестворення Activity.',
+            },
+            {
               name: 'react-native',
               importNames: [
                 'Pressable',

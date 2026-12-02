@@ -3,12 +3,13 @@ import { useThemeColor } from '@/hooks/use-theme-colors';
 import { useLedger, useLedgerState } from '@/providers/ledger-provider';
 import { getArchivedObjects, getObjectServices } from '@/services/ledger';
 import { EmptyStateView, ObjectCard } from '@/views';
-import { router } from 'expo-router';
+import { useRouter } from 'expo-router';
 import { StyleSheet, Switch } from 'react-native';
 
 // Архівовані адреси: лише перегляд історії, «Повернути з архіву» — у деталях
 // обʼєкта. Перемикач вирішує, чи враховувати адресу в «Аналітиці»
 export default function ArchiveScreen() {
+  const router = useRouter();
   const ledger = useLedger();
   const state = useLedgerState();
   const objects = getArchivedObjects(state);

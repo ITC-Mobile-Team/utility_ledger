@@ -40,11 +40,12 @@ import {
 } from '@/views/profile';
 import * as Application from 'expo-application';
 import Constants from 'expo-constants';
-import { router } from 'expo-router';
+import { useRouter } from 'expo-router';
 import { useRef } from 'react';
 import { Alert, StyleSheet, Switch } from 'react-native';
 
 export default function ProfileScreen() {
+  const router = useRouter();
   const profile = useProfile();
   const { status: dataStatus, retry: retryData } = useAccountDataStatus();
   const { signOut, deleteAccount } = useAuth();

@@ -28,7 +28,7 @@ import {
   type ServiceBill,
 } from '@/services/ledger';
 import { ServiceIcon } from '@/views';
-import { router, useLocalSearchParams } from 'expo-router';
+import { useRouter, useLocalSearchParams } from 'expo-router';
 import { useState } from 'react';
 import { StyleSheet, View } from 'react-native';
 import Animated, {
@@ -189,6 +189,7 @@ const describe = (item: ServiceBill, month: MonthKey): BillRow => {
 };
 
 export default function Bill() {
+  const router = useRouter();
   const { objectId, month } = useLocalSearchParams<{
     objectId: string;
     month: string;

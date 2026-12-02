@@ -31,7 +31,7 @@ import {
 } from '@/services/ledger';
 import { ServiceIcon } from '@/views';
 import { AmountInput } from '@/views/amount/amount-input';
-import { router, useLocalSearchParams } from 'expo-router';
+import { useRouter, useLocalSearchParams } from 'expo-router';
 import { useState } from 'react';
 import { Alert, StyleSheet } from 'react-native';
 import {
@@ -46,6 +46,7 @@ const KEYBOARD_GAP = 12;
 // Сума з рахунку за місяць для послуги з режимом 'invoice' (макети 10e–10h).
 // Сума ≥ 0: введений 0 — «без платежу цього місяця», порожнє поле — ще не внесено
 export default function Amount() {
+  const router = useRouter();
   const { objectId, month, serviceId } = useLocalSearchParams<{
     objectId: string;
     month: string;

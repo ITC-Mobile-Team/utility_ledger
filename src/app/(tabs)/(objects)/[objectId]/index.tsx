@@ -32,7 +32,7 @@ import {
   SectionHeader,
   SwipeableRow,
 } from '@/views';
-import { router, useLocalSearchParams } from 'expo-router';
+import { useRouter, useLocalSearchParams } from 'expo-router';
 import { useState } from 'react';
 import { Alert } from 'react-native';
 
@@ -107,6 +107,7 @@ const groupByYear = (months: MonthKey[]) => {
 };
 
 export default function ObjectMonths() {
+  const router = useRouter();
   const { objectId } = useLocalSearchParams<{ objectId: string }>();
   const ledger = useLedger();
   const state = useLedgerState();

@@ -6,13 +6,14 @@ import {
   Spacer,
 } from '@/components';
 import { StyleSheet } from 'react-native';
-import { router } from 'expo-router';
+import { useRouter } from 'expo-router';
 import { AppHeader, InfoBanner, LegalNotice } from '@/views';
 import { useAuth } from '@/providers/auth-provider';
 import { AuthError, type SignInMethod } from '@/services/auth';
 import { useState } from 'react';
 
 export default function SignIn() {
+  const router = useRouter();
   const { signIn } = useAuth();
   const [pendingMethod, setPendingMethod] = useState<SignInMethod | null>(null);
 

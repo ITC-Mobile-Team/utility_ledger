@@ -18,13 +18,14 @@ import {
   useFormFooterKeyboardInsets,
 } from '@/views';
 import { useReadOnlyGuard } from '@/hooks/use-read-only-guard';
-import { router, useLocalSearchParams } from 'expo-router';
+import { useRouter, useLocalSearchParams } from 'expo-router';
 import { useState } from 'react';
 import { Keyboard, StyleSheet, View } from 'react-native';
 
 const optional = (value: string) => value.trim() || undefined;
 
 export default function ObjectForm() {
+  const router = useRouter();
   const { objectId } = useLocalSearchParams<{ objectId?: string }>();
   const ledger = useLedger();
   const existing = useLedgerObject(objectId);

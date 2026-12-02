@@ -24,7 +24,7 @@ import {
   DateRangeSheet,
   ExpensesCard,
 } from '@/views/analytics';
-import { router } from 'expo-router';
+import { useRouter } from 'expo-router';
 import { useState } from 'react';
 import { StyleSheet } from 'react-native';
 
@@ -42,6 +42,7 @@ const isSame = (a: AnalyticsSelection, b: AnalyticsSelection) =>
 
 // Вкладка «Аналітика» (артборди 14, 14a–14d): витрати обраної адреси за період
 export default function AnalyticsScreen() {
+  const router = useRouter();
   const state = useLedgerState();
   const { period, setPeriod, selection, setSelection } =
     useAnalyticsSelection();

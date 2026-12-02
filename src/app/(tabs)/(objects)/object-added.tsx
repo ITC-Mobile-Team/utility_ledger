@@ -8,10 +8,11 @@ import {
 } from '@/components';
 import { useLedgerObject } from '@/providers/ledger-provider';
 import { FormFooter, ObjectCard } from '@/views';
-import { router, useLocalSearchParams } from 'expo-router';
+import { useRouter, useLocalSearchParams } from 'expo-router';
 import { StyleSheet, View } from 'react-native';
 
 export default function ObjectAdded() {
+  const router = useRouter();
   const { objectId } = useLocalSearchParams<{ objectId: string }>();
   const object = useLedgerObject(objectId);
 

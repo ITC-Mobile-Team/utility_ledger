@@ -39,11 +39,12 @@ import {
   StatTile,
 } from '@/views';
 import { MeterReadingInput } from '@/views/meter/meter-reading-input';
-import { router, useLocalSearchParams } from 'expo-router';
+import { useRouter, useLocalSearchParams } from 'expo-router';
 import { useState } from 'react';
 import { StyleSheet } from 'react-native';
 
 export default function Reading() {
+  const router = useRouter();
   const { objectId, month, serviceId } = useLocalSearchParams<{
     objectId: string;
     month: string;

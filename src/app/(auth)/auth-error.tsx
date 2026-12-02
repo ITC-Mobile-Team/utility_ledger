@@ -10,7 +10,7 @@ import {
 } from '@/components';
 import { useAuth } from '@/providers/auth-provider';
 import type { SignInMethod } from '@/services/auth';
-import { router, useLocalSearchParams } from 'expo-router';
+import { useRouter, useLocalSearchParams } from 'expo-router';
 import { useState } from 'react';
 import { StyleSheet } from 'react-native';
 
@@ -20,6 +20,7 @@ const providerNames: Record<SignInMethod, string> = {
 };
 
 export default function AuthError() {
+  const router = useRouter();
   const { method = 'apple' } = useLocalSearchParams<{
     method?: SignInMethod;
   }>();

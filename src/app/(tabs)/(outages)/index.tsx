@@ -39,26 +39,29 @@ import {
 } from '@/views';
 import { AccountDataGate } from '@/views/account-data';
 import { useAccountDataStatus } from '@/providers/account-data-provider';
-import { router } from 'expo-router';
+import { useRouter } from 'expo-router';
 import { useState } from 'react';
 import { RefreshControl, StyleSheet } from 'react-native';
 
 type Day = 'today' | 'tomorrow';
 
-const openSettings = () => router.push('/outage-settings');
-
 // Шестерня праворуч від заголовка — налаштування графіка
-const settingsButton = (
-  <NavigationBarIconButton
-    content={{ icon: 'gear' }}
-    tone='colored'
-    accessibilityLabel='Налаштування графіка'
-    testID='outages.settings'
-    onPress={openSettings}
-  />
-);
+function SettingsButton() {
+  const router = useRouter();
+  return (
+    <NavigationBarIconButton
+      content={{ icon: 'gear' }}
+      tone='colored'
+      accessibilityLabel='Налаштування графіка'
+      testID='outages.settings'
+      onPress={() => router.push('/outage-settings')}
+    />
+  );
+}
 
 export default function Outages() {
+  const router = useRouter();
+  const openSettings = () => router.push('/outage-settings');
   const { status } = useAccountDataStatus();
   const settings = useOutageSettings();
   const provider = getProviderForCity(settings.city);
@@ -81,7 +84,7 @@ export default function Outages() {
         subtitle='Графік погодинних відключень'
         barType='power'
         contentInsets={{ bottom: 32 }}
-        headerTrailing={settingsButton}
+        headerTrailing={<SettingsButton />}
       >
         <AccountDataGate skeleton={<OutageSkeleton />}>{null}</AccountDataGate>
       </NavigationView>
@@ -95,7 +98,7 @@ export default function Outages() {
         subtitle={subtitle}
         barType='power'
         contentInsets={{ bottom: 32 }}
-        headerTrailing={settingsButton}
+        headerTrailing={<SettingsButton />}
       >
         <OutageMessage
           icon='pin'
@@ -118,7 +121,7 @@ export default function Outages() {
         subtitle={subtitle}
         barType='power'
         contentInsets={{ bottom: 32 }}
-        headerTrailing={settingsButton}
+        headerTrailing={<SettingsButton />}
       >
         <OutageMessage
           icon='bulb'
@@ -184,7 +187,7 @@ function ScheduleScreen({
       subtitle={`${provider.name}${updated}`}
       barType='power'
       contentInsets={{ bottom: 32 }}
-      headerTrailing={settingsButton}
+      headerTrailing={<SettingsButton />}
       headerContent={
         <QueueChips
           queues={queues}

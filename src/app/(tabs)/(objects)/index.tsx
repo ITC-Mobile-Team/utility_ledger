@@ -17,7 +17,7 @@ import {
 import { useAccountDataStatus } from '@/providers/account-data-provider';
 import { AccountDataGate, ObjectsSkeleton } from '@/views/account-data';
 import { EmptyStateView, ObjectCard, SectionHeader } from '@/views';
-import { router } from 'expo-router';
+import { useRouter } from 'expo-router';
 
 const addButton: NavigationBarButtonItem = {
   id: 'add',
@@ -35,9 +35,9 @@ const archiveButton: NavigationBarButtonItem = {
   testID: 'objects.nav.archive',
 };
 
-const addObject = () => router.push('/object-form');
-
 export default function Index() {
+  const router = useRouter();
+  const addObject = () => router.push('/object-form');
   const { status } = useAccountDataStatus();
   const state = useLedgerState();
   const month = getCurrentMonth();

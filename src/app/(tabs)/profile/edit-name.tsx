@@ -16,11 +16,12 @@ import {
 } from '@/services/profile';
 import { FormFooter, useFormFooterKeyboardInsets } from '@/views';
 import { Avatar, ProviderLogo } from '@/views/profile';
-import { router } from 'expo-router';
+import { useRouter } from 'expo-router';
 import { useState } from 'react';
 import { Alert, StyleSheet } from 'react-native';
 
 export default function EditNameScreen() {
+  const router = useRouter();
   const profile = useProfile();
   const repository = useProfileRepository();
   const keyboardInsets = useFormFooterKeyboardInsets();

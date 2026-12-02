@@ -46,7 +46,7 @@ import {
   SwipeableRow,
   UndoToast,
 } from '@/views';
-import { router, useLocalSearchParams } from 'expo-router';
+import { useRouter, useLocalSearchParams } from 'expo-router';
 import { type ReactNode, useState } from 'react';
 import { StyleSheet, View } from 'react-native';
 import { Pressable } from '@/components';
@@ -119,6 +119,7 @@ const missingText = (readings: number, sums: number, days: number) => {
 };
 
 export default function MonthServices() {
+  const router = useRouter();
   const { objectId, month } = useLocalSearchParams<{
     objectId: string;
     month: string;

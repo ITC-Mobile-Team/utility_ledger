@@ -20,10 +20,11 @@ import {
   ServiceIcon,
   SwipeableRow,
 } from '@/views';
-import { router, useLocalSearchParams } from 'expo-router';
+import { useRouter, useLocalSearchParams } from 'expo-router';
 import { Alert } from 'react-native';
 
 export default function ObjectServices() {
+  const router = useRouter();
   const { objectId } = useLocalSearchParams<{ objectId: string }>();
   const ledger = useLedger();
   const state = useLedgerState();

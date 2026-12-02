@@ -7,7 +7,7 @@ import {
   useColorScheme,
   View,
 } from 'react-native';
-import { router } from 'expo-router';
+import { useRouter } from 'expo-router';
 import { openBrowserAsync } from 'expo-web-browser';
 import WebView, {
   type WebViewMessageEvent,
@@ -44,6 +44,7 @@ const stripQuery = (url: string) => url.split(/[?#]/)[0];
 // Екран документа: опублікована сторінка (режим embed) у WebView під навбаром.
 // Патерн — docs/patterns/web-documents.md
 export function LegalWebDocument({ page, testID }: LegalWebDocumentProps) {
+  const router = useRouter();
   const { title } = legalPages[page];
   // Текст документа — мовою пристрою, навбар і стани — українською
   const url = legalPageUrl(page, useLegalLanguage());
@@ -71,7 +72,7 @@ export function LegalWebDocument({ page, testID }: LegalWebDocumentProps) {
     if (Platform.OS !== 'web') return;
     openBrowserAsync(url);
     if (router.canGoBack()) router.back();
-  }, [url]);
+  }, [url, router]);
 
   // Тайм-аут спроби: таймер знімається при готовності, помилці й виході з екрана
   useEffect(() => {

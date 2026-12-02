@@ -16,10 +16,11 @@ import {
   VStack,
   ScreenView,
 } from '@/components';
-import { router } from 'expo-router';
+import { useRouter } from 'expo-router';
 import { AppHeader } from '@/views';
 
 export default function Welcome() {
+  const router = useRouter();
   const signInPress = () => {
     router.push('/sign-in');
   };
