@@ -115,9 +115,9 @@ description: "Task list for 017-zero-amount-meter-digits"
 - [ ] T011 [US5] У `src/views/amount/amount-input.tsx`:
   - рядок обгорнути в `<LayoutAnimationConfig skipEntering>` — відкриття екрана, зокрема зі збереженою сумою, без анімації появи;
   - зберігати попереднє `value` (`useRef`); якщо нове значення не «попереднє + 1 символ у кінці» і не «попереднє без останнього символу» (наприклад підстановка з чипа `amount.last`), збільшувати лічильник `generation` у стані й використовувати його як `key` контейнера рядка з `entering={FadeIn.duration(220)}` / `exiting={FadeOut.duration(220)}` — уся сума змінюється одним переходом;
-  - «0» → «5» (заміна провідного нуля в `sanitizeAmount`) трактувати як дописування: попереднє `'0'`, нове — одна цифра.
+  - «0» → «5» (заміна провідного нуля в `sanitizeAmount`) і «» → «0,» (кома на порожньому полі) — це не дописування: у «0» → «5» обидві цифри мають ключ `i0`, і без нового `generation` символ просто змінився б без анімації. Обидва випадки йдуть через збільшення `generation` (один перехід усієї суми).
 
-  Per FR-014, US5/AC5, Edge Cases (відкриття редагування).
+  Per FR-012, FR-014, US5/AC5, Edge Cases (відкриття редагування, заміна нуля, кома на порожньому).
 - [ ] T012 [US5] У `src/views/amount/amount-input.tsx` замінити `adjustsFontSizeToFit`: прихований `ThemedText font='amountInput'` з повним рядком «<сума> ₴» (`position: 'absolute'`, `opacity: 0`, `aria-hidden`, без обмеження ширини) міряє природну ширину через `onLayout`; контейнер міряє доступну ширину; на рядок застосувати `transform: [{ scale: Math.min(1, available / natural) }]`. Без вимірювання (перший кадр) — scale 1 per research R4 «Масштаб довгої суми», quickstart 11
 - [ ] T013 [US5] Переконатися, що анімація не затримує введення й поважає «Зменшити рух»:
   - значення, підказка й `amount.save` у `amount.tsx` залежать лише від `value` (без чекання анімацій);
@@ -155,8 +155,9 @@ description: "Task list for 017-zero-amount-meter-digits"
   Per Constitution IV.
 - [ ] T017 [P] Оновити `docs/patterns/meter-reading.md`: світло (однозонний і день/ніч) — 9 клітинок, 2 червоні (7 цілих, до 9 999 999,99 кВт·год), вода й газ — 8 / 3 (5 цілих); «Цілих клітинок у кожного формату 5 (spec 011)» → «світло — 7 цілих (spec 017), вода й газ — 5»; «7 клітинок світла й 8 води та газу вміщуються» → «9 клітинок світла…»; приклад доповнення `27` у світла → `0000027,00`; «Початковий показник»: цілих — стільки, скільки цілих клітинок (світло 7, вода й газ 5) per Constitution IV
 - [ ] T018 [P] Оновити `.claude/skills/ui-check/flows/meter.flow`: шапка — «spec 017: у світла 9 клітинок, з них 2 червоні; старий цілий показник доповнюється до 0000027,00»; `see text~=7 цифр` → `see text~=9 цифр`. Запустити `.claude/skills/ui-check/scripts/ui run .claude/skills/ui-check/flows/meter.flow`, усі кроки `ok`
-- [ ] T019 Створити `.claude/skills/ui-check/flows/amount.flow` (синтаксис як у `meter.flow`): шапка з передумовою (обʼєкт з послугою «сума з рахунку» без суми в листопаді 2026) і командою запуску; кроки: `launch` → картка обʼєкта → місяць `2026-11` → рядок послуги з сумою → `wait id=amount.value` → `check id=amount.save disabled` → `keys 0` → `see text~=Без платежу` → `check id=amount.save enabled` → `tap id=amount.save` → `wait id=month.screen` → `see text~=0,00` → знову відкрити суму → `tap id=amount.reset` і підтвердити, щоб повернути тестові дані. testID рядка послуги взяти з `src/app/(tabs)/(objects)/[objectId]/[month]/index.tsx`. Запустити, усі кроки `ok` (залежить від T001–T002)
-- [ ] T020 Запустити `npx expo lint` і `npx tsc --noEmit`, виправити помилки per Constitution VI
+- [ ] T019 Створити `.claude/skills/ui-check/flows/amount.flow` (синтаксис як у `meter.flow`): шапка з передумовою (обʼєкт з послугою «сума з рахунку» без суми в листопаді 2026) і командою запуску; кроки: `launch` → картка обʼєкта → місяць `2026-11` → рядок послуги з сумою → `wait id=amount.value` → `check id=amount.save disabled` → `keys 0` → `see text~=Без платежу` → `check id=amount.save enabled` → `tap id=amount.save` → `wait id=month.screen` → `see text~=0,00` → знову відкрити суму → `tap id=amount.reset` і підтвердити (`tap label=Скинути` у системному вікні), щоб повернути тестові дані. Якщо ui-check не бачить кнопок системного вікна — прибрати цей крок, скинути суму вручну й записати це в шапці flow та нотатці задачі. testID рядка послуги взяти з `src/app/(tabs)/(objects)/[objectId]/[month]/index.tsx`. Запустити, усі кроки `ok` (залежить від T001–T002)
+- [ ] T020 У `specs/017-zero-amount-meter-digits/spec.md` поставити **Status**: Implemented і коротко українською підсумувати, що змінилося (0 ₴, світло 9/2, анімація цифр суми, патерни, flow) per конституція «Процес»
+- [ ] T021 Запустити `npx expo lint` і `npx tsc --noEmit`, виправити помилки per Constitution VI
 
 ---
 
@@ -167,7 +168,7 @@ description: "Task list for 017-zero-amount-meter-digits"
 - **US3 (T008)**: після T004.
 - **US5 (T009–T014)**: послідовно в одному файлі `amount-input.tsx`; T013 перевіряє і `amount.tsx`, тож після T001–T002. US5 не залежить від US1 за логікою, але робити після US1, щоб не конфліктувати в `amount.tsx`.
 - **US4 (T015)**: виконано.
-- **Polish**: T016 — після US1 і US5; T017, T018 — після T004; T019 — після T001–T002; T020 — останньою.
+- **Polish**: T016 — після US1 і US5; T017, T018 — після T004; T019 — після T001–T002; T020 — після всіх задач реалізації й перевірок; T021 — останньою.
 - Коміт після кожної історії; патерн іде в тому ж коміті, що й код, який його змінює (Constitution IV): `meter-reading.md` + `meter.flow` з US2, `amount-input.md` з US5.
 
 ## Parallel Example
@@ -187,4 +188,4 @@ description: "Task list for 017-zero-amount-meter-digits"
 1. **MVP**: T001–T003 — 0 ₴ вноситься (одна умова й одна підказка).
 2. T004–T008 + T017–T018 — світло 7 + 2, коміт з патерном і flow.
 3. T009–T014 + T016 — анімація цифр суми, коміт з патерном.
-4. T019 — UI-сценарій суми; T020 — lint і typecheck.
+4. T019 — UI-сценарій суми; T020 — статус Implemented у spec.md; T021 — lint і typecheck.
