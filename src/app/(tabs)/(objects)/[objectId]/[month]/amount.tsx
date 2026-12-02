@@ -43,7 +43,8 @@ import { useSafeAreaInsets } from 'react-native-safe-area-context';
 // Відступ кнопки від клавіатури, коли вона відкрита
 const KEYBOARD_GAP = 12;
 
-// Сума з рахунку за місяць для послуги з режимом 'invoice' (макети 10e, 10f, 10g)
+// Сума з рахунку за місяць для послуги з режимом 'invoice' (макети 10e–10h).
+// Сума ≥ 0: введений 0 — «без платежу цього місяця», порожнє поле — ще не внесено
 export default function Amount() {
   const { objectId, month, serviceId } = useLocalSearchParams<{
     objectId: string;
@@ -73,7 +74,7 @@ export default function Amount() {
   const last = getLastAmountBefore(state, service.id, validMonth);
   const reference = last && toReference(last.month, validMonth);
   const amount = parseMoney(value);
-  const hasAmount = amount !== null && amount > 0;
+  const hasAmount = amount !== null;
   const canSave = hasAmount && amount !== saved;
   const hint = hintFor(
     hasAmount ? amount : null,
@@ -238,7 +239,7 @@ const toReference = (lastMonth: MonthKey, month: MonthKey): Reference => {
   };
 };
 
-// Підказка під сумою: порожньо — що вводити, інакше різниця з попередньою сумою
+// Підказка під сумою: порожньо — що вводити, нуль — «без платежу», інакше різниця з попередньою сумою
 const hintFor = (
   amount: number | null,
   last: (Reference & { amount: number }) | undefined,
@@ -247,6 +248,14 @@ const hintFor = (
   if (amount === null) {
     return {
       text: `Введіть суму з платіжки за ${monthName}`,
+      color: 'muted',
+      font: 'bodySmall',
+    } as const;
+  }
+  // Нуль — платежу цього місяця не було: різницю з минулим не показуємо
+  if (amount === 0) {
+    return {
+      text: `Без платежу за ${monthName}`,
       color: 'muted',
       font: 'bodySmall',
     } as const;

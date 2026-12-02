@@ -1,0 +1,28 @@
+# Сума з рахунку 0 ₴ (spec 017): введений «0» — «без платежу», зберігається, у місяці «0,00 ₴».
+# Потрібен перший обʼєкт з послугою «сума з рахунку» першою в списку сум і без суми за грудень 2026
+# (на тестовому обʼєкті — «Утримання будинку», у листопаді 428,29). Сценарій наприкінці скидає суму,
+# щоб повернути тестові дані. Анімацію цифр ui-check не бачить — її дивимося вручну (quickstart 4–11).
+# Запуск з кореня проєкту: .claude/skills/ui-check/scripts/ui run .claude/skills/ui-check/flows/amount.flow
+launch
+tap id=objects.card.0
+wait id=object.screen
+tap id=object.month.2026-12
+wait id=month.screen
+tap id=month.invoice.0
+wait id=amount.value
+see text~=Введіть суму
+check id=amount.save disabled
+tap id=amount.value | keys 0
+see text~=Без платежу за грудень
+check id=amount.save enabled
+tap id=amount.save
+wait id=month.screen
+see text~=0,00
+tap id=month.invoice.0
+wait id=amount.value
+see text~=Без платежу за грудень
+check id=amount.save disabled
+tap id=amount.reset
+tap label=Скинути
+wait id=month.screen
+see text~=Внести

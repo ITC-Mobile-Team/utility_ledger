@@ -7,9 +7,9 @@ export type MeterFormat = {
   fractionDigits: number;
 };
 
-// Світло (однозонний і день/ніч) — 7 клітинок, 2 червоні: 5 цілих цифр,
-// до 99 999,99 кВт·год (spec 011). Вода — 8 клітинок, 3 червоні: 5 цілих,
-// до 99 999,999 м³; газ — 8 клітинок, 3 червоні
+// Світло (однозонний і день/ніч) — 9 клітинок, 2 червоні: 7 цілих цифр,
+// до 9 999 999,99 кВт·год (spec 017). Вода й газ — 8 клітинок, 3 червоні:
+// 5 цілих, до 99 999,999 м³
 export const getMeterFormat = (
   service: Pick<LedgerService, 'zones'>,
 ): MeterFormat => {
@@ -18,7 +18,7 @@ export const getMeterFormat = (
     case 'gas':
       return { length: 8, fractionDigits: 3 };
     default:
-      return { length: 7, fractionDigits: 2 };
+      return { length: 9, fractionDigits: 2 };
   }
 };
 

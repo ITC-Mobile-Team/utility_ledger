@@ -1,9 +1,21 @@
-import { HStack, ThemedText, Pressable } from '@/components';
+import { ThemedText, Pressable } from '@/components';
 import { useThemeColor } from '@/hooks/use-theme-colors';
 import { type ReactNode, useEffect, useRef, useState } from 'react';
-import { StyleSheet, TextInput, type TextInputInstance } from 'react-native';
+import {
+  StyleSheet,
+  TextInput,
+  type TextInputInstance,
+  useWindowDimensions,
+  View,
+} from 'react-native';
 import Animated, {
   cancelAnimation,
+  FadeIn,
+  FadeInDown,
+  FadeOut,
+  FadeOutDown,
+  LayoutAnimationConfig,
+  LinearTransition,
   useAnimatedStyle,
   useSharedValue,
   withRepeat,
@@ -14,6 +26,18 @@ import Animated, {
 // Максимум цифр у гривнях (до 999 999 ₴) і в копійках
 const MAX_INTEGER_DIGITS = 6;
 const MAX_FRACTION_DIGITS = 2;
+
+// Тривалість появи, зникнення й зсуву символів суми (FR-012, FR-013: ≤ 0,25 с)
+const SYMBOL_DURATION = 220;
+// Відступи центру екрана суми з боків: доступна ширина для масштабу довгої суми
+const SCREEN_PADDING = 20;
+// Проміжки між сумою, курсором і «₴» та ширина курсора
+const ROW_GAP = 6;
+const CARET_WIDTH = 3;
+
+const symbolEntering = FadeInDown.duration(SYMBOL_DURATION);
+const symbolExiting = FadeOutDown.duration(SYMBOL_DURATION);
+const symbolLayout = LinearTransition.duration(SYMBOL_DURATION);
 
 type AmountInputProps = {
   // Сума у вигляді поля вводу: «125,70», «125,», «» — без пробілів
@@ -41,6 +65,25 @@ export function AmountInput({
   const inputRef = useRef<TextInputInstance>(null);
   const [isFocused, setIsFocused] = useState(autoFocus);
   const isEmpty = value === '';
+  const display = `${isEmpty ? '0' : formatAmountDisplay(value)} ₴`;
+
+  // Дописування чи стирання одного символу анімує лише цей символ. Будь-яка
+  // інша зміна (підстановка з чипа, «0» → «5», «» → «0,») — новий generation:
+  // уся сума змінюється одним переходом. Попереднє значення — похідний стан
+  const [previous, setPrevious] = useState(value);
+  const [generation, setGeneration] = useState(0);
+  if (previous !== value) {
+    setPrevious(value);
+    if (!isSingleStep(previous, value)) setGeneration((g) => g + 1);
+  }
+
+  // Довга сума зменшується, щоб уміститися в ширину (замість adjustsFontSizeToFit,
+  // який не працює для окремих символів): природна ширина — з прихованого тексту
+  const { width: windowWidth } = useWindowDimensions();
+  const [naturalWidth, setNaturalWidth] = useState(0);
+  const available = windowWidth - SCREEN_PADDING * 2;
+  const scale =
+    naturalWidth > available && naturalWidth > 0 ? available / naturalWidth : 1;
 
   return (
     <Pressable
@@ -50,20 +93,62 @@ export function AmountInput({
       testID={testID}
       style={styles.container}
     >
-      <HStack spacing={6} align='center'>
+      <View
+        accessible
+        accessibilityLabel={display}
+        style={[styles.row, { transform: [{ scale }] }]}
+      >
+        {/* Відкриття екрана — без анімації появи (FR-014) */}
+        <LayoutAnimationConfig skipEntering>
+          <Animated.View
+            key={generation}
+            entering={FadeIn.duration(SYMBOL_DURATION)}
+            exiting={FadeOut.duration(SYMBOL_DURATION)}
+            layout={symbolLayout}
+            style={styles.symbols}
+          >
+            {/* Після підстановки символи не зʼявляються поодинці */}
+            <LayoutAnimationConfig skipEntering>
+              {toAmountSymbols(value).map((symbol) => (
+                <Animated.View
+                  key={symbol.key}
+                  entering={symbolEntering}
+                  exiting={symbolExiting}
+                  layout={symbolLayout}
+                >
+                  <ThemedText
+                    font='amountInput'
+                    color={symbol.key === 'placeholder' ? 'faint' : 'ink'}
+                  >
+                    {symbol.char}
+                  </ThemedText>
+                </Animated.View>
+              ))}
+            </LayoutAnimationConfig>
+          </Animated.View>
+        </LayoutAnimationConfig>
+        <Animated.View layout={symbolLayout}>
+          <Caret visible={isFocused} />
+        </Animated.View>
+        <Animated.View layout={symbolLayout}>
+          <ThemedText font='amountInput' color={isEmpty ? 'faint' : 'ink'}>
+            ₴
+          </ThemedText>
+        </Animated.View>
+      </View>
+      {/* Вимірювання природної ширини суми з «₴» для масштабу */}
+      <View style={styles.measure} pointerEvents='none' aria-hidden>
         <ThemedText
           font='amountInput'
-          color={isEmpty ? 'faint' : 'ink'}
-          numberOfLines={1}
-          adjustsFontSizeToFit
+          onLayout={(e) =>
+            setNaturalWidth(
+              e.nativeEvent.layout.width + ROW_GAP * 2 + CARET_WIDTH,
+            )
+          }
         >
-          {isEmpty ? '0' : formatAmountDisplay(value)}
+          {display}
         </ThemedText>
-        <Caret visible={isFocused} />
-        <ThemedText font='amountInput' color={isEmpty ? 'faint' : 'ink'}>
-          ₴
-        </ThemedText>
-      </HStack>
+      </View>
       {children}
 
       <TextInput
@@ -120,6 +205,37 @@ function Caret({ visible }: { visible: boolean }) {
   );
 }
 
+// Символ суми для відображення зі стабільним ключем: цифра гривень — індекс
+// у сирому значенні (`i0`…), кома — `comma`, цифра копійок — `f0`, `f1`,
+// пробіл тисяч — `sep<номер групи справа>`, порожньо — сірий `placeholder`.
+// Дописування й стирання в кінці не змінюють ключів наявних символів
+export type AmountSymbol = { key: string; char: string };
+
+export const toAmountSymbols = (value: string): AmountSymbol[] => {
+  if (value === '') return [{ key: 'placeholder', char: '0' }];
+  const [integer = '', fraction] = value.split(',');
+  const symbols: AmountSymbol[] = [];
+  Array.from(integer).forEach((char, index) => {
+    const fromRight = integer.length - index;
+    if (index > 0 && fromRight % 3 === 0) {
+      symbols.push({ key: `sep${fromRight / 3}`, char: '\u00A0' });
+    }
+    symbols.push({ key: `i${index}`, char });
+  });
+  if (fraction !== undefined) {
+    symbols.push({ key: 'comma', char: ',' });
+    Array.from(fraction).forEach((char, index) =>
+      symbols.push({ key: `f${index}`, char }),
+    );
+  }
+  return symbols;
+};
+
+// Чи нове значення — попереднє з одним дописаним або стертим символом у кінці
+const isSingleStep = (previous: string, next: string) =>
+  (next.length === previous.length + 1 && next.startsWith(previous)) ||
+  (previous.length === next.length + 1 && previous.startsWith(next));
+
 // «1234,5» → «1 234,5»
 export const formatAmountDisplay = (value: string) => {
   const [integer = '', fraction] = value.split(',');
@@ -148,8 +264,26 @@ const styles = StyleSheet.create({
     alignItems: 'center',
     gap: 12,
   },
+  row: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    gap: ROW_GAP,
+  },
+  symbols: {
+    flexDirection: 'row',
+    alignItems: 'center',
+  },
+  // Поза екраном і без обмеження ширини: текст міряється в один рядок
+  measure: {
+    position: 'absolute',
+    top: 0,
+    left: 0,
+    width: 10000,
+    flexDirection: 'row',
+    opacity: 0,
+  },
   caret: {
-    width: 3,
+    width: CARET_WIDTH,
     height: 50,
     borderRadius: 2,
   },

@@ -136,7 +136,7 @@ const styles = StyleSheet.create({
   empty: {
     opacity: 0.35,
   },
-  // До 46 pt; 8 клітинок газу стискаються під ширину екрана
+  // До 46 pt; 9 клітинок світла й 8 води/газу стискаються під ширину екрана
   entryCell: {
     flex: 1,
     maxWidth: 46,
