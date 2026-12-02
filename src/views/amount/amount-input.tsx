@@ -35,6 +35,13 @@ const SCREEN_PADDING = 20;
 const ROW_GAP = 6;
 const CARET_WIDTH = 3;
 
+// Символи, курсор і «₴» сховані від доступності: суму цілою читає рядок
+// з accessibilityLabel (інакше при масштабі iOS показував окремий «₴»)
+const hiddenFromAccessibility = {
+  accessibilityElementsHidden: true,
+  importantForAccessibility: 'no-hide-descendants',
+} as const;
+
 const symbolEntering = FadeInDown.duration(SYMBOL_DURATION);
 const symbolExiting = FadeOutDown.duration(SYMBOL_DURATION);
 const symbolLayout = LinearTransition.duration(SYMBOL_DURATION);
@@ -102,6 +109,7 @@ export function AmountInput({
         <LayoutAnimationConfig skipEntering>
           <Animated.View
             key={generation}
+            {...hiddenFromAccessibility}
             entering={FadeIn.duration(SYMBOL_DURATION)}
             exiting={FadeOut.duration(SYMBOL_DURATION)}
             layout={symbolLayout}
@@ -127,17 +135,21 @@ export function AmountInput({
             </LayoutAnimationConfig>
           </Animated.View>
         </LayoutAnimationConfig>
-        <Animated.View layout={symbolLayout}>
+        <Animated.View layout={symbolLayout} {...hiddenFromAccessibility}>
           <Caret visible={isFocused} />
         </Animated.View>
-        <Animated.View layout={symbolLayout}>
+        <Animated.View layout={symbolLayout} {...hiddenFromAccessibility}>
           <ThemedText font='amountInput' color={isEmpty ? 'faint' : 'ink'}>
             ₴
           </ThemedText>
         </Animated.View>
       </View>
       {/* Вимірювання природної ширини суми з «₴» для масштабу */}
-      <View style={styles.measure} pointerEvents='none' aria-hidden>
+      <View
+        style={styles.measure}
+        pointerEvents='none'
+        {...hiddenFromAccessibility}
+      >
         <ThemedText
           font='amountInput'
           onLayout={(e) =>
