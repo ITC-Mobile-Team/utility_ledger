@@ -8,6 +8,7 @@ import {
 import { StyleSheet } from 'react-native';
 import { useRouter } from 'expo-router';
 import { AppHeader, InfoBanner, LegalNotice } from '@/views';
+import { useI18n } from '@/i18n';
 import { useAuth } from '@/providers/auth-provider';
 import { AuthError, type SignInMethod } from '@/services/auth';
 import { useState } from 'react';
@@ -15,6 +16,7 @@ import { useState } from 'react';
 export default function SignIn() {
   const router = useRouter();
   const { signIn } = useAuth();
+  const { t } = useI18n();
   const [pendingMethod, setPendingMethod] = useState<SignInMethod | null>(null);
 
   // Після успішного входу Stack.Protected сам переведе на наступний екран
@@ -33,7 +35,7 @@ export default function SignIn() {
   return (
     <NavigationView
       type='short'
-      title='Вхід і реєстрація'
+      title={t.auth.signIn.title}
       barType='blue'
       contentInsets={{ bottom: 32 }}
     >
@@ -41,17 +43,14 @@ export default function SignIn() {
         <AppHeader />
 
         <VStack spacing={10} style={styles.textStack}>
-          <ThemedText font='display'>Ваші дані завжди поруч</ThemedText>
-          <ThemedText color='muted'>
-            Увійдіть через Apple або Google. Під час першого входу акаунт
-            створиться автоматично.
-          </ThemedText>
+          <ThemedText font='display'>{t.auth.signIn.heading}</ThemedText>
+          <ThemedText color='muted'>{t.auth.signIn.text}</ThemedText>
         </VStack>
 
         <VStack spacing={12} style={styles.buttonStack}>
           <ActionButton
             type='apple'
-            title='Продовжити з Apple'
+            title={t.auth.signIn.apple}
             testID='signIn.apple'
             loading={pendingMethod === 'apple'}
             disabled={pendingMethod === 'google'}
@@ -59,7 +58,7 @@ export default function SignIn() {
           />
           <ActionButton
             type='google'
-            title='Продовжити з Google'
+            title={t.auth.signIn.google}
             testID='signIn.google'
             loading={pendingMethod === 'google'}
             disabled={pendingMethod === 'apple'}
@@ -69,8 +68,8 @@ export default function SignIn() {
 
         <InfoBanner
           icon='lock'
-          title='Без паролів'
-          text='Ми отримуємо лише імʼя та email від провайдера входу.'
+          title={t.auth.signIn.noPasswordsTitle}
+          text={t.auth.signIn.noPasswordsText}
           style={styles.banner}
         />
 

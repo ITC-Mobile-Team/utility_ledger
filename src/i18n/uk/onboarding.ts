@@ -1,1 +1,36 @@
-export const onboarding = {} as const;
+// Онбординг: сторінки каруселі й ілюстрації
+export const onboarding = {
+  pages: {
+    addresses: {
+      title: 'Усі адреси в одному місці',
+      subtitle:
+        'Квартира, будинок батьків чи офіс — додайте кожну адресу та її послуги: світло, воду, газ чи інтернет.',
+    },
+    readings: {
+      title: 'Показники — за хвилину',
+      subtitle:
+        'Внесіть показник лічильника, а застосунок сам порахує споживання та суму за вашим тарифом.',
+    },
+    analytics: {
+      title: 'Бачте, куди йдуть гроші',
+      subtitle:
+        'Аналітика за будь-який період: які послуги коштують найбільше і як змінюються витрати з місяця в місяць.',
+    },
+  },
+  next: 'Далі',
+  start: 'Почати',
+  skip: 'Пропустити',
+  counter: (current: number, total: number) => `${current} з ${total}`,
+  // Демо-дані ілюстрацій
+  demo: {
+    objectName: 'Квартира',
+    street: 'Соборності',
+    parentsAddress: 'вул. Шевченка, 8',
+    parentsHouse: 'Будинок батьків',
+    consumed: 'Спожито',
+    consumedValue: '+125 кВт·год',
+    toPay: 'До сплати',
+    tariffLine: (price: string) => `125 × ${price} за тарифом`,
+    spending: 'Витрати · 8 місяців',
+  },
+} as const;

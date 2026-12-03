@@ -1,8 +1,11 @@
 import { AppImage, HStack, ThemedText, ThemedView, VStack } from '@/components';
+import { useI18n } from '@/i18n';
 import { MeterReadingInput } from '@/views/meter/meter-reading-input';
 import { StyleSheet, View } from 'react-native';
 
 export function ReadingsIllustration() {
+  const { t, format } = useI18n();
+  const { demo } = t.onboarding;
   return (
     <VStack align='center' spacing={14} style={styles.container}>
       <View style={styles.meter}>
@@ -17,10 +20,10 @@ export function ReadingsIllustration() {
       <HStack spacing={10} style={styles.stats}>
         <VStack spacing={2} style={[styles.stat, styles.glassStat]}>
           <ThemedText color='onPrimary' font='label' style={styles.muted}>
-            Спожито
+            {demo.consumed}
           </ThemedText>
           <ThemedText color='onPrimary' font='section' style={styles.bold}>
-            +125 кВт·год
+            {demo.consumedValue}
           </ThemedText>
         </VStack>
 
@@ -30,10 +33,10 @@ export function ReadingsIllustration() {
         >
           <VStack spacing={2}>
             <ThemedText color='muted' font='label'>
-              До сплати
+              {demo.toPay}
             </ThemedText>
             <ThemedText font='section' style={styles.bold}>
-              540,00 ₴
+              {format.money(54000)}
             </ThemedText>
           </VStack>
         </ThemedView>
@@ -42,7 +45,7 @@ export function ReadingsIllustration() {
       <HStack align='center' spacing={8} style={styles.tariff}>
         <AppImage icon='document' role='inline' />
         <ThemedText color='onPrimary' font='chipLabel'>
-          125 × 4,32 ₴ за тарифом
+          {demo.tariffLine(format.money(432))}
         </ThemedText>
       </HStack>
     </VStack>

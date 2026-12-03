@@ -87,9 +87,9 @@ description: "Task list for 018-app-localization"
 
 ### Онбординг, вхід і спільні компоненти
 
-- [ ] T024 [P] [US1] Перекласти онбординг: `src/app/(onboarding)/index.tsx`, `src/views/onboarding/addresses-illustration.tsx`, `src/views/onboarding/readings-illustration.tsx`, `src/views/onboarding/analytics-illustration.tsx` (суми в ілюстраціях — через `format.money`); група `onboarding`
-- [ ] T025 [P] [US1] Перекласти вхід: `src/app/(auth)/index.tsx`, `src/app/(auth)/sign-in.tsx`, `src/app/(auth)/auth-error.tsx`, `src/views/legal-notice.tsx`, `src/views/splash/app-splash.tsx`; група `auth`
-- [ ] T026 [P] [US1] Перекласти спільні компоненти: `src/components/navigation-bar/navigation-bar-buttons-row.tsx`, `src/components/navigation-bar/navigation-bar-header.tsx`, `src/components/segment.tsx`, `src/components/themed-text-input.tsx`, `src/components/theme-transition.tsx` (лише видимі тексти й підписи доступності), `src/views/objects/bottom-sheet.tsx`, `src/views/objects/form-footer.tsx`, `src/views/objects/list-card.tsx`, `src/views/objects/undo-toast.tsx`, `src/views/account-data/account-data-offline.tsx`, `src/views/account-data/objects-skeleton.tsx`, `src/views/account-data/analytics-skeleton.tsx`; групи `common` і `errors`
+- [X] T024 [P] [US1] Перекласти онбординг: `src/app/(onboarding)/index.tsx`, `src/views/onboarding/addresses-illustration.tsx`, `src/views/onboarding/readings-illustration.tsx`, `src/views/onboarding/analytics-illustration.tsx` (суми в ілюстраціях — через `format.money`); група `onboarding`
+- [X] T025 [P] [US1] Перекласти вхід: `src/app/(auth)/index.tsx`, `src/app/(auth)/sign-in.tsx`, `src/app/(auth)/auth-error.tsx`, `src/views/legal-notice.tsx`, `src/views/splash/app-splash.tsx`; група `auth`
+- [X] T026 [P] [US1] Перекласти спільні компоненти: `src/components/navigation-bar/navigation-bar-buttons-row.tsx`, `src/components/navigation-bar/navigation-bar-header.tsx`, `src/components/segment.tsx`, `src/components/themed-text-input.tsx`, `src/components/theme-transition.tsx` (лише видимі тексти й підписи доступності), `src/views/objects/bottom-sheet.tsx`, `src/views/objects/form-footer.tsx`, `src/views/objects/list-card.tsx`, `src/views/objects/undo-toast.tsx`, `src/views/account-data/account-data-offline.tsx`, `src/views/account-data/objects-skeleton.tsx`, `src/views/account-data/analytics-skeleton.tsx`; групи `common` і `errors`
 
 ### Обʼєкти й послуги
 

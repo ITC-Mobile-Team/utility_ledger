@@ -7,21 +7,23 @@ import {
   VStack,
 } from '@/components';
 import { chart } from '@/constants/colors';
+import { useI18n } from '@/i18n';
 import { StyleSheet, View } from 'react-native';
 
 // Висоти стовпчиків витрат за 8 місяців, останній — поточний місяць
 const bars = [70, 66, 56, 45, 41, 41, 42, 44];
 
 export function AnalyticsIllustration() {
+  const { t, format } = useI18n();
   return (
     <ThemedView backgroundColor='surface' style={styles.card}>
       <VStack spacing={14}>
         <HStack align='center'>
           <VStack spacing={2}>
             <ThemedText color='muted' font='radioCardSubtitle'>
-              Витрати · 8 місяців
+              {t.onboarding.demo.spending}
             </ThemedText>
-            <ThemedText font='statValue'>12 803,00 ₴</ThemedText>
+            <ThemedText font='statValue'>{format.money(1280300)}</ThemedText>
           </VStack>
           <Spacer />
           <View style={styles.trend}>

@@ -8,6 +8,7 @@ import {
   ThemedView,
   VStack,
 } from '@/components';
+import { useI18n } from '@/i18n';
 import { useAuth } from '@/providers/auth-provider';
 import type { SignInMethod } from '@/services/auth';
 import { useRouter, useLocalSearchParams } from 'expo-router';
@@ -25,6 +26,7 @@ export default function AuthError() {
     method?: SignInMethod;
   }>();
   const { signIn } = useAuth();
+  const { t } = useI18n();
   const [isRetrying, setIsRetrying] = useState(false);
 
   // Після успішного входу Stack.Protected сам переведе на наступний екран
@@ -43,7 +45,7 @@ export default function AuthError() {
   return (
     <NavigationView
       type='short'
-      title='Вхід'
+      title={t.auth.error.title}
       barType='blue'
       contentInsets={{ bottom: 32 }}
     >
@@ -58,10 +60,9 @@ export default function AuthError() {
         </ThemedView>
 
         <VStack align='center' spacing={10}>
-          <ThemedText font='title'>Не вдалося увійти</ThemedText>
+          <ThemedText font='title'>{t.auth.error.heading}</ThemedText>
           <ThemedText color='muted' align='center'>
-            Вхід через {providerNames[method]} було скасовано або сталася
-            помилка. Спробуйте ще раз або виберіть інший спосіб входу.
+            {t.auth.error.text(providerNames[method])}
           </ThemedText>
         </VStack>
       </VStack>
@@ -69,13 +70,13 @@ export default function AuthError() {
 
       <VStack spacing={12}>
         <ActionButton
-          title='Спробувати ще раз'
+          title={t.auth.error.retry}
           loading={isRetrying}
           onPress={retry}
         />
         <ActionButton
           type='secondary'
-          title='Інший спосіб входу'
+          title={t.auth.error.otherMethod}
           disabled={isRetrying}
           onPress={() => router.back()}
         />

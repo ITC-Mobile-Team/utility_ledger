@@ -4,6 +4,7 @@ import { useRouter, useRoute } from 'expo-router';
 import { useNavigationState } from 'expo-router/build/react-navigation/index.js';
 import Animated from 'react-native-reanimated';
 import { type AppColor } from '@/constants/colors';
+import { useI18n } from '@/i18n';
 import { type AppFont, ThemedText } from '../themed-text';
 import { VStack } from '../stack';
 import {
@@ -58,6 +59,7 @@ export const NavigationBarHeader = ({
 }: NavigationBarHeaderProps) => {
   const router = useRouter();
   const route = useRoute();
+  const { t } = useI18n();
   const canGoBack = useNavigationState((state) => {
     return (
       state?.type === 'stack' &&
@@ -146,7 +148,7 @@ export const NavigationBarHeader = ({
             <NavigationBarIconButton
               content={{ kind: 'back' }}
               tone={isTransparent ? 'plain' : 'colored'}
-              accessibilityLabel='Назад'
+              accessibilityLabel={t.common.back}
               testID='navigationBar.back'
               onPress={() => router.back()}
             />

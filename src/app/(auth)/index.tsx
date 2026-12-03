@@ -16,11 +16,13 @@ import {
   VStack,
   ScreenView,
 } from '@/components';
+import { useI18n } from '@/i18n';
 import { useRouter } from 'expo-router';
 import { AppHeader } from '@/views';
 
 export default function Welcome() {
   const router = useRouter();
+  const { t } = useI18n();
   const signInPress = () => {
     router.push('/sign-in');
   };
@@ -33,7 +35,7 @@ export default function Welcome() {
         <AppHeader />
         <Content />
         <ActionButton
-          title='Увійти або зареєструватися'
+          title={t.auth.welcome.signIn}
           testID='welcome.signIn'
           onPress={signInPress}
         />
@@ -43,17 +45,17 @@ export default function Welcome() {
 }
 
 const Content = () => {
+  const { t } = useI18n();
   return (
     <VStack spacing={28} style={styles.contentContainer}>
       <ContentCircle />
 
       <VStack spacing={12}>
         <ThemedText font='display' align='center'>
-          Комунальні платежі без зайвих турбот
+          {t.auth.welcome.title}
         </ThemedText>
         <ThemedText color='muted' align='center'>
-          Додайте адресу, фіксуйте показники та зберігайте рахунки в одному
-          місці.
+          {t.auth.welcome.subtitle}
         </ThemedText>
       </VStack>
     </VStack>

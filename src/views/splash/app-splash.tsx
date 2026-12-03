@@ -17,6 +17,7 @@ import Animated, {
   withTiming,
 } from 'react-native-reanimated';
 import { scheduleOnRN } from 'react-native-worklets';
+import { useI18n } from '@/i18n';
 import { useSunCycle } from '../brand/use-sun-cycle';
 import { useSplashGate } from './use-splash-gate';
 
@@ -57,6 +58,7 @@ export function AppSplash() {
 
 function SplashOverlay({ onFinish }: { onFinish: () => void }) {
   const { width, height } = useWindowDimensions();
+  const { t } = useI18n();
   // Момент, коли накладка справді показана (системний splash сховано):
   // від нього рахуються мінімальна секунда й чекання даних
   const [shownAt, setShownAt] = useState<number | null>(null);
@@ -132,7 +134,7 @@ function SplashOverlay({ onFinish }: { onFinish: () => void }) {
       testID='splash'
       accessible
       accessibilityRole='progressbar'
-      accessibilityLabel='Utility Ledger, завантаження'
+      accessibilityLabel={t.auth.splash.loading}
       // Під час згасання дотики вже йдуть до застосунку
       pointerEvents={canHide ? 'none' : 'auto'}
       onLayout={() => revealIfReady('laidOut')}
@@ -212,7 +214,7 @@ function SplashOverlay({ onFinish }: { onFinish: () => void }) {
           size='large'
           color='#FFFFFF'
         />
-        <Text style={styles.footerText}>Комуналка під контролем</Text>
+        <Text style={styles.footerText}>{t.auth.splash.tagline}</Text>
       </Animated.View>
     </Animated.View>
   );

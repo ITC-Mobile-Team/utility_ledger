@@ -9,6 +9,7 @@ import {
   TransparentActionButton,
   VStack,
 } from '@/components';
+import { type Translations, useI18n } from '@/i18n';
 import { useOnboarding } from '@/providers/onboarding-provider';
 import {
   AddressesIllustration,
@@ -23,31 +24,25 @@ import { Carousel, type CarouselRef } from 'react-native-reanimated-carousel';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
 type OnboardingPage = {
-  title: string;
-  subtitle: string;
+  // Ключ текстів сторінки в t.onboarding.pages
+  key: keyof Translations['onboarding']['pages'];
   background: Exclude<NavigationBarType, 'transparent'>;
   illustration: ReactElement;
 };
 
 const pages: OnboardingPage[] = [
   {
-    title: 'Усі адреси в одному місці',
-    subtitle:
-      'Квартира, будинок батьків чи офіс — додайте кожну адресу та її послуги: світло, воду, газ чи інтернет.',
+    key: 'addresses',
     background: 'blue',
     illustration: <AddressesIllustration />,
   },
   {
-    title: 'Показники — за хвилину',
-    subtitle:
-      'Внесіть показник лічильника, а застосунок сам порахує споживання та суму за вашим тарифом.',
+    key: 'readings',
     background: 'blue',
     illustration: <ReadingsIllustration />,
   },
   {
-    title: 'Бачте, куди йдуть гроші',
-    subtitle:
-      'Аналітика за будь-який період: які послуги коштують найбільше і як змінюються витрати з місяця в місяць.',
+    key: 'analytics',
     background: 'green',
     illustration: <AnalyticsIllustration />,
   },
@@ -63,6 +58,8 @@ const PageView = ({
   page: OnboardingPage;
   headerHeight: number;
 }) => {
+  const { t } = useI18n();
+  const text = t.onboarding.pages[page.key];
   return (
     <VStack filled>
       <View style={[styles.header, { height: headerHeight }]}>
@@ -74,8 +71,8 @@ const PageView = ({
       </View>
 
       <VStack spacing={12} style={styles.text}>
-        <ThemedText font='onboardingTitle'>{page.title}</ThemedText>
-        <ThemedText color='muted'>{page.subtitle}</ThemedText>
+        <ThemedText font='onboardingTitle'>{text.title}</ThemedText>
+        <ThemedText color='muted'>{text.subtitle}</ThemedText>
       </VStack>
     </VStack>
   );
@@ -85,6 +82,7 @@ export default function Onboarding() {
   const { height: screenHeight } = useWindowDimensions();
   const { top: safeAreaTopInset } = useSafeAreaInsets();
   const { completeOnboarding } = useOnboarding();
+  const { t } = useI18n();
   const headerHeight = screenHeight * headerRatio;
   const ref = useRef<CarouselRef>(null);
   const progress = useSharedValue(0);
@@ -120,7 +118,7 @@ export default function Onboarding() {
 
         <View style={styles.footer}>
           <ActionButton
-            title={isLast ? 'Почати' : 'Далі'}
+            title={isLast ? t.onboarding.start : t.onboarding.next}
             testID='onboarding.next'
             onPress={onNext}
           />
@@ -132,11 +130,11 @@ export default function Onboarding() {
           style={[styles.topBar, { top: safeAreaTopInset }]}
         >
           <ThemedText color='onPrimary' font='segment' style={styles.counter}>
-            {index + 1} з {pages.length}
+            {t.onboarding.counter(index + 1, pages.length)}
           </ThemedText>
           <Spacer />
           <TransparentActionButton
-            title='Пропустити'
+            title={t.onboarding.skip}
             testID='onboarding.skip'
             onPress={completeOnboarding}
           />

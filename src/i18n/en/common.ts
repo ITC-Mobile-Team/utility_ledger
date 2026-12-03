@@ -6,4 +6,8 @@ export const common: GroupTranslations<'common'> = {
   save: 'Save',
   done: 'Done',
   back: 'Back',
+  close: 'Close',
+  undo: 'Undo',
+  loadingAddresses: 'Loading your addresses',
+  loadingSpending: 'Loading spending',
 };

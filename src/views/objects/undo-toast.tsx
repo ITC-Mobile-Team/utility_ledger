@@ -1,4 +1,5 @@
 import { ThemedText, ThemedView, Pressable } from '@/components';
+import { useI18n } from '@/i18n';
 import { useEffect, useEffectEvent } from 'react';
 import { StyleSheet } from 'react-native';
 import Animated, { FadeInDown, FadeOutDown } from 'react-native-reanimated';
@@ -16,6 +17,7 @@ type UndoToastProps = {
 // Плашка знизу екрана з кнопкою «Повернути» після дії, яку можна скасувати
 export function UndoToast({ text, onUndo, onHide }: UndoToastProps) {
   const { bottom } = useSafeAreaInsets();
+  const { t } = useI18n();
 
   const hide = useEffectEvent(onHide);
 
@@ -46,7 +48,7 @@ export function UndoToast({ text, onUndo, onHide }: UndoToastProps) {
           style={(state) => [styles.undo, state.pressed && styles.pressed]}
         >
           <ThemedText color='surface' font='rowTitleCompact'>
-            Повернути
+            {t.common.undo}
           </ThemedText>
         </Pressable>
       </ThemedView>

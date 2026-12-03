@@ -6,18 +6,20 @@ import {
   VStack,
 } from '@/components';
 import { iconTiles } from '@/constants/icon-sizes';
+import { useI18n } from '@/i18n';
 import { StyleSheet } from 'react-native';
 
 // Перше завантаження даних акаунта на вкладці «Обʼєкти» (артборд 05s):
 // заголовок секції й три картки у формі ObjectCard
 export function ObjectsSkeleton() {
   const progress = useSkeletonShine();
+  const { t } = useI18n();
   return (
     <VStack
       spacing={12}
       accessible
       accessibilityRole='progressbar'
-      accessibilityLabel='Завантажуємо ваші адреси'
+      accessibilityLabel={t.common.loadingAddresses}
       testID='objects.skeleton'
     >
       <Bone progress={progress} style={styles.sectionTitle} />

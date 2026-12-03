@@ -1,5 +1,6 @@
 import { ThemedView, Pressable } from '@/components';
 import { useThemeColor } from '@/hooks/use-theme-colors';
+import { useI18n } from '@/i18n';
 import { type PropsWithChildren, useEffect, useState } from 'react';
 import {
   GestureDetector,
@@ -51,6 +52,7 @@ export function BottomSheet({
   children,
 }: BottomSheetProps) {
   const scrim = useThemeColor('scrim');
+  const { t } = useI18n();
   const { bottom } = useSafeAreaInsets();
   const { height: screenHeight } = useWindowDimensions();
   const [isMounted, setMounted] = useState(visible);
@@ -142,7 +144,7 @@ export function BottomSheet({
           <Pressable
             style={StyleSheet.absoluteFill}
             onPress={onClose}
-            accessibilityLabel='Закрити'
+            accessibilityLabel={t.common.close}
           />
         </Animated.View>
         <GestureDetector gesture={sheetPan}>

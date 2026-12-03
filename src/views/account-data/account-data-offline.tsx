@@ -8,6 +8,7 @@ import {
   VStack,
 } from '@/components';
 import { iconTiles } from '@/constants/icon-sizes';
+import { useI18n } from '@/i18n';
 import { StyleSheet, View } from 'react-native';
 
 const ART_SIZE = 120;
@@ -20,6 +21,7 @@ type Props = {
 
 // Дані акаунта ще не отримані з хмари, а звʼязку немає (артборд 05o)
 export function AccountDataOffline({ onRetry, compact }: Props) {
+  const { t } = useI18n();
   return (
     <VStack
       spacing={compact ? 14 : 24}
@@ -41,15 +43,14 @@ export function AccountDataOffline({ onRetry, compact }: Props) {
       </View>
       <VStack spacing={10} align='stretch'>
         <ThemedText font='emptyStateTitle' align='center'>
-          Немає інтернету
+          {t.errors.offlineTitle}
         </ThemedText>
         <ThemedText color='muted' align='center'>
-          Дані акаунта ще не завантажено. Підключіться до інтернету й спробуйте
-          ще раз.
+          {t.errors.offlineText}
         </ThemedText>
       </VStack>
       <ActionButton
-        title='Спробувати ще'
+        title={t.common.retry}
         type='secondary'
         testID='accountData.offline.retry'
         onPress={onRetry}

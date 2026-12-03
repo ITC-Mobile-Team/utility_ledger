@@ -5,4 +5,8 @@ export const common = {
   save: 'Зберегти',
   done: 'Готово',
   back: 'Назад',
+  close: 'Закрити',
+  undo: 'Повернути',
+  loadingAddresses: 'Завантажуємо ваші адреси',
+  loadingSpending: 'Завантажуємо витрати',
 } as const;

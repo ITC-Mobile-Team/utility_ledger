@@ -1,5 +1,6 @@
 import { iconTiles } from '@/constants/icon-sizes';
 import { HStack, IconView, ThemedText, VStack } from '@/components';
+import { useI18n } from '@/i18n';
 import { ObjectCard } from '@/views/object-card';
 import {
   getCurrentMonth,
@@ -8,19 +9,21 @@ import {
 } from '@/services/ledger';
 import { StyleSheet, View } from 'react-native';
 
-const demoObject: LedgerObject = {
+// Місто зберігається українською, як у справжньому обʼєкті: показ мовою
+// інтерфейсу робить сам ObjectCard
+const demoObject = (name: string, street: string): LedgerObject => ({
   id: 'demo',
-  name: 'Квартира',
+  name,
   city: { name: 'Полтава', region: 'Полтавська обл.' },
-  street: 'Соборності',
+  street,
   house: '24',
   apartment: '12',
   createdAt: 0,
-};
+});
 
 const demoService = (id: string, icon: string): LedgerService => ({
   id,
-  objectId: demoObject.id,
+  objectId: 'demo',
   icon,
   name: id,
   mode: 'fixed',
@@ -37,16 +40,18 @@ const demoServices = [
 ];
 
 export function AddressesIllustration() {
+  const { t } = useI18n();
+  const { demo } = t.onboarding;
   return (
     <VStack spacing={12} style={styles.container}>
       <HStack align='center' spacing={12} style={styles.glassCard}>
         <IconView icon='house' size={{ width: iconTiles.menu }} />
         <VStack spacing={2}>
           <ThemedText color='onPrimary' font='rowTitle'>
-            вул. Шевченка, 8
+            {demo.parentsAddress}
           </ThemedText>
           <ThemedText color='onPrimary' font='label' style={styles.subtitle}>
-            Будинок батьків
+            {demo.parentsHouse}
           </ThemedText>
         </VStack>
       </HStack>
@@ -54,7 +59,7 @@ export function AddressesIllustration() {
       <View>
         <View style={styles.cardShadow}>
           <ObjectCard
-            object={demoObject}
+            object={demoObject(demo.objectName, demo.street)}
             services={demoServices}
             month={getCurrentMonth()}
             status='filled'

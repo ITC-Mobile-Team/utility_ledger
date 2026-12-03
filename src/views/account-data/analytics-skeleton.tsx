@@ -6,18 +6,20 @@ import {
   VStack,
 } from '@/components';
 import { iconTiles } from '@/constants/icon-sizes';
+import { useI18n } from '@/i18n';
 import { StyleSheet } from 'react-native';
 
 // Перше завантаження даних акаунта на вкладці «Аналітика» (артборд 14s):
 // рядок адреси, картка «Витрати», перемикач і три рядки списку
 export function AnalyticsSkeleton() {
   const progress = useSkeletonShine();
+  const { t } = useI18n();
   return (
     <VStack
       spacing={14}
       accessible
       accessibilityRole='progressbar'
-      accessibilityLabel='Завантажуємо витрати'
+      accessibilityLabel={t.common.loadingSpending}
       testID='analytics.skeleton'
     >
       <ThemedView backgroundColor='surface' style={styles.row}>
