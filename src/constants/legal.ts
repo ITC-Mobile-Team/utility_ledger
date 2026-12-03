@@ -364,10 +364,11 @@ export const legalContent: Record<LegalLanguage, LegalSiteContent> = { uk, en };
 // Назва — для навбару, завжди українською: інтерфейс застосунку одномовний.
 export type LegalPageId = 'privacy' | 'terms';
 
-export const legalPages: Record<LegalPageId, { title: string }> = {
-  privacy: { title: privacyUk.title },
-  terms: { title: termsUk.title },
-};
+// Заголовок навбару екрана документа — мовою документа (вона ж мова застосунку)
+export const legalPageTitle = (page: LegalPageId, language: LegalLanguage) =>
+  language === 'uk'
+    ? { privacy: privacyUk.title, terms: termsUk.title }[page]
+    : { privacy: privacyEn.title, terms: termsEn.title }[page];
 
 // Адреса сторінки документа потрібною мовою: англійська — корінь сайту, українська — /uk/
 export const legalPageUrl = (page: LegalPageId, language: LegalLanguage) =>

@@ -14,8 +14,13 @@ import WebView, {
   type WebViewNavigation,
 } from 'react-native-webview';
 import { ActionButton, NavigationView, ThemedText, VStack } from '@/components';
-import { legalPages, legalPageUrl, type LegalPageId } from '@/constants/legal';
+import {
+  legalPageTitle,
+  legalPageUrl,
+  type LegalPageId,
+} from '@/constants/legal';
 import { useThemeColor } from '@/hooks/use-theme-colors';
+import { useI18n } from '@/i18n';
 import {
   buildEmbedUrl,
   HEIGHT_SCRIPT,
@@ -45,9 +50,11 @@ const stripQuery = (url: string) => url.split(/[?#]/)[0];
 // Патерн — docs/patterns/web-documents.md
 export function LegalWebDocument({ page, testID }: LegalWebDocumentProps) {
   const router = useRouter();
-  const { title } = legalPages[page];
-  // Текст документа — мовою пристрою, навбар і стани — українською
-  const url = legalPageUrl(page, useLegalLanguage());
+  const { t } = useI18n();
+  // Документ, навбар і стани — мовою застосунку (FR-011)
+  const language = useLegalLanguage();
+  const title = legalPageTitle(page, language);
+  const url = legalPageUrl(page, language);
   const base = testID.replace(/\.screen$/, '');
   const scheme: LegalColorScheme =
     useColorScheme() === 'dark' ? 'dark' : 'light';
@@ -149,14 +156,14 @@ export function LegalWebDocument({ page, testID }: LegalWebDocumentProps) {
         >
           <VStack spacing={10} align='stretch'>
             <ThemedText font='heading' align='center'>
-              Не вдалося завантажити документ
+              {t.legal.loadFailed}
             </ThemedText>
             <ThemedText color='muted' align='center'>
-              Перевірте зʼєднання з інтернетом і спробуйте ще раз.
+              {t.legal.loadFailedMessage}
             </ThemedText>
           </VStack>
           <ActionButton
-            title='Спробувати ще'
+            title={t.common.retry}
             testID={`${base}.retry`}
             onPress={retry}
           />

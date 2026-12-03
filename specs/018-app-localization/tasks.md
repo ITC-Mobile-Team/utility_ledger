@@ -128,9 +128,9 @@ description: "Task list for 018-app-localization"
 
 **Independent Test**: [quickstart.md](quickstart.md), сценарій 11.
 
-- [ ] T042 [US3] Переписати `src/views/legal/use-legal-language.ts`: `useLegalLanguage(): LegalLanguage` повертає `useI18n().language` (прибрати власне визначення мови пристрою — воно в `src/i18n/device-language.ts`)
-- [ ] T043 [US3] Перекласти екрани документів: `src/views/legal/legal-web-document.tsx` (повідомлення про помилку, «Спробувати ще», підписи), `src/app/(tabs)/profile/privacy.tsx`, `src/app/(tabs)/profile/terms.tsx`, `src/app/(auth)/privacy.tsx`, `src/app/(auth)/terms.tsx` (заголовки навбару з `t.legal`); тексти самих документів у `src/constants/legal.ts` не чіпати
-- [ ] T044 [US3] Оновити `docs/patterns/web-documents.md` (мова документа — мова застосунку, інтерфейс екрана теж нею) і позначити в `specs/016-legal-pages-english/contracts/app-language.md` на початку, що контракт замінено `specs/018-app-localization/contracts/i18n.md`; оновити `.claude/skills/ui-check/flows/legal.flow` і `legal-signin.flow`, якщо вони перевіряють текст навбару
+- [X] T042 [US3] Переписати `src/views/legal/use-legal-language.ts`: `useLegalLanguage(): LegalLanguage` повертає `useI18n().language` (прибрати власне визначення мови пристрою — воно в `src/i18n/device-language.ts`)
+- [X] T043 [US3] Перекласти екрани документів: `src/views/legal/legal-web-document.tsx` (повідомлення про помилку, «Спробувати ще», підписи), `src/app/(tabs)/profile/privacy.tsx`, `src/app/(tabs)/profile/terms.tsx`, `src/app/(auth)/privacy.tsx`, `src/app/(auth)/terms.tsx` (заголовки навбару з `t.legal`); тексти самих документів у `src/constants/legal.ts` не чіпати
+- [X] T044 [US3] Оновити `docs/patterns/web-documents.md` (мова документа — мова застосунку, інтерфейс екрана теж нею) і позначити в `specs/016-legal-pages-english/contracts/app-language.md` на початку, що контракт замінено `specs/018-app-localization/contracts/i18n.md`; оновити `.claude/skills/ui-check/flows/legal.flow` і `legal-signin.flow`, якщо вони перевіряють текст навбару
 
 **Checkpoint**: документ і його навбар завжди мовою застосунку.
 
@@ -142,10 +142,10 @@ description: "Task list for 018-app-localization"
 
 **Independent Test**: [quickstart.md](quickstart.md), розділ «Канвас».
 
-- [ ] T045 [US4] Прочитати канвас https://claude.ai/artifact/Px8EEBtJf8LRD97UwbGUjj (`Artifact` `action: "read"`): `project/canvas.json`, `project/More.dc.html`, `project/Theme.dc.html`, `project/ThemeDark.dc.html`, `project/ui.css`
-- [ ] T046 [US4] Додати в `project/More.dc.html` («16 · Профіль») рядок «🌐 Мова · Як у системі ›» під «Тема» в розділі «Застосунок»; так само в `project/MoreGoogle.dc.html`, `project/MoreDelete.dc.html`, `project/MoreSignOut.dc.html`, `project/MoreStartTab.dc.html`, `project/MoreOutageSetup.dc.html`, `project/MoreLoading.dc.html`, де видно цей розділ
-- [ ] T047 [US4] Створити `project/Language.dc.html` («16h · Мова») і `project/LanguageDark.dc.html` («16i · Мова — темна») за зразком `Theme.dc.html` / `ThemeDark.dc.html`: навбар «Мова» / «Мова інтерфейсу», три radio-картки «Як у системі» (з підписом поточної мови системи), «Українська», «English», вибрано «Як у системі»; у `project/canvas.json` — записи в `boards` (`x` 5784 і 6266, `y` 4668, `w` 402, `h` 872, `is_interactive: true`) і в `order` після `ThemeDark.dc.html`; опублікувати канвас (read → publish з тим самим `url`)
-- [ ] T048 [US4] Звірити екран `src/app/(tabs)/profile/language.tsx` і рядок у профілі з новими артбордами (відступи, шрифти, кольори з `ui.css`) і виправити розбіжності в `src/views/profile/language-option-card.tsx`
+- [X] T045 [US4] Прочитати канвас https://claude.ai/artifact/Px8EEBtJf8LRD97UwbGUjj (`Artifact` `action: "read"`): `project/canvas.json`, `project/More.dc.html`, `project/Theme.dc.html`, `project/ThemeDark.dc.html`, `project/ui.css`
+- [X] T046 [US4] Додати в `project/More.dc.html` («16 · Профіль») рядок «🌐 Мова · Як у системі ›» під «Тема» в розділі «Застосунок»; так само в `project/MoreGoogle.dc.html`, `project/MoreDelete.dc.html`, `project/MoreSignOut.dc.html`, `project/MoreStartTab.dc.html`, `project/MoreOutageSetup.dc.html`, `project/MoreLoading.dc.html`, де видно цей розділ
+- [X] T047 [US4] Створити `project/Language.dc.html` («16h · Мова») і `project/LanguageDark.dc.html` («16i · Мова — темна») за зразком `Theme.dc.html` / `ThemeDark.dc.html`: навбар «Мова» / «Мова інтерфейсу», три radio-картки «Як у системі» (з підписом поточної мови системи), «Українська», «English», вибрано «Як у системі»; у `project/canvas.json` — записи в `boards` (`x` 5784 і 6266, `y` 4668, `w` 402, `h` 872, `is_interactive: true`) і в `order` після `ThemeDark.dc.html`; опублікувати канвас (read → publish з тим самим `url`)
+- [X] T048 [US4] Звірити екран `src/app/(tabs)/profile/language.tsx` і рядок у профілі з новими артбордами (відступи, шрифти, кольори з `ui.css`) і виправити розбіжності в `src/views/profile/language-option-card.tsx`
 
 **Checkpoint**: канвас і застосунок збігаються.
 
