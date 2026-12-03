@@ -8,14 +8,11 @@ import {
   VStack,
   Pressable,
 } from '@/components';
+import { useI18n } from '@/i18n';
 import {
-  formatMoney,
   getDaysInMonth,
-  getMonthName,
   type LedgerService,
   type MonthKey,
-  pluralForms,
-  pluralize,
 } from '@/services/ledger';
 import { iconTiles } from '@/constants/icon-sizes';
 import { useState } from 'react';
@@ -45,6 +42,7 @@ export function DaysSheet({
   onSave,
   onReset,
 }: DaysSheetProps) {
+  const { t, format } = useI18n();
   const daysInMonth = getDaysInMonth(month);
   const [value, setValue] = useState(days);
 
@@ -59,10 +57,13 @@ export function DaysSheet({
         <ServiceIcon icon={service.icon} />
         <VStack spacing={2} style={styles.flex}>
           <ThemedText font='dialogTitle'>
-            {`${service.name} · ${getMonthName(month).toLocaleLowerCase('uk')}`}
+            {`${service.name} · ${format.monthFor(month)}`}
           </ThemedText>
           <ThemedText color='muted' font='caption'>
-            {`Ставка ${formatMoney(service.tariff)} / день · у місяці ${daysInMonth} ${pluralize(daysInMonth, pluralForms.day)}`}
+            {t.month.daysSheet.rate(
+              format.money(service.tariff),
+              `${daysInMonth} ${t.format.plural.day(daysInMonth)}`,
+            )}
           </ThemedText>
         </VStack>
       </HStack>
@@ -76,7 +77,7 @@ export function DaysSheet({
         <VStack align='center' style={styles.flex}>
           <ThemedText font='stepperValue'>{value}</ThemedText>
           <ThemedText color='muted' font='caption'>
-            {pluralize(value, pluralForms.day)}
+            {t.format.plural.day(value)}
           </ThemedText>
         </VStack>
         <StepperButton icon='plus' onPress={() => change(value + 1)} />
@@ -101,7 +102,7 @@ export function DaysSheet({
                   font='segment'
                   color={isSelected ? 'blueInk' : 'ink'}
                 >
-                  {index === 0 ? 'Весь' : option}
+                  {index === 0 ? t.month.daysSheet.whole : option}
                 </ThemedText>
               </ThemedView>
             </Pressable>
@@ -111,17 +112,17 @@ export function DaysSheet({
 
       <HStack align='center' style={styles.total}>
         <ThemedText color='muted' font='caption'>
-          {`${value} × ${formatMoney(service.tariff)}`}
+          {`${value} × ${format.money(service.tariff)}`}
         </ThemedText>
         <ThemedText font='titleSmall'>
-          {formatMoney(value * service.tariff)}
+          {format.money(value * service.tariff)}
         </ThemedText>
       </HStack>
 
-      <ActionButton title='Зберегти' onPress={() => onSave(value)} />
+      <ActionButton title={t.common.save} onPress={() => onSave(value)} />
       {onReset && (
         <TextButton
-          title='Скинути значення'
+          title={t.month.daysSheet.resetValue}
           onPress={onReset}
           style={styles.reset}
         />
@@ -141,12 +142,15 @@ function StepperButton({
   disabled = false,
   onPress,
 }: StepperButtonProps) {
+  const { t } = useI18n();
   return (
     <Pressable
       guarded={false}
       disabled={disabled}
       onPress={onPress}
-      accessibilityLabel={icon === 'plus' ? 'Додати день' : 'Відняти день'}
+      accessibilityLabel={
+        icon === 'plus' ? t.month.daysSheet.addDay : t.month.daysSheet.removeDay
+      }
       style={(state) => [
         styles.stepperButton,
         disabled && styles.disabled,

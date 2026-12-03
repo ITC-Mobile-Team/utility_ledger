@@ -16,14 +16,10 @@ import {
   useLedgerState,
 } from '@/providers/ledger-provider';
 import { useReadOnlyGuard } from '@/hooks/use-read-only-guard';
+import { type I18n, useI18n } from '@/i18n';
 import {
-  formatMoney,
-  formatMoneyInput,
-  formatMonthTitle,
   getAmount,
   getLastAmountBefore,
-  getMonthLocative,
-  getMonthName,
   getPreviousMonth,
   isMonthKey,
   type MonthKey,
@@ -55,6 +51,8 @@ export default function Amount() {
   const ledger = useLedger();
   const state = useLedgerState();
   const isReadOnly = useReadOnlyGuard(useLedgerObject(objectId));
+  const i18n = useI18n();
+  const { t, format } = i18n;
   const { bottom } = useSafeAreaInsets();
   const isKeyboardVisible = useKeyboardState((s) => s.isVisible);
   const service = state.services.find((s) => s.id === serviceId);
@@ -64,16 +62,16 @@ export default function Amount() {
       ? getAmount(state, service.id, validMonth)
       : undefined;
   const [value, setValue] = useState(
-    saved !== undefined ? formatMoneyInput(saved) : '',
+    saved !== undefined ? format.moneyInput(saved) : '',
   );
   const [isSaving, setSaving] = useState(false);
 
   if (!service || !validMonth || isReadOnly) return null;
 
   const isEditing = saved !== undefined;
-  const monthName = getMonthName(validMonth).toLocaleLowerCase('uk');
+  const monthName = format.monthFor(validMonth);
   const last = getLastAmountBefore(state, service.id, validMonth);
-  const reference = last && toReference(last.month, validMonth);
+  const reference = last && toReference(last.month, validMonth, i18n);
   const amount = parseMoney(value);
   const hasAmount = amount !== null;
   const canSave = hasAmount && amount !== saved;
@@ -81,6 +79,7 @@ export default function Amount() {
     hasAmount ? amount : null,
     last && reference ? { amount: last.amount, ...reference } : undefined,
     monthName,
+    i18n,
   );
 
   const save = async () => {
@@ -99,22 +98,18 @@ export default function Amount() {
   };
 
   const confirmReset = () =>
-    Alert.alert(
-      `Скинути суму за ${monthName}?`,
-      'Послуга знову стане «Внести», а розрахунок місяця перерахується.',
-      [
-        { text: 'Скасувати', style: 'cancel' },
-        {
-          text: 'Скинути',
-          style: 'destructive',
-          onPress: () => {
-            // Спершу назад, щоб екран не встиг перемкнутись на «Додати»
-            router.back();
-            ledger.resetEntry(service.id, validMonth);
-          },
+    Alert.alert(t.amount.resetTitle(monthName), t.amount.resetMessage, [
+      { text: t.common.cancel, style: 'cancel' },
+      {
+        text: t.amount.resetAction,
+        style: 'destructive',
+        onPress: () => {
+          // Спершу назад, щоб екран не встиг перемкнутись на «Додати»
+          router.back();
+          ledger.resetEntry(service.id, validMonth);
         },
-      ],
-    );
+      },
+    ]);
 
   return (
     <ThemedView backgroundColor='bg' style={styles.flex}>
@@ -127,7 +122,7 @@ export default function Amount() {
             {service.name}
           </ThemedText>
           <ThemedText color='muted' font='bodySmall'>
-            {`${formatMonthTitle(validMonth)} · сума з рахунку`}
+            {t.amount.subtitle(format.monthTitle(validMonth))}
           </ThemedText>
         </VStack>
       </HStack>
@@ -139,9 +134,12 @@ export default function Amount() {
             <Pressable
               guarded={false}
               accessibilityRole='button'
-              accessibilityLabel={`Підставити суму: ${reference.label}, ${formatMoney(last.amount)}`}
+              accessibilityLabel={t.amount.useLast(
+                reference.label,
+                format.money(last.amount),
+              )}
               testID='amount.last'
-              onPress={() => setValue(formatMoneyInput(last.amount))}
+              onPress={() => setValue(format.moneyInput(last.amount))}
               style={({ pressed }) => pressed && styles.pressed}
             >
               <ThemedView
@@ -155,7 +153,7 @@ export default function Amount() {
                     {reference.label}
                   </ThemedText>
                   <ThemedText font='bodySmallStrong'>
-                    {formatMoney(last.amount)}
+                    {format.money(last.amount)}
                   </ThemedText>
                 </HStack>
               </ThemedView>
@@ -165,7 +163,7 @@ export default function Amount() {
             value={value}
             onChangeValue={setValue}
             autoFocus
-            accessibilityLabel='Сума з рахунку, гривень'
+            accessibilityLabel={t.amount.inputLabel}
             testID='amount.value'
           >
             <ThemedText
@@ -191,7 +189,7 @@ export default function Amount() {
           ]}
         >
           <ActionButton
-            title={isEditing ? 'Зберегти зміни' : 'Зберегти суму'}
+            title={isEditing ? t.amount.saveChanges : t.amount.save}
             disabled={!canSave}
             loading={isSaving}
             testID='amount.save'
@@ -199,7 +197,7 @@ export default function Amount() {
           />
           {isEditing && (
             <TextButton
-              title='Скинути суму'
+              title={t.amount.reset}
               disabled={isSaving}
               testID='amount.reset'
               onPress={confirmReset}
@@ -222,21 +220,24 @@ type Reference = {
 
 // З чим порівнюємо: з попереднім місяцем, а якщо за нього суми немає —
 // з останньою внесеною раніше
-const toReference = (lastMonth: MonthKey, month: MonthKey): Reference => {
+const toReference = (
+  lastMonth: MonthKey,
+  month: MonthKey,
+  { t, format }: Pick<I18n, 't' | 'format'>,
+): Reference => {
   if (lastMonth === getPreviousMonth(month)) {
     return {
-      label: 'Минулого місяця',
-      diffSuffix: 'до минулого місяця',
-      sameText: 'Як минулого місяця',
+      label: t.amount.lastMonth,
+      diffSuffix: t.amount.diffLastMonth,
+      sameText: t.amount.sameLastMonth,
     };
   }
   const sameYear = lastMonth.slice(0, 4) === month.slice(0, 4);
-  const name = getMonthName(lastMonth).toLocaleLowerCase('uk');
   const year = sameYear ? '' : ` ${lastMonth.slice(0, 4)}`;
   return {
-    label: formatMonthTitle(lastMonth),
-    diffSuffix: `до суми за ${name}${year}`,
-    sameText: `Як у ${getMonthLocative(lastMonth)}${year}`,
+    label: format.monthTitle(lastMonth),
+    diffSuffix: t.amount.diffMonth(`${format.monthFor(lastMonth)}${year}`),
+    sameText: t.amount.sameMonth(`${format.monthIn(lastMonth)}${year}`),
   };
 };
 
@@ -245,10 +246,11 @@ const hintFor = (
   amount: number | null,
   last: (Reference & { amount: number }) | undefined,
   monthName: string,
+  { t, format }: Pick<I18n, 't' | 'format'>,
 ) => {
   if (amount === null) {
     return {
-      text: `Введіть суму з платіжки за ${monthName}`,
+      text: t.amount.hintEmpty(monthName),
       color: 'muted',
       font: 'bodySmall',
     } as const;
@@ -256,14 +258,14 @@ const hintFor = (
   // Нуль — платежу цього місяця не було: різницю з минулим не показуємо
   if (amount === 0) {
     return {
-      text: `Без платежу за ${monthName}`,
+      text: t.amount.hintZero(monthName),
       color: 'muted',
       font: 'bodySmall',
     } as const;
   }
   if (!last) {
     return {
-      text: `Сума з платіжки за ${monthName}`,
+      text: t.amount.hintAmount(monthName),
       color: 'muted',
       font: 'bodySmall',
     } as const;
@@ -273,7 +275,7 @@ const hintFor = (
     return { text: last.sameText, color: 'muted', font: 'bodySmall' } as const;
   }
   return {
-    text: `${diff > 0 ? '+' : '−'}${formatMoney(Math.abs(diff))} ${last.diffSuffix}`,
+    text: `${diff > 0 ? '+' : '−'}${format.money(Math.abs(diff))} ${last.diffSuffix}`,
     // Більше — червоним, менше — зеленим
     color: diff > 0 ? 'coralInk' : 'greenInk',
     font: 'bodySmallStrong',

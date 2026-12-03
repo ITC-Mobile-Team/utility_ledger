@@ -11,20 +11,13 @@ import {
 } from '@/components';
 import { iconTiles } from '@/constants/icon-sizes';
 import { useLedgerObject, useLedgerState } from '@/providers/ledger-provider';
+import { type I18n, useI18n } from '@/i18n';
 import {
   calculateMonth,
-  formatMoney,
-  formatMonthTitle,
-  formatReading,
   getMeterFormat,
   isObjectReadOnly,
-  formatShortAddress,
-  formatTariff,
-  getMonthName,
   isMonthKey,
   type MonthKey,
-  pluralForms,
-  pluralize,
   type ServiceBill,
 } from '@/services/ledger';
 import { ServiceIcon } from '@/views';
@@ -49,32 +42,37 @@ const range = (
   format: (value: number) => string,
 ) => `${format(previous)} → ${format(current)}`;
 
-const describe = (item: ServiceBill, month: MonthKey): BillRow => {
+const describe = (
+  item: ServiceBill,
+  month: MonthKey,
+  { t, format }: Pick<I18n, 't' | 'format'>,
+): BillRow => {
   const { service } = item;
   const unit = service.unit;
+  const formatMoney = format.money;
   switch (service.mode) {
     case 'meter': {
       // Показники з дробовою частиною за форматом барабана послуги
       const { fractionDigits } = getMeterFormat(service);
-      const fmt = (value: number) => formatReading(value, fractionDigits);
+      const fmt = (value: number) => format.reading(value, fractionDigits);
       const previous = item.previous ?? 0;
       if (item.current === undefined) {
         return {
-          subtitle: 'Показник ще не внесено',
+          subtitle: t.bill.meterNotEntered,
           lines: [
             item.night
-              ? { label: '☀️ День, попередній', value: fmt(previous) }
-              : { label: 'Попередній показник', value: fmt(previous) },
+              ? { label: t.bill.dayPrevious, value: fmt(previous) }
+              : { label: t.bill.previousReading, value: fmt(previous) },
             ...(item.night
               ? [
                   {
-                    label: '🌙 Ніч, попередній',
+                    label: t.bill.nightPrevious,
                     value: fmt(item.night.previous),
                   },
                 ]
               : []),
             'divider',
-            { label: 'Тариф', value: formatTariff(service) },
+            { label: t.bill.tariff, value: format.tariff(service) },
           ],
         };
       }
@@ -84,11 +82,13 @@ const describe = (item: ServiceBill, month: MonthKey): BillRow => {
         const nightConsumption = night.consumption ?? 0;
         const nightTariff = service.nightTariff ?? 0;
         return {
-          subtitle: `${fmt(consumption + nightConsumption)} ${unit} · день / ніч`,
+          subtitle: t.bill.dayNightSubtitle(
+            `${fmt(consumption + nightConsumption)} ${unit}`,
+          ),
           lines: [
-            { label: '☀️ День', value: range(previous, item.current, fmt) },
+            { label: t.bill.day, value: range(previous, item.current, fmt) },
             {
-              label: '🌙 Ніч',
+              label: t.bill.night,
               value: range(
                 night.previous,
                 night.current ?? night.previous,
@@ -110,28 +110,35 @@ const describe = (item: ServiceBill, month: MonthKey): BillRow => {
       if (item.water) {
         const { water } = item;
         return {
-          subtitle: `${fmt(consumption)} ${unit} · вода і стоки`,
+          subtitle: t.bill.waterSubtitle(`${fmt(consumption)} ${unit}`),
           lines: [
-            { label: 'Показники', value: range(previous, item.current, fmt) },
+            {
+              label: t.bill.readings,
+              value: range(previous, item.current, fmt),
+            },
             'divider',
             {
-              label: `Вода · ${fmt(consumption)} ${unit} × ${formatMoney(service.tariff)}`,
+              label: t.bill.water(
+                `${fmt(consumption)} ${unit} × ${formatMoney(service.tariff)}`,
+              ),
               value: formatMoney(water.supply),
             },
             {
-              label: `Стоки · ${fmt(consumption)} ${unit} × ${formatMoney(service.sewageTariff ?? 0)}`,
+              label: t.bill.sewage(
+                `${fmt(consumption)} ${unit} × ${formatMoney(service.sewageTariff ?? 0)}`,
+              ),
               value: formatMoney(water.sewage),
             },
             ...(water.fees > 0
-              ? [{ label: 'Абонплата', value: formatMoney(water.fees) }]
+              ? [{ label: t.bill.fees, value: formatMoney(water.fees) }]
               : []),
           ],
         };
       }
       return {
-        subtitle: `${fmt(consumption)} ${unit} спожито`,
+        subtitle: t.bill.consumed(`${fmt(consumption)} ${unit}`),
         lines: [
-          { label: 'Показники', value: range(previous, item.current, fmt) },
+          { label: t.bill.readings, value: range(previous, item.current, fmt) },
           'divider',
           {
             label: `${fmt(consumption)} ${unit} × ${formatMoney(service.tariff)}`,
@@ -142,44 +149,43 @@ const describe = (item: ServiceBill, month: MonthKey): BillRow => {
     }
     case 'fixed':
       return {
-        subtitle: 'Фіксована сума',
-        lines: [{ label: 'Щомісяця', value: formatMoney(service.tariff) }],
+        subtitle: t.bill.fixed,
+        lines: [{ label: t.bill.monthly, value: formatMoney(service.tariff) }],
       };
     case 'day': {
       const days = item.days;
       if (days === undefined) {
-        const monthName = getMonthName(month).toLocaleLowerCase('uk');
         return {
-          subtitle: 'Дні ще не внесено',
+          subtitle: t.bill.daysNotEntered,
           lines: [
             {
-              label: `Кількість днів за ${monthName} ще не внесено`,
+              label: t.bill.daysNotEnteredFor(format.monthFor(month)),
               value: '—',
             },
           ],
         };
       }
       return {
-        subtitle: `${days} ${pluralize(days, pluralForms.day)}`,
+        subtitle: `${days} ${t.format.plural.day(days)}`,
         lines: [
           {
-            label: `${days} ${pluralize(days, pluralForms.day)} × ${formatMoney(service.tariff)}`,
+            label: `${days} ${t.format.plural.day(days)} × ${formatMoney(service.tariff)}`,
             value: formatMoney(item.amount ?? 0),
           },
         ],
       };
     }
     case 'invoice': {
-      // «за листопад» — знахідний відмінок збігається з називним
-      const monthName = getMonthName(month).toLocaleLowerCase('uk');
+      // «за листопад» — знахідний відмінок
+      const monthName = format.monthFor(month);
       return {
         subtitle:
-          item.amount === null ? 'Суму ще не внесено' : 'Сума з рахунку',
+          item.amount === null ? t.bill.amountNotEntered : t.bill.invoice,
         lines: [
           item.amount === null
-            ? { label: `Суму за ${monthName} ще не внесено`, value: '—' }
+            ? { label: t.bill.amountNotEnteredFor(monthName), value: '—' }
             : {
-                label: `Внесено вручну за ${monthName}`,
+                label: t.bill.enteredFor(monthName),
                 value: formatMoney(item.amount),
               },
         ],
@@ -196,6 +202,8 @@ export default function Bill() {
   }>();
   const state = useLedgerState();
   const object = useLedgerObject(objectId);
+  const i18n = useI18n();
+  const { t, format, language } = i18n;
   const [openIds, setOpenIds] = useState<string[]>([]);
 
   if (!object || !isMonthKey(month)) return null;
@@ -208,20 +216,20 @@ export default function Bill() {
 
   const groups = [
     {
-      title: 'За лічильниками',
+      title: t.bill.meterGroup,
       items: items.filter((item) => item.service.mode === 'meter'),
     },
     {
-      title: 'Щомісячні платежі',
+      title: t.bill.monthlyGroup,
       items: items.filter((item) => item.service.mode !== 'meter'),
     },
   ].filter((group) => group.items.length > 0);
 
-  const serviceCount = `${items.length} ${pluralize(items.length, pluralForms.service)}`;
+  const serviceCount = `${items.length} ${t.format.plural.service(items.length)}`;
   const summary =
     calculatedCount === items.length
-      ? `до сплати · ${serviceCount}`
-      : `до сплати · розраховано ${calculatedCount} з ${serviceCount}`;
+      ? t.bill.summary(serviceCount)
+      : t.bill.summaryPartial(calculatedCount, serviceCount);
 
   const toggle = (id: string) =>
     setOpenIds((ids) =>
@@ -231,7 +239,7 @@ export default function Bill() {
   return (
     <NavigationView
       type='short'
-      title='Розрахунок'
+      title={t.bill.title}
       barType='blue'
       contentInsets={{ bottom: 32 }}
     >
@@ -243,17 +251,17 @@ export default function Bill() {
 
           <VStack spacing={4} align='center' style={styles.head}>
             <ThemedText color='muted' font='overline' align='center'>
-              {formatMonthTitle(month).toLocaleUpperCase('uk')}
+              {format.monthTitle(month).toLocaleUpperCase(language)}
             </ThemedText>
             <ThemedText color='muted' font='caption' align='center'>
-              {formatShortAddress(object)}
+              {format.shortAddress(object)}
             </ThemedText>
             <ThemedText
               font='receiptTotal'
               color={total === 0 ? 'muted' : 'ink'}
               style={[styles.headTotal, styles.tabular]}
             >
-              {formatMoney(total)}
+              {format.money(total)}
             </ThemedText>
             {items.length > 0 && (
               <ThemedText color='muted' font='caption' align='center'>
@@ -269,9 +277,9 @@ export default function Bill() {
                 <ThemedView backgroundColor='surface2' style={styles.emptyIcon}>
                   <AppImage icon='gauge' container={iconTiles.large} />
                 </ThemedView>
-                <ThemedText font='heading'>Ще нічого рахувати</ThemedText>
+                <ThemedText font='heading'>{t.bill.emptyTitle}</ThemedText>
                 <ThemedText color='muted' font='caption' align='center'>
-                  {`Додайте послуги обʼєкта з тарифами та внесіть показники за ${getMonthName(month).toLocaleLowerCase('uk')} — тут зʼявиться чек.`}
+                  {t.bill.emptyMessage(format.monthFor(month))}
                 </ThemedText>
               </VStack>
             </>
@@ -280,13 +288,13 @@ export default function Bill() {
               <View key={group.title}>
                 <Dashed />
                 <ThemedText color='muted' font='overline' style={styles.group}>
-                  {group.title.toLocaleUpperCase('uk')}
+                  {group.title.toLocaleUpperCase(language)}
                 </ThemedText>
                 {group.items.map((item) => (
                   <BillItem
                     key={item.service.id}
                     item={item}
-                    row={describe(item, month)}
+                    row={describe(item, month, i18n)}
                     open={openIds.includes(item.service.id)}
                     onToggle={() => toggle(item.service.id)}
                   />
@@ -299,35 +307,31 @@ export default function Bill() {
             <Dashed />
             <View style={styles.totalRow}>
               <ThemedText font='rowTitle' style={[styles.flex, styles.bold]}>
-                Разом
+                {t.bill.total}
               </ThemedText>
               <ThemedText
                 font='totalValue'
                 color={total === 0 ? 'muted' : 'ink'}
                 style={styles.tabular}
               >
-                {formatMoney(total)}
+                {format.money(total)}
               </ThemedText>
             </View>
             {items.length > 0 && (
               <ThemedText color='muted' font='caption' style={styles.help}>
-                Торкніться послуги, щоб побачити показники й тариф. Це
-                розрахунок, а не підтвердження оплати.
+                {t.bill.help}
               </ThemedText>
             )}
           </View>
         </ThemedView>
 
         {items.length > 0 ? (
-          <ActionButton
-            title='Зберегти розрахунок'
-            onPress={() => router.back()}
-          />
+          <ActionButton title={t.bill.save} onPress={() => router.back()} />
         ) : (
           // Архівований обʼєкт лише для перегляду — послугу не додати
           !isObjectReadOnly(object) && (
             <ActionButton
-              title='+  Додати послугу'
+              title={t.bill.addService}
               onPress={() =>
                 router.push({
                   pathname: '/[objectId]/service-form',
@@ -356,6 +360,7 @@ type BillItemProps = {
 };
 
 function BillItem({ item, row, open, onToggle }: BillItemProps) {
+  const { format } = useI18n();
   const isZero = item.amount === null || item.amount === 0;
   return (
     <View>
@@ -378,7 +383,7 @@ function BillItem({ item, row, open, onToggle }: BillItemProps) {
           color={isZero ? 'muted' : 'ink'}
           style={styles.tabular}
         >
-          {item.amount === null ? '—' : formatMoney(item.amount)}
+          {item.amount === null ? '—' : format.money(item.amount)}
         </ThemedText>
         {/* chevronRight, повернутий донизу; відкритий — догори */}
         <Animated.View

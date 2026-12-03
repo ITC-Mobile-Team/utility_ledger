@@ -16,15 +16,13 @@ import {
   useLedgerState,
 } from '@/providers/ledger-provider';
 import { useReadOnlyGuard } from '@/hooks/use-read-only-guard';
+import { type I18n, useI18n } from '@/i18n';
 import {
-  formatMonthTitle,
   digitsToReading,
-  formatReading,
   getMeterFormat,
   type MeterFormat,
   readingToDigits,
   subtractReadings,
-  formatTariff,
   getPreviousNightReading,
   getPreviousReading,
   getReading,
@@ -53,6 +51,8 @@ export default function Reading() {
   const ledger = useLedger();
   const state = useLedgerState();
   const isReadOnly = useReadOnlyGuard(useLedgerObject(objectId));
+  const i18n = useI18n();
+  const { t } = i18n;
   const service = state.services.find((s) => s.id === serviceId);
   const validMonth = isMonthKey(month) ? month : undefined;
   const saved =
@@ -113,9 +113,9 @@ export default function Reading() {
   return (
     <KeyboardDismissView>
       <NavigationView
-        title={isEditing ? 'Змінити показник' : 'Додати показник'}
+        title={isEditing ? t.reading.editTitle : t.reading.addTitle}
         testID='reading.screen'
-        subtitle={`${formatMonthTitle(validMonth)} · ${service.name}`}
+        subtitle={`${i18n.format.monthTitle(validMonth)} · ${service.name}`}
         contentInsets={{ bottom: 24 }}
         {...keyboardInsets}
       >
@@ -126,17 +126,19 @@ export default function Reading() {
               <VStack spacing={2} style={styles.flex}>
                 <ThemedText font='rowTitle'>{service.name}</ThemedText>
                 <ThemedText color='muted' font='caption'>
-                  {`Показник · тариф ${formatTariff(service)}`}
+                  {t.reading.serviceSubtitle(i18n.format.tariff(service))}
                 </ThemedText>
               </VStack>
-              {isEditing && <ThemedBadge text='Внесено' type='green' />}
+              {isEditing && (
+                <ThemedBadge text={t.reading.entered} type='green' />
+              )}
             </HStack>
           </ThemedView>
 
           {dayNight ? (
             <>
               <ZoneSection
-                title='☀️ ДЕНЬ'
+                title={t.reading.day}
                 testID='reading.day'
                 unit={service.unit}
                 value={value}
@@ -145,7 +147,7 @@ export default function Reading() {
                 format={format}
               />
               <ZoneSection
-                title='🌙 НІЧ'
+                title={t.reading.night}
                 testID='reading.night'
                 unit={service.unit}
                 value={nightValue}
@@ -156,7 +158,7 @@ export default function Reading() {
             </>
           ) : (
             <ZoneSection
-              title='ПОКАЗНИК ЛІЧИЛЬНИКА'
+              title={t.reading.meter}
               testID='reading.value'
               unit={service.unit}
               value={value}
@@ -167,16 +169,14 @@ export default function Reading() {
           )}
 
           <ThemedText color='muted' font='caption'>
-            {isEditing
-              ? 'Розрахунок місяця оновиться з новим значенням.'
-              : 'Запис збережеться лише для цієї послуги та місяця.'}
+            {isEditing ? t.reading.editNote : t.reading.addNote}
           </ThemedText>
         </VStack>
       </NavigationView>
 
       <FormFooter>
         <ActionButton
-          title={isEditing ? 'Зберегти зміни' : 'Записати показник'}
+          title={isEditing ? t.reading.saveChanges : t.reading.save}
           disabled={!canSave}
           loading={isSaving}
           testID='reading.save'
@@ -184,11 +184,11 @@ export default function Reading() {
         />
         {isEditing && (
           <TextButton
-            title='Скинути показник'
+            title={t.reading.reset}
             disabled={isSaving}
             testID='reading.reset'
             onPress={() =>
-              confirmResetEntry(service, validMonth, () => {
+              confirmResetEntry(service, validMonth, i18n, () => {
                 // Спершу назад, щоб екран не встиг перемкнутись на «Додати»
                 router.back();
                 ledger.resetEntry(service.id, validMonth);
@@ -226,30 +226,35 @@ const toZone = (value: string, previous: number, format: MeterFormat): Zone => {
   };
 };
 
-const hintFor = (value: string, zone: Zone, { length }: MeterFormat) => {
+const hintFor = (
+  value: string,
+  zone: Zone,
+  { length }: MeterFormat,
+  t: I18n['t'],
+) => {
   if (value.length === 0) {
     return {
-      text: `Введіть ${length} цифр зліва направо, як на лічильнику`,
+      text: t.reading.hintEmpty(length),
       color: 'muted',
       font: 'caption',
     } as const;
   }
   if (zone.isTooSmall) {
     return {
-      text: 'Менше за попередній показник — перевірте цифри',
+      text: t.reading.hintTooSmall,
       color: 'coralInk',
       font: 'status',
     } as const;
   }
   if (zone.isComplete) {
     return {
-      text: `Усі ${length} цифр введено`,
+      text: t.reading.hintComplete(length),
       color: 'greenInk',
       font: 'status',
     } as const;
   }
   return {
-    text: `Цифра ${value.length + 1} з ${length}`,
+    text: t.reading.hintDigit(value.length + 1, length),
     color: 'muted',
     font: 'status',
   } as const;
@@ -275,12 +280,13 @@ function ZoneSection({
   format,
   testID,
 }: ZoneSectionProps) {
-  const hint = hintFor(value, zone, format);
+  const { t, format: fmt } = useI18n();
+  const hint = hintFor(value, zone, format, t);
   const consumption = !zone.isComplete
     ? '—'
     : zone.isTooSmall
-      ? 'Менше попереднього'
-      : `+${formatReading(zone.consumption ?? 0, format.fractionDigits)} ${unit}`;
+      ? t.reading.lessThanPrevious
+      : `+${fmt.reading(zone.consumption ?? 0, format.fractionDigits)} ${unit}`;
   return (
     <VStack spacing={10}>
       <HStack>
@@ -311,11 +317,11 @@ function ZoneSection({
         </ThemedText>
         <HStack spacing={10}>
           <StatTile
-            title='Попередній'
-            value={formatReading(zone.previous, format.fractionDigits)}
+            title={t.reading.previous}
+            value={fmt.reading(zone.previous, format.fractionDigits)}
           />
           <StatTile
-            title='Спожито'
+            title={t.reading.consumed}
             value={consumption}
             tone={
               !zone.isComplete

@@ -10,9 +10,9 @@ import {
 } from '@/components';
 import { glyphSizeFor, iconTiles } from '@/constants/icon-sizes';
 import { monthAppearance } from '@/constants/month-emoji';
+import { useI18n } from '@/i18n';
 import {
   getCurrentMonth,
-  getMonthName,
   type MonthKey,
   parseMonthKey,
 } from '@/services/ledger';
@@ -49,6 +49,7 @@ export function MonthPickerSheet({
   onClose,
   onSave,
 }: MonthPickerSheetProps) {
+  const { t, format } = useI18n();
   const currentMonth = getCurrentMonth();
   const current = parseMonthKey(currentMonth);
   const added = new Set(addedMonths);
@@ -65,7 +66,7 @@ export function MonthPickerSheet({
   return (
     <BottomSheet visible={visible} onClose={onClose}>
       <HStack align='center' style={styles.header}>
-        <ThemedText font='titleSmall'>Оберіть місяць</ThemedText>
+        <ThemedText font='titleSmall'>{t.month.picker.title}</ThemedText>
         <ThemedView backgroundColor='surface2' style={styles.yearSwitch}>
           <YearButton direction='previous' onPress={() => setYear(year - 1)} />
           <ThemedText
@@ -90,7 +91,7 @@ export function MonthPickerSheet({
             <MonthCell
               key={month}
               emoji={appearance.emoji}
-              name={getMonthName(month)}
+              name={format.monthName(month)}
               isSelected={isSelected}
               isAdded={isAdded}
               onPress={() => setSelected(month)}
@@ -139,6 +140,7 @@ function MonthCell({
   isAdded,
   onPress,
 }: MonthCellProps) {
+  const { t } = useI18n();
   const [isPressed, setPressed] = useState(false);
   const selectedBg = useThemeColor('blueSoft');
   const idleBg = useThemeColor('surface2');
@@ -152,7 +154,7 @@ function MonthCell({
       guarded={false}
       accessibilityRole='radio'
       accessibilityState={{ checked: isSelected, disabled: isAdded }}
-      accessibilityHint={isAdded ? 'Вже додано' : undefined}
+      accessibilityHint={isAdded ? t.month.picker.added : undefined}
       disabled={isAdded}
       onPress={onPress}
       onPressIn={() => setPressed(true)}
@@ -188,12 +190,15 @@ type YearButtonProps = {
 };
 
 function YearButton({ direction, onPress }: YearButtonProps) {
+  const { t } = useI18n();
   return (
     <Pressable
       guarded={false}
       accessibilityRole='button'
       accessibilityLabel={
-        direction === 'previous' ? 'Попередній рік' : 'Наступний рік'
+        direction === 'previous'
+          ? t.month.picker.previousYear
+          : t.month.picker.nextYear
       }
       onPress={onPress}
       style={(state) => state.pressed && styles.pressed}

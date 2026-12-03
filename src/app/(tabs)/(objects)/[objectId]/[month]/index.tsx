@@ -11,16 +11,12 @@ import {
   useLedgerObject,
   useLedgerState,
 } from '@/providers/ledger-provider';
+import { type I18n, useI18n } from '@/i18n';
 import {
   calculateMonth,
   calculateService,
-  formatMoney,
-  formatMonthTitle,
-  formatShortAddress,
-  formatReading,
   getMeterFormat,
   getDaysInMonth,
-  getMonthName,
   getObjectMonths,
   getPreviousMonth,
   getReading,
@@ -29,8 +25,6 @@ import {
   type LedgerService,
   type LedgerState,
   type MonthKey,
-  pluralForms,
-  pluralize,
   type ServiceBill,
 } from '@/services/ledger';
 import {
@@ -51,17 +45,17 @@ import { type ReactNode, useState } from 'react';
 import { StyleSheet, View } from 'react-native';
 import { Pressable } from '@/components';
 
-const monthButtons: NavigationBarButtonItem[] = [
+const monthButtons = (t: I18n['t']): NavigationBarButtonItem[] => [
   {
     id: 'bill',
-    title: 'Розрахунок',
+    title: t.month.nav.bill,
     icon: 'document',
     iconBackground: 'blueSoft',
     testID: 'month.nav.bill',
   },
   {
     id: 'services',
-    title: 'Послуги обʼєкта',
+    title: t.month.nav.services,
     icon: 'gauge',
     iconBackground: 'surface2',
     testID: 'month.nav.services',
@@ -75,9 +69,10 @@ const meterSubtitle = (
   state: LedgerState,
   month: MonthKey,
   { service, previous = 0, current, consumption, night }: ServiceBill,
+  { t, format }: Pick<I18n, 't' | 'format'>,
 ) => {
   const { fractionDigits } = getMeterFormat(service);
-  const fmt = (value: number) => formatReading(value, fractionDigits);
+  const fmt = (value: number) => format.reading(value, fractionDigits);
   if (current !== undefined) {
     return night
       ? `☀️ +${fmt(consumption ?? 0)} · 🌙 +${fmt(night.consumption ?? 0)} ${service.unit}`
@@ -86,11 +81,13 @@ const meterSubtitle = (
   const last = calculateService(state, service, getPreviousMonth(month));
   if (last.consumption !== undefined) {
     const total = last.consumption + (last.night?.consumption ?? 0);
-    return `Минулого місяця ${fmt(total)} ${service.unit}`;
+    return t.month.lastMonth(`${fmt(total)} ${service.unit}`);
   }
-  return night
-    ? `Попередній: ☀️ ${fmt(previous)} · 🌙 ${fmt(night.previous)} ${service.unit}`
-    : `Попередній: ${fmt(previous)} ${service.unit}`;
+  return t.month.previous(
+    night
+      ? `☀️ ${fmt(previous)} · 🌙 ${fmt(night.previous)} ${service.unit}`
+      : `${fmt(previous)} ${service.unit}`,
+  );
 };
 
 // Чи внесено за місяць значення, яке можна скинути
@@ -106,16 +103,23 @@ type ResetUndo = {
 };
 
 // «Залишилось внести 1 показник, 2 суми і дні для 1 послуги» або «Усе внесено»
-const missingText = (readings: number, sums: number, days: number) => {
+const missingText = (
+  readings: number,
+  sums: number,
+  days: number,
+  t: I18n['t'],
+) => {
+  const { plural } = t.format;
   const parts = [
-    readings > 0 && `${readings} ${pluralize(readings, pluralForms.reading)}`,
-    sums > 0 && `${sums} ${pluralize(sums, pluralForms.sum)}`,
-    days > 0 &&
-      `дні для ${days} ${pluralize(days, pluralForms.serviceGenitive)}`,
+    readings > 0 && `${readings} ${plural.reading(readings)}`,
+    sums > 0 && `${sums} ${plural.sum(sums)}`,
+    days > 0 && t.month.daysFor(days, plural.serviceGenitive(days)),
   ].filter((part): part is string => Boolean(part));
-  if (parts.length === 0) return 'Усе внесено';
-  const last = parts.pop();
-  return `Залишилось внести ${parts.length > 0 ? `${parts.join(', ')} і ${last}` : last}`;
+  if (parts.length === 0) return t.month.allEntered;
+  const last = parts.pop() ?? '';
+  return t.month.missing(
+    parts.length > 0 ? `${parts.join(', ')} ${t.month.and} ${last}` : last,
+  );
 };
 
 export default function MonthServices() {
@@ -127,6 +131,8 @@ export default function MonthServices() {
   const ledger = useLedger();
   const state = useLedgerState();
   const object = useLedgerObject(objectId);
+  const i18n = useI18n();
+  const { t, format } = i18n;
   // Послуга лишається вибраною під час анімації закриття шторки
   const [daysServiceId, setDaysServiceId] = useState<string>();
   const [isDaysSheetVisible, setDaysSheetVisible] = useState(false);
@@ -155,7 +161,7 @@ export default function MonthServices() {
 
   // onConfirm — що зробити одразу після підтвердження (напр. закрити шторку)
   const resetEntry = (service: LedgerService, onConfirm?: () => void) =>
-    confirmResetEntry(service, month, async () => {
+    confirmResetEntry(service, month, i18n, async () => {
       onConfirm?.();
       // Знімок до скидання, щоб «Повернути» відновило саме його
       const snapshot = ledger.getSnapshot();
@@ -167,7 +173,7 @@ export default function MonthServices() {
       await ledger.resetEntry(service.id, month);
       setUndo({
         id: Date.now(),
-        text: `«${service.name}» скинуто`,
+        text: t.month.resetDone(service.name),
         restore: async () => {
           if (reading) await ledger.setReading(reading);
           if (dayCount) await ledger.setDayCount(dayCount);
@@ -184,7 +190,7 @@ export default function MonthServices() {
         enabled={!isReadOnly}
         actions={[
           {
-            title: 'Скинути',
+            title: t.month.reset,
             icon: 'reset',
             background: 'coral',
             onPress: () => resetEntry(service),
@@ -229,14 +235,14 @@ export default function MonthServices() {
   return (
     <View style={styles.flex}>
       <NavigationView
-        title={formatMonthTitle(month)}
-        subtitle={formatShortAddress(object)}
+        title={format.monthTitle(month)}
+        subtitle={format.shortAddress(object)}
         headerAccessory={
           !isReadOnly && (
             <NavigationBarIconButton
               content={{ icon: 'calendar' }}
               tone='colored'
-              accessibilityLabel='Змінити місяць'
+              accessibilityLabel={t.month.changeMonth}
               testID='month.change'
               onPress={() => {
                 setMonthSheetKey((key) => key + 1);
@@ -248,7 +254,7 @@ export default function MonthServices() {
         barType='blue'
         contentInsets={{ bottom: 32 }}
         testID='month.screen'
-        navigationBarButtons={isReadOnly ? [] : monthButtons}
+        navigationBarButtons={isReadOnly ? [] : monthButtons(t)}
         onNavigationButtonPress={(id) => {
           if (id === 'bill') openBill();
           if (id === 'services') openServices();
@@ -257,9 +263,9 @@ export default function MonthServices() {
         {items.length === 0 ? (
           <EmptyStateView
             icon='gauge'
-            title='Нічого вносити'
-            message='За цей місяць немає послуг. Додайте послугу обʼєкта, щоб вносити показники й бачити суму до сплати.'
-            actionTitle={isReadOnly ? undefined : 'Додати послугу'}
+            title={t.month.emptyTitle}
+            message={t.month.emptyMessage}
+            actionTitle={isReadOnly ? undefined : t.month.addService}
             actionTestID='month.empty.addService'
             onAction={() =>
               router.push({
@@ -280,10 +286,10 @@ export default function MonthServices() {
                 <VStack spacing={6}>
                   <VStack style={styles.totalRow}>
                     <ThemedText color='muted' font='labelMedium'>
-                      {`До сплати за ${getMonthName(month).toLocaleLowerCase('uk')}`}
+                      {t.month.totalFor(format.monthFor(month))}
                     </ThemedText>
                     <ThemedText font='monthTotal'>
-                      {formatMoney(total)}
+                      {format.money(total)}
                     </ThemedText>
                   </VStack>
                   <StatusLine
@@ -296,6 +302,7 @@ export default function MonthServices() {
                       missingReadings,
                       missingSums,
                       missingDays,
+                      t,
                     )}
                   />
                 </VStack>
@@ -303,7 +310,7 @@ export default function MonthServices() {
             </Pressable>
 
             {meters.length > 0 && (
-              <Section title='Показники'>
+              <Section title={t.month.sections.meters}>
                 <ListCard>
                   {meters.map((item, index) =>
                     resettable(
@@ -327,7 +334,7 @@ export default function MonthServices() {
                           {item.service.name}
                         </ThemedText>
                         <ThemedText color='muted' font='caption'>
-                          {meterSubtitle(state, month, item)}
+                          {meterSubtitle(state, month, item, i18n)}
                         </ThemedText>
                       </ListRow>,
                     ),
@@ -337,7 +344,7 @@ export default function MonthServices() {
             )}
 
             {invoices.length > 0 && (
-              <Section title='Рахунки'>
+              <Section title={t.month.sections.invoices}>
                 <ListCard>
                   {invoices.map((item, index) =>
                     resettable(
@@ -361,7 +368,7 @@ export default function MonthServices() {
                           {item.service.name}
                         </ThemedText>
                         <ThemedText color='muted' font='caption'>
-                          Сума з рахунку
+                          {t.month.invoiceSubtitle}
                         </ThemedText>
                       </ListRow>,
                     ),
@@ -371,7 +378,7 @@ export default function MonthServices() {
             )}
 
             {byDays.length > 0 && (
-              <Section title='За днями'>
+              <Section title={t.month.sections.byDays}>
                 <ListCard>
                   {byDays.map((item, index) => {
                     const days = item.days;
@@ -401,10 +408,15 @@ export default function MonthServices() {
                         </ThemedText>
                         <ThemedText color='muted' font='caption'>
                           {days === undefined
-                            ? `Ставка ${formatMoney(item.service.tariff)} / день`
+                            ? t.month.dayRate(format.money(item.service.tariff))
                             : days === daysInMonth
-                              ? `Весь місяць · ${days} ${pluralize(days, pluralForms.day)}`
-                              : `${days} з ${daysInMonth} ${pluralize(daysInMonth, pluralForms.day)}`}
+                              ? t.month.wholeMonth(
+                                  `${days} ${t.format.plural.day(days)}`,
+                                )
+                              : t.month.daysOf(
+                                  days,
+                                  `${daysInMonth} ${t.format.plural.day(daysInMonth)}`,
+                                )}
                         </ThemedText>
                       </ListRow>,
                     );
@@ -415,13 +427,12 @@ export default function MonthServices() {
 
             {canResetAny && (
               <ThemedText color='muted' font='caption' style={styles.resetHint}>
-                Помилились? Проведіть ліворуч по послузі, щоб скинути внесене
-                значення.
+                {t.month.resetHint}
               </ThemedText>
             )}
 
             {fixed.length > 0 && (
-              <Section title='Автоматично'>
+              <Section title={t.month.sections.fixed}>
                 <ListCard>
                   {fixed.map((item) => (
                     <ListRow
@@ -444,7 +455,7 @@ export default function MonthServices() {
                         {item.service.name}
                       </ThemedText>
                       <ThemedText color='muted' font='caption'>
-                        Фіксована сума
+                        {t.month.fixedSubtitle}
                       </ThemedText>
                     </ListRow>
                   ))}
@@ -485,7 +496,7 @@ export default function MonthServices() {
           visible={isMonthSheetVisible}
           addedMonths={getObjectMonths(state, object.id)}
           editingMonth={month}
-          saveTitle='Зберегти'
+          saveTitle={t.common.save}
           onClose={() => setMonthSheetVisible(false)}
           onSave={async (next) => {
             setMonthSheetVisible(false);
@@ -523,13 +534,14 @@ function Section({ title, children }: { title: string; children: ReactNode }) {
 
 // Сума справа в рядку; без суми — заклик внести значення
 function RowValue({ amount }: { amount: number | null }) {
+  const { t, format } = useI18n();
   return amount === null ? (
     <ThemedText color='coralInk' font='rowTitle'>
-      Внести
+      {t.month.enter}
     </ThemedText>
   ) : (
     <ThemedText font='rowTitle' style={styles.amount}>
-      {formatMoney(amount)}
+      {format.money(amount)}
     </ThemedText>
   );
 }

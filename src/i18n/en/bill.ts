@@ -1,3 +1,39 @@
 import type { GroupTranslations } from '../types';
 
-export const bill: GroupTranslations<'bill'> = {};
+export const bill: GroupTranslations<'bill'> = {
+  title: 'Bill',
+  meterNotEntered: 'Reading not entered yet',
+  dayPrevious: '☀️ Day, previous',
+  previousReading: 'Previous reading',
+  nightPrevious: '🌙 Night, previous',
+  tariff: 'Rate',
+  dayNightSubtitle: (value: string) => `${value} · day / night`,
+  day: '☀️ Day',
+  night: '🌙 Night',
+  waterSubtitle: (value: string) => `${value} · water and sewage`,
+  readings: 'Readings',
+  water: (value: string) => `Water · ${value}`,
+  sewage: (value: string) => `Sewage · ${value}`,
+  fees: 'Service fee',
+  consumed: (value: string) => `${value} used`,
+  fixed: 'Fixed amount',
+  monthly: 'Monthly',
+  daysNotEntered: 'Days not entered yet',
+  daysNotEnteredFor: (month: string) => `Days for ${month} not entered yet`,
+  amountNotEntered: 'Amount not entered yet',
+  invoice: 'Bill amount',
+  amountNotEnteredFor: (month: string) => `Amount for ${month} not entered yet`,
+  enteredFor: (month: string) => `Entered manually for ${month}`,
+  meterGroup: 'Metered',
+  monthlyGroup: 'Monthly payments',
+  summary: (services: string) => `to pay · ${services}`,
+  summaryPartial: (calculated: number, services: string) =>
+    `to pay · ${calculated} of ${services} calculated`,
+  emptyTitle: 'Nothing to calculate yet',
+  emptyMessage: (month: string) =>
+    `Add services with rates and enter readings for ${month} — the receipt will appear here.`,
+  total: 'Total',
+  help: 'Tap a service to see its readings and rate. This is a calculation, not a payment confirmation.',
+  save: 'Save bill',
+  addService: '+  Add service',
+};

@@ -1,5 +1,6 @@
 import { ThemedText, Pressable } from '@/components';
 import { useThemeColor } from '@/hooks/use-theme-colors';
+import { type I18n, useI18n } from '@/i18n';
 import { type ReactNode, useEffect, useRef, useState } from 'react';
 import {
   StyleSheet,
@@ -46,14 +47,18 @@ const symbolEntering = FadeInDown.duration(SYMBOL_DURATION);
 const symbolExiting = FadeOutDown.duration(SYMBOL_DURATION);
 const symbolLayout = LinearTransition.duration(SYMBOL_DURATION);
 
+type Separators = I18n['separators'];
+
 type AmountInputProps = {
-  // Сума у вигляді поля вводу: «125,70», «125,», «» — без пробілів
+  // Сума у вигляді поля вводу: «125,70» / «125.70», «125,», «» — лише цифри й
+  // дробовий роздільник мови, без роздільника тисяч
   value: string;
   onChangeValue: (value: string) => void;
   autoFocus?: boolean;
   accessibilityLabel?: string;
   // testID видимого блоку суми: прихований інпут (opacity 0) iOS не показує
   // в дереві доступності. UI-перевірка: `tap id=…`, потім `keys 125.70`
+  // (крапка й кома однаково стають дробовим роздільником мови)
   testID?: string;
   // Вміст під сумою (підказка). Тап по ньому теж відкриває клавіатуру
   children?: ReactNode;
@@ -69,10 +74,11 @@ export function AmountInput({
   testID,
   children,
 }: AmountInputProps) {
+  const { separators } = useI18n();
   const inputRef = useRef<TextInputInstance>(null);
   const [isFocused, setIsFocused] = useState(autoFocus);
   const isEmpty = value === '';
-  const display = `${isEmpty ? '0' : formatAmountDisplay(value)} ₴`;
+  const display = `${isEmpty ? '0' : formatAmountDisplay(value, separators)} ₴`;
 
   // Дописування чи стирання одного символу анімує лише цей символ. Будь-яка
   // інша зміна (підстановка з чипа, «0» → «5», «» → «0,») — новий generation:
@@ -117,7 +123,7 @@ export function AmountInput({
           >
             {/* Після підстановки символи не зʼявляються поодинці */}
             <LayoutAnimationConfig skipEntering>
-              {toAmountSymbols(value).map((symbol) => (
+              {toAmountSymbols(value, separators).map((symbol) => (
                 <Animated.View
                   key={symbol.key}
                   entering={symbolEntering}
@@ -166,7 +172,9 @@ export function AmountInput({
       <TextInput
         ref={inputRef}
         value={value}
-        onChangeText={(text) => onChangeValue(sanitizeAmount(text))}
+        onChangeText={(text) =>
+          onChangeValue(sanitizeAmount(text, separators.decimal))
+        }
         onFocus={() => setIsFocused(true)}
         onBlur={() => setIsFocused(false)}
         autoFocus={autoFocus}
@@ -218,24 +226,36 @@ function Caret({ visible }: { visible: boolean }) {
 }
 
 // Символ суми для відображення зі стабільним ключем: цифра гривень — індекс
-// у сирому значенні (`i0`…), кома — `comma`, цифра копійок — `f0`, `f1`,
-// пробіл тисяч — `sep<номер групи справа>`, порожньо — сірий `placeholder`.
+// у сирому значенні (`i0`…), дробовий роздільник — `comma` (ключ не залежить
+// від гліфа: «,» українською, «.» англійською), цифра копійок — `f0`, `f1`,
+// роздільник тисяч — `sep<номер групи справа>` (нерозривний пробіл
+// українською, «,» англійською), порожньо — сірий `placeholder`.
 // Дописування й стирання в кінці не змінюють ключів наявних символів
 export type AmountSymbol = { key: string; char: string };
 
-export const toAmountSymbols = (value: string): AmountSymbol[] => {
+// Сире значення поля не має роздільника тисяч, тож і кома, і крапка в ньому —
+// дріб (зокрема значення, введене до зміни мови)
+const splitAmount = (value: string) => {
+  const [integer = '', fraction] = value.split(/[.,]/);
+  return { integer, fraction };
+};
+
+export const toAmountSymbols = (
+  value: string,
+  separators: Pick<Separators, 'decimal' | 'inputGroup'>,
+): AmountSymbol[] => {
   if (value === '') return [{ key: 'placeholder', char: '0' }];
-  const [integer = '', fraction] = value.split(',');
+  const { integer, fraction } = splitAmount(value);
   const symbols: AmountSymbol[] = [];
   Array.from(integer).forEach((char, index) => {
     const fromRight = integer.length - index;
     if (index > 0 && fromRight % 3 === 0) {
-      symbols.push({ key: `sep${fromRight / 3}`, char: '\u00A0' });
+      symbols.push({ key: `sep${fromRight / 3}`, char: separators.inputGroup });
     }
     symbols.push({ key: `i${index}`, char });
   });
   if (fraction !== undefined) {
-    symbols.push({ key: 'comma', char: ',' });
+    symbols.push({ key: 'comma', char: separators.decimal });
     Array.from(fraction).forEach((char, index) =>
       symbols.push({ key: `f${index}`, char }),
     );
@@ -248,27 +268,33 @@ const isSingleStep = (previous: string, next: string) =>
   (next.length === previous.length + 1 && next.startsWith(previous)) ||
   (previous.length === next.length + 1 && previous.startsWith(next));
 
-// «1234,5» → «1 234,5»
-export const formatAmountDisplay = (value: string) => {
-  const [integer = '', fraction] = value.split(',');
-  const grouped = integer.replace(/\B(?=(\d{3})+(?!\d))/g, ' ');
-  return fraction === undefined ? grouped : `${grouped},${fraction}`;
+// «1234,5» → «1 234,5» / «1234.5» → «1,234.5»
+export const formatAmountDisplay = (
+  value: string,
+  separators: Pick<Separators, 'decimal' | 'group'>,
+) => {
+  const { integer, fraction } = splitAmount(value);
+  const grouped = integer.replace(/\B(?=(\d{3})+(?!\d))/g, separators.group);
+  return fraction === undefined
+    ? grouped
+    : `${grouped}${separators.decimal}${fraction}`;
 };
 
-// Лишає лише цифри й одну кому (крапка теж стає комою), до 6 цифр гривень
-// і 2 копійок; «007» → «7», «,5» → «0,5»
-export const sanitizeAmount = (text: string) => {
-  const [integerRaw = '', ...rest] = text
-    .replace(/\./g, ',')
-    .replace(/[^\d,]/g, '')
-    .split(',');
+// Лишає лише цифри й один дробовий роздільник мови (введені «,» і «.»
+// стають ним), до 6 цифр гривень і 2 копійок; «007» → «7», «,5» / «.5» →
+// «0,5» / «0.5». Роздільника тисяч у полі немає ніколи
+export const sanitizeAmount = (
+  text: string,
+  decimal: Separators['decimal'],
+) => {
+  const [integerRaw = '', ...rest] = text.replace(/[^\d.,]/g, '').split(/[.,]/);
   const hasComma = rest.length > 0;
   let integer = integerRaw
     .replace(/^0+(?=\d)/, '')
     .slice(0, MAX_INTEGER_DIGITS);
   if (hasComma && integer === '') integer = '0';
   const fraction = rest.join('').slice(0, MAX_FRACTION_DIGITS);
-  return hasComma ? `${integer},${fraction}` : integer;
+  return hasComma ? `${integer}${decimal}${fraction}` : integer;
 };
 
 const styles = StyleSheet.create({
