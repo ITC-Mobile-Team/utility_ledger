@@ -1,0 +1,50 @@
+# Сума з рахунку англійською (spec 018, FR-003a): «0» — «No payment for December», у місяці «0.00»;
+# введена кома стає крапкою («5,5» → «5.5»). Дані й вимоги — як у amount.flow (перший обʼєкт, послуга
+# «сума з рахунку» без суми за грудень 2026; екранна клавіатура ввімкнена). Наприкінці — «Як у системі».
+# Запуск з кореня проєкту: .claude/skills/ui-check/scripts/ui run .claude/skills/ui-check/flows/amount.en.flow
+# Мова «English» (екран «Мова» відкривається за маршрутом — від поточної мови не залежить)
+launch
+open /profile/language
+wait id=language.screen
+tap id=language.option.en
+sleep 0.8
+tap id=navigationBar.back
+wait id=profile.screen
+check role=tab&label=Profile value=1
+tap label=Objects
+wait id=objects.screen
+tap id=objects.card.0
+wait id=object.screen
+tap id=object.month.2026-12
+wait id=month.screen
+tap id=month.invoice.0
+wait id=amount.value
+see text~=Enter the amount
+check id=amount.save disabled
+tap label=0
+see text~=No payment for December
+tap id=amount.save
+wait id=month.screen
+see text~=0.00
+tap id=month.invoice.0
+wait id=amount.value
+tap id=amount.reset
+tap label=Reset
+wait id=month.screen
+see text~=Enter
+# Дробовий роздільник: кома з клавіатури стає крапкою; без збереження
+tap id=month.invoice.0
+wait id=amount.value
+tap label=5
+tap label=,
+tap label=5
+see text~=5.5
+shot id=amount.value name=amount-en scale=1
+tap id=navigationBar.back
+wait id=month.screen
+# Повертаємо «Як у системі»
+open /profile/language
+wait id=language.screen
+tap id=language.option.system
+sleep 0.6
+check id=language.option.system "value~=checked"

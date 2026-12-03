@@ -1,0 +1,32 @@
+# Барабан показника англійською (spec 018): підказка «Enter 9 digits…», «Previous», показники з крапкою.
+# Дані — як у meter.flow (перший обʼєкт, світло в листопаді 2026). Наприкінці — «Як у системі».
+# Запуск з кореня проєкту: .claude/skills/ui-check/scripts/ui run .claude/skills/ui-check/flows/meter.en.flow
+# Мова «English» (екран «Мова» відкривається за маршрутом — від поточної мови не залежить)
+launch
+open /profile/language
+wait id=language.screen
+tap id=language.option.en
+sleep 0.8
+tap id=navigationBar.back
+wait id=profile.screen
+check role=tab&label=Profile value=1
+tap label=Objects
+wait id=objects.screen
+tap id=objects.card.0
+wait id=object.screen
+tap id=object.month.2026-11
+wait id=month.screen
+tap id=month.meter.0
+wait id=reading.screen
+see text~=9 digits
+see text~=Previous
+check id=reading.save disabled
+shot name=reading-en scale=0.6
+tap id=navigationBar.back
+wait id=month.screen
+# Повертаємо «Як у системі»
+open /profile/language
+wait id=language.screen
+tap id=language.option.system
+sleep 0.6
+check id=language.option.system "value~=checked"
