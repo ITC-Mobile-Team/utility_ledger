@@ -75,8 +75,9 @@ app.json                                   # expo-localization: supportedLocales
 
 src/i18n/                                  # НОВЕ
 ├── index.ts                               # useI18n(), createI18n(language), типи AppLanguage, Translations
-├── uk.ts                                  # еталонний словник
-├── en.ts                                  # англійський словник (: Translations)
+├── uk/                                    # еталонний словник: <group>.ts на групу + index.ts (збирає uk)
+├── en/                                    # англійський словник: ті самі групи + index.ts (en: Translations)
+├── types.ts                               # AppLanguage, Translations, GroupTranslations
 ├── plural.ts                              # правила множини uk / en
 ├── format.ts                              # money, number, reading, monthTitle, duration, tariff, address, city — з language
 └── device-language.ts                     # getDeviceLanguage() — лінивий expo-localization (з use-legal-language.ts)
