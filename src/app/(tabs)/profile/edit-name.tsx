@@ -8,6 +8,7 @@ import {
   ThemedView,
   VStack,
 } from '@/components';
+import { useI18n } from '@/i18n';
 import { useProfile, useProfileRepository } from '@/providers/profile-provider';
 import {
   getInitial,
@@ -22,6 +23,7 @@ import { Alert, StyleSheet } from 'react-native';
 
 export default function EditNameScreen() {
   const router = useRouter();
+  const { t } = useI18n();
   const profile = useProfile();
   const repository = useProfileRepository();
   const keyboardInsets = useFormFooterKeyboardInsets();
@@ -39,7 +41,7 @@ export default function EditNameScreen() {
       await repository.setName(value);
       router.back();
     } catch {
-      Alert.alert('Не вдалося зберегти', 'Спробуйте ще раз.');
+      Alert.alert(t.editName.saveFailed, t.editName.saveFailedMessage);
     } finally {
       setSaving(false);
     }
@@ -48,8 +50,8 @@ export default function EditNameScreen() {
   return (
     <KeyboardDismissView>
       <NavigationView
-        title='Ваше імʼя'
-        subtitle='Як до вас звертатися в застосунку'
+        title={t.editName.title}
+        subtitle={t.editName.subtitle}
         testID='editName.screen'
         contentInsets={{ bottom: 24 }}
         {...keyboardInsets}
@@ -63,12 +65,12 @@ export default function EditNameScreen() {
             />
           </HStack>
           <ThemedTextInput
-            title='Імʼя'
+            title={t.editName.field}
             value={value}
             onChangeText={(text) =>
               setValue(Array.from(text).slice(0, NAME_MAX_LENGTH).join(''))
             }
-            placeholder='Введіть імʼя'
+            placeholder={t.editName.placeholder}
             autoComplete='given-name'
             textContentType='givenName'
             autoFocus
@@ -85,11 +87,14 @@ export default function EditNameScreen() {
                 <ProviderLogo method={method} size={18} onLight />
                 <VStack spacing={2} style={styles.flex}>
                   <ThemedText font='bodySmallStrong'>
-                    Отримано з {getProviderName(method)}
+                    {t.editName.fromProvider(getProviderName(method))}
                   </ThemedText>
                   <ThemedText font='bodySmall' color='purpleInk'>
-                    Імʼя підставилось під час реєстрації. Зміна тут не впливає
-                    на ваш {method === 'apple' ? 'Apple ID' : 'Google-акаунт'}.
+                    {t.editName.providerHint(
+                      method === 'apple'
+                        ? t.editName.appleAccount
+                        : t.editName.googleAccount,
+                    )}
                   </ThemedText>
                 </VStack>
               </HStack>
@@ -100,7 +105,7 @@ export default function EditNameScreen() {
 
       <FormFooter>
         <ActionButton
-          title='Зберегти'
+          title={t.common.save}
           disabled={!canSave}
           loading={isSaving}
           testID='editName.save'

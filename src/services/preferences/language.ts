@@ -21,6 +21,12 @@ export const LANGUAGE_NAMES: Record<AppLanguage, string> = {
   en: 'English',
 };
 
+// Підпис під варіантом — назва тієї ж мови іншою мовою, теж не перекладається
+export const LANGUAGE_ALT_NAMES: Record<AppLanguage, string> = {
+  uk: 'Ukrainian',
+  en: 'Англійська',
+};
+
 // Невідоме, пошкоджене чи відсутнє значення читається як «Як у системі»
 export function parseLanguagePreference(
   value: string | null,

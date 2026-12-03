@@ -1,4 +1,5 @@
 import { NavigationView, VStack } from '@/components';
+import { useI18n } from '@/i18n';
 import { usePreferences } from '@/providers/preferences-provider';
 import { THEME_PREFERENCES } from '@/services/preferences';
 import { ThemeOptionCard } from '@/views/profile';
@@ -8,11 +9,12 @@ import { ThemeOptionCard } from '@/views/profile';
 // (docs/patterns/pickers.md, «Налаштування з миттєвим застосуванням»)
 export default function ThemeScreen() {
   const { theme, setTheme } = usePreferences();
+  const { t } = useI18n();
 
   return (
     <NavigationView
-      title='Тема'
-      subtitle='Оформлення застосунку'
+      title={t.theme.title}
+      subtitle={t.theme.subtitle}
       barType='purple'
       testID='theme.screen'
       contentInsets={{ bottom: 32 }}

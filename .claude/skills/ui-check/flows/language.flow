@@ -1,0 +1,40 @@
+# Екран «Мова» (spec 018): «Як у системі» / «Українська» / «English» — radio-картки,
+# дотик змінює мову всього застосунку одразу (навбар, таби, профіль) і лишає на екрані;
+# наприкінці повертається «Як у системі». Мова симулятора — українська.
+# Потрібен вхід. Запуск з кореня проєкту:
+# .claude/skills/ui-check/scripts/ui run .claude/skills/ui-check/flows/language.flow
+launch
+tap role=tab&label=Профіль
+wait id=profile.screen
+swipe id=profile.screen up distance=0.8
+sleep 0.6
+tap id=profile.language
+wait id=language.screen
+# Початковий стан не важливий: спершу «Як у системі» (симулятор українською)
+tap id=language.option.system
+sleep 0.6
+see Мова інтерфейсу
+check id=language.option.system "value~=checked"
+check id=language.option.uk label~=Українська
+check id=language.option.en label~=English
+tap id=language.option.en
+sleep 0.8
+wait id=language.screen
+check id=language.option.en "value=radio button, checked"
+see App language
+shot name=language-en scale=0.6
+tap id=navigationBar.back
+wait id=profile.screen
+check id=profile.language label~=English
+see Profile
+tap id=profile.language
+wait id=language.screen
+tap id=language.option.uk
+sleep 0.8
+check id=language.option.uk "value=radio button, checked"
+see Мова інтерфейсу
+tap id=language.option.system
+sleep 0.6
+tap id=navigationBar.back
+wait id=profile.screen
+check id=profile.language "label~=Як у системі"

@@ -5,19 +5,21 @@ import {
   useSkeletonShine,
   VStack,
 } from '@/components';
+import { useI18n } from '@/i18n';
 import { StyleSheet } from 'react-native';
 
 // Перше завантаження даних акаунта у «Профілі» (артборд 16s): картка
 // з аватаром, імʼям і email у формі ProfileCard; решта рядків звичайні
 export function ProfileHeaderSkeleton() {
   const progress = useSkeletonShine();
+  const { t } = useI18n();
   return (
     <ThemedView
       backgroundColor='surface'
       style={styles.card}
       accessible
       accessibilityRole='progressbar'
-      accessibilityLabel='Завантажуємо профіль'
+      accessibilityLabel={t.account.loading}
       testID='profile.skeleton'
     >
       <HStack spacing={14} align='center'>

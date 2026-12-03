@@ -8,6 +8,7 @@ export default function ProfileLayout() {
       <Stack.Screen name='privacy' />
       <Stack.Screen name='terms' />
       <Stack.Screen name='theme' />
+      <Stack.Screen name='language' />
     </Stack>
   );
 }

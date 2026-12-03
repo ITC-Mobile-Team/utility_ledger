@@ -9,4 +9,5 @@ export const account: GroupTranslations<'account'> = {
   noEmail: 'No email',
   hiddenAppleEmail: (masked: string) => `Hidden Apple email · ${masked}`,
   setUp: 'Set up',
+  loading: 'Loading profile',
 };

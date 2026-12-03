@@ -10,7 +10,8 @@ UI-сценарії (`.claude/skills/ui-check`) знаходять елемен�
 - `testID` ставимо на сам `Pressable`, а не на `Text` усередині: `Pressable` — один accessible-елемент, і дочірні тексти в дереві окремо не видно.
 - Прихований `TextInput` (opacity 0, як у барабані показника й великій сумі) iOS у дерево не включає. `testID` ставимо на видимий блок, який ставить фокус (`MeterReadingInput`, `AmountInput` роблять це самі).
 - Кнопкам, які не `ActionButton`/`TextButton`, додаємо `accessibilityRole="button"` — тоді вони і для VoiceOver кнопки, і в дереві `role=button`.
-- Нативні таби (`role=tab`) шукаємо за `label`, testID на них не ставимо.
+- Нативні таби (`role=tab`) шукаємо за `label`, testID на них не ставимо. Назва таба залежить від мови застосунку: flow для англійської (`*.en.flow`) шукають таб за англійською назвою.
+- Екран «Мова»: `language.screen`, варіанти `language.option.system`, `language.option.uk`, `language.option.en`, рядок у профілі `profile.language`.
 - `testID` не перекладаємо і не формуємо з тексту — лише з назви екрана й даних.
 
 ## Як передати testID у спільні компоненти

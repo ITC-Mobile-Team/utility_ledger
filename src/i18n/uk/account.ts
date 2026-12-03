@@ -8,4 +8,5 @@ export const account = {
   noEmail: 'Email не вказано',
   hiddenAppleEmail: (masked: string) => `Прихована пошта Apple · ${masked}`,
   setUp: 'Налаштувати',
+  loading: 'Завантажуємо профіль',
 } as const;

@@ -3,9 +3,11 @@ import { useSegments } from 'expo-router';
 import { NativeTabs } from 'expo-router/native-tabs';
 import { useThemeColor } from '@/hooks/use-theme-colors';
 import { useOpenStartTab } from '@/hooks/use-open-start-tab';
+import { useI18n } from '@/i18n';
 
 export default function TabsLayout() {
   useOpenStartTab();
+  const { t } = useI18n();
   const segments = useSegments();
   // Таб-бар видно лише на кореневих екранах табів: усе, що відкрито
   // всередині «Обʼєктів», «Світла», «Аналітики» і «Профілю», показується без нього
@@ -50,7 +52,7 @@ export default function TabsLayout() {
         indicatorColor={objectsIndicator}
       >
         <NativeTabs.Trigger.Label selectedStyle={{ color: objectsColor }}>
-          Обʼєкти
+          {t.tabs.objects}
         </NativeTabs.Trigger.Label>
         <NativeTabs.Trigger.Icon
           sf='building'
@@ -64,7 +66,7 @@ export default function TabsLayout() {
         indicatorColor={outagesIndicator}
       >
         <NativeTabs.Trigger.Label selectedStyle={{ color: outagesColor }}>
-          Світло
+          {t.tabs.outages}
         </NativeTabs.Trigger.Label>
         <NativeTabs.Trigger.Icon
           sf='lightbulb'
@@ -78,7 +80,7 @@ export default function TabsLayout() {
         indicatorColor={analyticsIndicator}
       >
         <NativeTabs.Trigger.Label selectedStyle={{ color: analyticsColor }}>
-          Аналітика
+          {t.tabs.analytics}
         </NativeTabs.Trigger.Label>
         <NativeTabs.Trigger.Icon
           sf='chart.xyaxis.line'
@@ -92,7 +94,7 @@ export default function TabsLayout() {
         indicatorColor={profileIndicator}
       >
         <NativeTabs.Trigger.Label selectedStyle={{ color: profileColor }}>
-          Профіль
+          {t.tabs.profile}
         </NativeTabs.Trigger.Label>
         <NativeTabs.Trigger.Icon
           sf='person.crop.circle'

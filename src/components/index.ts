@@ -5,6 +5,7 @@ export { ActionButton } from './action-button';
 export { Segment, type SegmentItem } from './segment';
 export { ThemedTextInput } from './themed-text-input';
 export { ThemedBadge } from './themed-badge';
+export { RadioCard } from './radio-card';
 export { RadioCircle } from './radio-circle';
 export { RadioGroup } from './radio-group';
 export { VStack, HStack } from './stack';

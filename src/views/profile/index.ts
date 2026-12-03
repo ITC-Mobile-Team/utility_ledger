@@ -7,3 +7,4 @@ export { confirmDestructive } from './confirm-destructive';
 export { ThemeOptionCard } from './theme-option-card';
 export { OutageSetupNotice } from './outage-setup-notice';
 export { StartTabRow } from './start-tab-row';
+export { LanguageOptionCard } from './language-option-card';

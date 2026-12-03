@@ -31,6 +31,11 @@
 - UI-перевірка вибору — стан radio (`value=radio button, checked`), а не іконка.
 - Значення зберігається одразу (див. [preferences.md](preferences.md)).
 
+Екран «Мова» (`src/app/(tabs)/profile/language.tsx`, spec 018) — другий такий виняток. Хоч варіантів лише три («Як у системі», «Українська», «English»), це окремий екран, а не нативне меню від рядка: кожен варіант підписаний своєю мовою з назвою іншою мовою під ним, а «Як у системі» показує поточну мову пристрою, і екран має артборд у канвасі.
+
+- Картка — `LanguageOptionCard` (`src/views/profile/`): `RadioCard` з `@/components` усередині `Pressable` з `guarded={false}`, `accessibilityRole='radio'`, `accessibilityState={{ checked }}`, testID `language.option.<system|uk|en>`.
+- Дотик застосовує мову одразу (усі тексти застосунку змінюються без перезапуску, див. [localization.md](localization.md)) і лишає на екрані; рядок «Мова» в профілі показує вибір.
+
 ## Короткий вибір із 2–5 значень без опису
 
 Вибір одного значення з кількох коротких (стартова вкладка) — нативне меню від рядка, а не екран і не шторка: `StartTabRow` у `src/views/profile`. iOS — `Host` → `Menu` з `@expo/ui/swift-ui`, усередині `Picker` зі стилем `inline` (сам ставить галочку біля вибраного й закриває меню); Android — `DropdownMenu` з `@expo/ui/jetpack-compose`. Платформні реалізації лежать у `start-tab-row.ios.tsx` і `start-tab-row.android.tsx`, спільний вигляд рядка — у `start-tab-row-content.tsx`: платформний файл не можна називати так само, як спільний, бо на своїй платформі він перекриє його й імпортуватиме сам себе.
