@@ -1,3 +1,106 @@
+import { pluralEn } from '../plural';
 import type { GroupTranslations } from '../types';
 
-export const outages: GroupTranslations<'outages'> = {};
+export const outages: GroupTranslations<'outages'> = {
+  title: 'Power outages',
+  subtitle: 'Hourly outage schedule',
+  citySubtitle: (city: string) => `${city} · hourly outage schedule`,
+  settingsButton: 'Schedule settings',
+  updating: 'updating…',
+  updatedAt: (time: string) => `updated at ${time}`,
+  checkedAt: (time: string) => `checked at ${time}`,
+  noProviderTitle: 'Your city’s provider isn’t supported yet',
+  noProviderMessage:
+    'The schedule will appear here automatically once we connect your city’s power company.',
+  changeCity: 'Change city',
+  chooseQueueTitle: 'Choose your queue',
+  chooseQueueMessage:
+    'Pick a city and one or more queues to see when power is on and when it’s off.',
+  chooseQueue: 'Choose queue',
+  howToFindQueue: 'How do I find my queue?',
+  today: 'Today',
+  tomorrow: 'Tomorrow',
+  todayWithDate: (date: string) => `Today, ${date}`,
+  tomorrowWithDate: (date: string) => `Tomorrow, ${date}`,
+  loadFailedTitle: 'Couldn’t load the schedule',
+  loadFailedMessage: 'Check your connection and try again.',
+  retry: 'Try again',
+  notPublishedToday: 'Today’s schedule isn’t published',
+  notPublishedTomorrow: 'Tomorrow’s schedule isn’t published yet',
+  notPublishedMessage: (provider: string) =>
+    `As soon as ${provider} publishes it, it will appear here for all your queues.`,
+  offFor: (duration: string) => `Off for ${duration}`,
+  noOutages: 'No outages',
+  outagesSection: 'Outages',
+  staleNote:
+    'Couldn’t update the schedule — showing the saved one. Pull down to try again.',
+  scheduleNote: (provider: string, queue: string) =>
+    `${provider} schedule for queue ${queue}. Emergency outages may happen outside the schedule.`,
+  powerOn: 'Power on',
+  powerOff: 'Power off',
+  onBetween: (from: string, to: string) => `Back between ${from} and ${to}`,
+  onAt: (time: string) => `Back at ${time}`,
+  inDuration: (duration: string) => `in ${duration}`,
+  switchingTitle: 'Power may return',
+  switchingSubtitle: (time: string) =>
+    `Switching until ${time} — power may return any moment`,
+  noUpcoming: 'No upcoming outages',
+  offIn: (time: string, duration: string) =>
+    `Until ${time} · outage in ${duration}`,
+  nextTomorrow: (time: string) => `Next outage tomorrow at ${time}`,
+  legendOff: 'Outage',
+  legendSwitch: 'Switching',
+  durationOff: (duration: string) => `${duration} without power`,
+  switchUntil: (time: string) => `switching until ${time}`,
+  now: 'Now',
+  past: 'Over',
+  loadingSchedule: 'Loading schedule',
+  loadingData: 'Loading data',
+  loadingProvider: (provider: string) => `Loading ${provider} schedule…`,
+  loadingDataEllipsis: 'Loading data…',
+  queues: 'Queues',
+  queue: (id: string) => `Queue ${id}`,
+  settingsTitle: 'Settings',
+  citySection: 'City',
+  notSpecified: 'Not set',
+  providerMissing: 'Provider not supported yet',
+  dataSource: (name: string) =>
+    `Data: ${name}, unofficial source — check with your power company’s site`,
+  noProviderNotice: (city: string) =>
+    `We’re working on it. Once the ${city} schedule is available, the Outages tab will show it automatically.`,
+  myQueues: 'My queues',
+  queuesPicked: (count: number) =>
+    `${count} ${pluralEn(count, ['queue', 'queues'])} selected`,
+  nothingPicked: 'None selected',
+  dontKnowQueue: 'Don’t know your queue?',
+  checkAddress: (provider: string) => `Look up your address on ${provider}`,
+  queueNames: 'Queue names',
+  queueNamesHint:
+    'The name appears next to the queue number on the Outages tab — for example “Home” or “Office”.',
+  addName: 'Add a name',
+  queueNameLabel: (id: string) => `Queue ${id} name`,
+  notificationsSection: 'Notifications',
+  notifyBefore: 'Warn before outages',
+  notifyForQueues: 'For which queues',
+  notifyQueuesLabel: 'Queues to notify about',
+  notifyQueueLabel: (id: string) => `Notifications for queue ${id}`,
+  pickAtLeastOne: 'Choose at least one queue',
+  notifyAll: 'For all selected queues',
+  notifySome: (count: number, total: number) =>
+    `For ${count} of ${total} queues`,
+  leadBefore: (duration: string) => `${duration} before`,
+  notifyHint:
+    'Reminders follow the last loaded schedule — open the Outages tab now and then to keep them up to date.',
+  chooseCity: 'Choose a city',
+  startQueue: 'Start queue',
+  startQueueHint: 'Opens first after launch',
+  startQueueLabel: (queue: string) => `Start queue, ${queue}`,
+  cityTitle: 'Your city',
+  available: 'Available',
+  comingSoon: 'Coming soon',
+  setup: {
+    noCity: 'City and queues not set up',
+    noProvider: 'Your city’s provider isn’t supported yet',
+    noQueues: 'No queues selected',
+  },
+};

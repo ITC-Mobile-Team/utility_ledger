@@ -1,4 +1,5 @@
 import { Chevron, HStack, ThemedText, VStack } from '@/components';
+import { useI18n, type Translations } from '@/i18n';
 import type { QueueId, QueueSettings } from '@/services/outages';
 import { StyleSheet } from 'react-native';
 
@@ -9,14 +10,18 @@ export type StartQueueRowProps = {
 };
 
 // Назва черги в меню й рядку: власна назва, якщо задана, інакше «Черга 1.1»
-export const getQueueLabel = (queue: QueueSettings) =>
+export const getQueueLabel = (queue: QueueSettings, t: Translations) =>
   queue.name?.trim()
     ? `${queue.id} · ${queue.name.trim()}`
-    : `Черга ${queue.id}`;
+    : t.outages.queue(queue.id);
 
-export const getStartQueueLabel = (queues: QueueSettings[], value: QueueId) => {
+export const getStartQueueLabel = (
+  queues: QueueSettings[],
+  value: QueueId,
+  t: Translations,
+) => {
   const queue = queues.find((item) => item.id === value);
-  return queue ? getQueueLabel(queue) : `Черга ${value}`;
+  return queue ? getQueueLabel(queue, t) : t.outages.queue(value);
 };
 
 // Вигляд рядка «Стартова черга»: значення праворуч і шеврон вгору-вниз, що
@@ -25,16 +30,17 @@ export function StartQueueRowContent({
   queues,
   value,
 }: Pick<StartQueueRowProps, 'queues' | 'value'>) {
+  const { t } = useI18n();
   return (
     <HStack align='center' spacing={12} style={styles.row}>
       <VStack spacing={2} style={styles.copy}>
-        <ThemedText font='rowTitle'>Стартова черга</ThemedText>
+        <ThemedText font='rowTitle'>{t.outages.startQueue}</ThemedText>
         <ThemedText color='muted' font='caption'>
-          Відкривається першою після запуску
+          {t.outages.startQueueHint}
         </ThemedText>
       </VStack>
       <ThemedText style={styles.value} numberOfLines={1}>
-        {getStartQueueLabel(queues, value)}
+        {getStartQueueLabel(queues, value, t)}
       </ThemedText>
       <Chevron direction='upDown' />
     </HStack>

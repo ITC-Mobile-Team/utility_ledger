@@ -1,3 +1,5 @@
+import { dictionaries } from '@/i18n/format';
+import type { AppLanguage } from '@/i18n/types';
 import {
   type DateKey,
   type DaySchedule,
@@ -46,28 +48,13 @@ export function addDays(date: DateKey, days: number): DateKey {
   return `${next.getUTCFullYear()}-${pad(next.getUTCMonth() + 1)}-${pad(next.getUTCDate())}`;
 }
 
-const monthsShort = [
-  'січ.',
-  'лют.',
-  'берез.',
-  'квіт.',
-  'трав.',
-  'черв.',
-  'лип.',
-  'серп.',
-  'верес.',
-  'жовт.',
-  'лист.',
-  'груд.',
-];
-
-// «4 лист.»
-export function formatShortDate(date: DateKey) {
+// «4 лист.» / «4 Nov»
+export function formatShortDate(date: DateKey, language: AppLanguage) {
   const [, m = 1, d = 1] = date.split('-').map(Number);
-  return `${d} ${monthsShort[m - 1] ?? ''}`;
+  return `${d} ${dictionaries[language].format.monthsShortDot[m - 1] ?? ''}`;
 }
 
-// 0 → «00:00», 1440 → «24:00»
+// 0 → «00:00», 1440 → «24:00» — 24-годинний формат в обох мовах
 export function formatTime(minutes: number) {
   return `${pad(Math.floor(minutes / 60))}:${pad(minutes % 60)}`;
 }
@@ -77,15 +64,6 @@ export function formatZonedTime(iso: string, timeZone: string) {
   const date = new Date(iso);
   if (Number.isNaN(date.getTime())) return undefined;
   return formatTime(getZonedNow(timeZone, date).minutes);
-}
-
-// 90 → «1 год 30 хв»
-export function formatDuration(minutes: number) {
-  const hours = Math.floor(minutes / 60);
-  const rest = minutes % 60;
-  return [hours && `${hours} год`, rest && `${rest} хв`]
-    .filter(Boolean)
-    .join(' ');
 }
 
 export type OutageInterval = {
@@ -163,13 +141,4 @@ export function getPowerStatus(
       ? { date: tomorrowDate, interval: nextTomorrow }
       : undefined,
   };
-}
-
-// 1 черга, 2 черги, 5 черг
-export function pluralizeQueues(count: number) {
-  const mod10 = count % 10;
-  const mod100 = count % 100;
-  if (mod10 === 1 && mod100 !== 11) return 'черга';
-  if (mod10 >= 2 && mod10 <= 4 && (mod100 < 12 || mod100 > 14)) return 'черги';
-  return 'черг';
 }

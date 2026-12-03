@@ -13,6 +13,7 @@ import {
 import { iconTiles } from '@/constants/icon-sizes';
 import { typography } from '@/constants/typography';
 import { useThemeColor } from '@/hooks/use-theme-colors';
+import { useI18n } from '@/i18n';
 import { useLedgerState } from '@/providers/ledger-provider';
 import {
   useOutageRepository,
@@ -21,11 +22,9 @@ import {
 import {
   normalizeNotificationSettings,
   ensureNotificationPermission,
-  formatDuration,
   getProviderForCity,
   NOTIFICATION_LEADS,
   type NotificationLead,
-  pluralizeQueues,
   showNotificationPermissionAlert,
   syncOutageNotifications,
 } from '@/services/outages';
@@ -60,6 +59,7 @@ const NAME_ROW_BELOW_TEXT =
 
 export default function OutageSettingsScreen() {
   const router = useRouter();
+  const { t, format, language } = useI18n();
   const repository = useOutageRepository();
   const settings = useOutageSettings();
   const ledger = useLedgerState();
@@ -98,8 +98,8 @@ export default function OutageSettingsScreen() {
 
   // Увімкнення попереджень спершу просить дозвіл на сповіщення
   const toggleNotifications = async (enabled: boolean) => {
-    if (enabled && !(await ensureNotificationPermission())) {
-      showNotificationPermissionAlert();
+    if (enabled && !(await ensureNotificationPermission(language))) {
+      showNotificationPermissionAlert(language);
       return;
     }
     setNotifications((current) => ({ ...current, enabled }));
@@ -137,10 +137,10 @@ export default function OutageSettingsScreen() {
   const notifyPicked = pickedQueues.filter((id) => notifyQueues.includes(id));
   const notifySubtitle =
     notifyPicked.length === 0
-      ? 'Оберіть хоча б одну чергу'
+      ? t.outages.pickAtLeastOne
       : notifyPicked.length === pickedQueues.length
-        ? 'Для всіх обраних черг'
-        : `Для ${notifyPicked.length} з ${pickedQueues.length} черг`;
+        ? t.outages.notifyAll
+        : t.outages.notifySome(notifyPicked.length, pickedQueues.length);
 
   const save = async () => {
     setSaving(true);
@@ -160,7 +160,7 @@ export default function OutageSettingsScreen() {
       const cached = provider
         ? await repository.loadCachedSchedule(provider.id)
         : undefined;
-      await syncOutageNotifications(next, cached).catch(() => {});
+      await syncOutageNotifications(next, cached, language).catch(() => {});
       router.back();
     } finally {
       setSaving(false);
@@ -168,17 +168,17 @@ export default function OutageSettingsScreen() {
   };
 
   const footerTitle = !city
-    ? 'Оберіть місто'
+    ? t.outages.chooseCity
     : provider && pickedQueues.length === 0
-      ? 'Оберіть хоча б одну чергу'
-      : 'Зберегти';
+      ? t.outages.pickAtLeastOne
+      : t.common.save;
 
   return (
     <KeyboardDismissView>
       <NavigationView
         type='short'
         barType='power'
-        title='Налаштування'
+        title={t.outages.settingsTitle}
         testID='outageSettings.screen'
         contentInsets={{ bottom: 24 }}
         {...keyboardInsets}
@@ -186,7 +186,7 @@ export default function OutageSettingsScreen() {
       >
         <VStack spacing={20}>
           <VStack spacing={8}>
-            <SectionHeader title='Місто' variant='overline' />
+            <SectionHeader title={t.outages.citySection} variant='overline' />
             <ListCard>
               <ListRow
                 leading={
@@ -204,14 +204,14 @@ export default function OutageSettingsScreen() {
                   font='rowTitle'
                   color={city ? 'ink' : 'placeholder'}
                 >
-                  {city ?? 'Не вказано'}
+                  {city ? format.cityName(city) : t.outages.notSpecified}
                 </ThemedText>
                 {city && (
                   <ThemedText
                     font='caption'
                     color={provider ? 'muted' : 'coralInk'}
                   >
-                    {provider?.name ?? 'Постачальник ще не доданий'}
+                    {provider?.name ?? t.outages.providerMissing}
                   </ThemedText>
                 )}
               </ListRow>
@@ -223,8 +223,7 @@ export default function OutageSettingsScreen() {
                 style={styles.help}
                 testID='outageSettings.dataSource'
               >
-                Дані: {provider.dataSource.name}, не офіційне джерело — звіряйте
-                з сайтом обленерго
+                {t.outages.dataSource(provider.dataSource.name)}
               </ThemedText>
             )}
           </VStack>
@@ -235,11 +234,10 @@ export default function OutageSettingsScreen() {
                 <AppImage icon='clock' container={iconTiles.large} />
               </ThemedView>
               <ThemedText font='heading' align='center'>
-                Постачальник для вашого міста поки що не доданий
+                {t.outages.noProviderTitle}
               </ThemedText>
               <ThemedText font='bodySmall' color='muted' align='center'>
-                Ми вже працюємо над цим. Щойно графік для міста {city}{' '}
-                зʼявиться, вкладка «Світло» покаже його автоматично.
+                {t.outages.noProviderNotice(format.cityName(city))}
               </ThemedText>
             </ThemedView>
           )}
@@ -247,15 +245,15 @@ export default function OutageSettingsScreen() {
           {provider && (
             <VStack spacing={8}>
               <HStack align='bottom' style={styles.sectionRow}>
-                <SectionHeader title='Мої черги' variant='overline' />
+                <SectionHeader title={t.outages.myQueues} variant='overline' />
                 <ThemedText font='caption' color='muted'>
                   {pickedQueues.length > 0
-                    ? `Обрано ${pickedQueues.length} ${pluralizeQueues(pickedQueues.length)}`
-                    : 'Нічого не обрано'}
+                    ? t.outages.queuesPicked(pickedQueues.length)
+                    : t.outages.nothingPicked}
                 </ThemedText>
               </HStack>
               <ThemedView backgroundColor='surface' style={styles.gridCard}>
-                <View style={styles.grid} accessibilityLabel='Черги'>
+                <View style={styles.grid} accessibilityLabel={t.outages.queues}>
                   {provider.queues.map((id) => (
                     <QueueToggle
                       key={id}
@@ -290,10 +288,10 @@ export default function OutageSettingsScreen() {
                     }
                   >
                     <ThemedText font='rowTitleCompact' color='blueInk'>
-                      Не знаєте свою чергу?
+                      {t.outages.dontKnowQueue}
                     </ThemedText>
                     <ThemedText font='caption' color='muted'>
-                      Перевірте адресу на сайті {provider.name}
+                      {t.outages.checkAddress(provider.name)}
                     </ThemedText>
                   </ListRow>
                 </ListCard>
@@ -303,7 +301,7 @@ export default function OutageSettingsScreen() {
 
           {pickedQueues.length > 0 && (
             <VStack spacing={8}>
-              <SectionHeader title='Назви черг' variant='overline' />
+              <SectionHeader title={t.outages.queueNames} variant='overline' />
               <ListCard>
                 {pickedQueues.map((id) => (
                   <QueueNameRow
@@ -317,20 +315,22 @@ export default function OutageSettingsScreen() {
                 ))}
               </ListCard>
               <ThemedText font='footnote' color='muted' style={styles.help}>
-                Назва зʼявиться поруч із номером черги на вкладці «Світло» —
-                наприклад «Дім» чи «Офіс».
+                {t.outages.queueNamesHint}
               </ThemedText>
             </VStack>
           )}
 
           {provider && (
             <VStack spacing={8}>
-              <SectionHeader title='Сповіщення' variant='overline' />
+              <SectionHeader
+                title={t.outages.notificationsSection}
+                variant='overline'
+              />
               <ThemedView backgroundColor='surface' style={styles.notifyCard}>
                 <HStack align='center' spacing={12}>
                   <VStack spacing={2} style={styles.flex}>
                     <ThemedText font='rowTitle'>
-                      Попереджати перед вимкненням
+                      {t.outages.notifyBefore}
                     </ThemedText>
                     {notifications.enabled && (
                       <ThemedText
@@ -345,18 +345,18 @@ export default function OutageSettingsScreen() {
                     value={notifications.enabled}
                     onValueChange={toggleNotifications}
                     trackColor={{ true: switchOn }}
-                    accessibilityLabel='Попереджати перед вимкненням'
+                    accessibilityLabel={t.outages.notifyBefore}
                     testID='outageSettings.notify'
                   />
                 </HStack>
                 {notifications.enabled && pickedQueues.length > 0 && (
                   <VStack spacing={8}>
                     <ThemedText font='caption' color='muted'>
-                      Для яких черг
+                      {t.outages.notifyForQueues}
                     </ThemedText>
                     <View
                       style={styles.notifyChips}
-                      accessibilityLabel='Черги для сповіщень'
+                      accessibilityLabel={t.outages.notifyQueuesLabel}
                     >
                       {pickedQueues.map((id) => (
                         <NotifyQueueChip
@@ -375,7 +375,7 @@ export default function OutageSettingsScreen() {
                     testID='outageSettings.lead'
                     items={NOTIFICATION_LEADS.map((lead) => ({
                       value: `${lead}`,
-                      label: `За ${formatDuration(lead)}`,
+                      label: t.outages.leadBefore(format.duration(lead)),
                     }))}
                     value={`${notifications.leadMinutes}`}
                     onChange={(value) =>
@@ -389,9 +389,7 @@ export default function OutageSettingsScreen() {
               </ThemedView>
               {notifications.enabled && (
                 <ThemedText font='footnote' color='muted' style={styles.help}>
-                  Нагадування ставляться за останнім завантаженим графіком — щоб
-                  вони не відставали від змін, час від часу відкривайте вкладку
-                  «Світло».
+                  {t.outages.notifyHint}
                 </ThemedText>
               )}
             </VStack>
@@ -432,6 +430,7 @@ function QueueToggle({
   isOn: boolean;
   onPress: () => void;
 }) {
+  const { t } = useI18n();
   const powerOn = useThemeColor('powerOn');
   const line = useThemeColor('line');
   const surface = useThemeColor('surface');
@@ -440,7 +439,7 @@ function QueueToggle({
       <Pressable
         guarded={false}
         accessibilityRole='button'
-        accessibilityLabel={`Черга ${id}`}
+        accessibilityLabel={t.outages.queue(id)}
         testID={`outageSettings.queue.${id}`}
         accessibilityState={{ selected: isOn }}
         onPress={onPress}
@@ -472,6 +471,7 @@ function NotifyQueueChip({
   isOn: boolean;
   onPress: () => void;
 }) {
+  const { t } = useI18n();
   const powerOn = useThemeColor('powerOn');
   const powerOnSoft = useThemeColor('powerOnSoft');
   const line = useThemeColor('line');
@@ -480,7 +480,7 @@ function NotifyQueueChip({
     <Pressable
       guarded={false}
       accessibilityRole='button'
-      accessibilityLabel={`Сповіщення для черги ${id}`}
+      accessibilityLabel={t.outages.notifyQueueLabel(id)}
       testID={`outageSettings.notifyQueue.${id}`}
       accessibilityState={{ selected: isOn }}
       onPress={onPress}
@@ -516,6 +516,7 @@ function QueueNameRow({
   value: string;
   onChange: (value: string) => void;
 }) {
+  const { t } = useI18n();
   const ink = useThemeColor('ink');
   const placeholder = useThemeColor('placeholder');
   const inputRef = useRef<TextInputInstance>(null);
@@ -536,11 +537,11 @@ function QueueNameRow({
           ref={inputRef}
           value={value}
           onChangeText={onChange}
-          placeholder='Додати назву'
+          placeholder={t.outages.addName}
           placeholderTextColor={placeholder}
           returnKeyType='done'
           maxLength={24}
-          accessibilityLabel={`Назва черги ${id}`}
+          accessibilityLabel={t.outages.queueNameLabel(id)}
           testID={`outageSettings.queueName.${id}`}
           style={[typography.rowTitle, styles.nameInput, { color: ink }]}
         />

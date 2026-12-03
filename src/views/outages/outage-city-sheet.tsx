@@ -1,6 +1,7 @@
 import { AppImage, Pressable, ThemedText, VStack } from '@/components';
 import { cities } from '@/constants/cities';
 import { useThemeColor } from '@/hooks/use-theme-colors';
+import { useI18n } from '@/i18n';
 import { getProviderForCity } from '@/services/outages';
 import { BottomSheet, ListCard, SectionHeader } from '@/views/objects';
 import { ScrollView, StyleSheet, View } from 'react-native';
@@ -13,19 +14,19 @@ type OutageCitySheetProps = {
   onSelect: (city: string) => void;
 };
 
-// Унікальні назви міст: «Доступно» — є постачальник графіків,
-// «Незабаром» — ще ні
+// Унікальні назви міст (збережені українською, показ — мовою застосунку):
+// «Доступно» — є постачальник графіків, «Незабаром» — ще ні
 const cityNames = [...new Set(cities.map((city) => city.name))];
 const groups = [
   {
-    title: 'Доступно',
+    key: 'available',
     items: cityNames.filter((name) => getProviderForCity(name)),
   },
   {
-    title: 'Незабаром',
+    key: 'comingSoon',
     items: cityNames.filter((name) => !getProviderForCity(name)),
   },
-].filter((group) => group.items.length > 0);
+] as const;
 
 export function OutageCitySheet({
   visible,
@@ -34,6 +35,7 @@ export function OutageCitySheet({
   onSelect,
 }: OutageCitySheetProps) {
   const { bottom } = useSafeAreaInsets();
+  const { t, format } = useI18n();
   // Шторка біла, тож картки-групи на ній сірі, як у CityPickerSheet
   const groupBackground = useThemeColor('surface2');
   return (
@@ -43,44 +45,48 @@ export function OutageCitySheet({
       dragByGrabberOnly
       style={styles.sheet}
     >
-      <ThemedText font='dialogTitle'>Ваше місто</ThemedText>
+      <ThemedText font='dialogTitle'>{t.outages.cityTitle}</ThemedText>
       <ScrollView
         style={styles.list}
         contentContainerStyle={[styles.content, { paddingBottom: bottom }]}
         showsVerticalScrollIndicator={false}
       >
-        {groups.map((group) => (
-          <VStack key={group.title} spacing={8}>
-            <SectionHeader title={group.title} variant='overline' />
-            <ListCard style={{ backgroundColor: groupBackground }}>
-              {group.items.map((name) => {
-                const provider = getProviderForCity(name);
-                return (
-                  <Pressable
-                    key={name}
-                    accessibilityRole='button'
-                    accessibilityState={{ selected: name === selected }}
-                    onPress={() => onSelect(name)}
-                    style={(state) => [
-                      styles.row,
-                      state.pressed && styles.pressed,
-                    ]}
-                  >
-                    <View style={styles.rowCopy}>
-                      <ThemedText font='rowTitle'>{name}</ThemedText>
-                      <ThemedText font='caption' color='muted'>
-                        {provider?.name ?? 'Постачальник ще не доданий'}
-                      </ThemedText>
-                    </View>
-                    {name === selected && (
-                      <AppImage icon='check' role='inline' />
-                    )}
-                  </Pressable>
-                );
-              })}
-            </ListCard>
-          </VStack>
-        ))}
+        {groups
+          .filter((group) => group.items.length > 0)
+          .map((group) => (
+            <VStack key={group.key} spacing={8}>
+              <SectionHeader title={t.outages[group.key]} variant='overline' />
+              <ListCard style={{ backgroundColor: groupBackground }}>
+                {group.items.map((name) => {
+                  const provider = getProviderForCity(name);
+                  return (
+                    <Pressable
+                      key={name}
+                      accessibilityRole='button'
+                      accessibilityState={{ selected: name === selected }}
+                      onPress={() => onSelect(name)}
+                      style={(state) => [
+                        styles.row,
+                        state.pressed && styles.pressed,
+                      ]}
+                    >
+                      <View style={styles.rowCopy}>
+                        <ThemedText font='rowTitle'>
+                          {format.cityName(name)}
+                        </ThemedText>
+                        <ThemedText font='caption' color='muted'>
+                          {provider?.name ?? t.outages.providerMissing}
+                        </ThemedText>
+                      </View>
+                      {name === selected && (
+                        <AppImage icon='check' role='inline' />
+                      )}
+                    </Pressable>
+                  );
+                })}
+              </ListCard>
+            </VStack>
+          ))}
       </ScrollView>
     </BottomSheet>
   );

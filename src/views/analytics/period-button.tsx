@@ -1,9 +1,11 @@
 import { AppImage, HStack, Pressable, ThemedText, VStack } from '@/components';
+import { useI18n } from '@/i18n';
 import { formatShortDate, type CalendarDate } from '@/services/analytics';
 import { StyleSheet } from 'react-native';
 
 type AnalyticsPeriodButtonProps = {
-  label: 'Від' | 'До';
+  // start — «Від», end — «До»
+  edge: 'start' | 'end';
   date: CalendarDate;
   // Відкрита шторка саме цієї дати
   active: boolean;
@@ -15,18 +17,23 @@ type AnalyticsPeriodButtonProps = {
 // Кнопка дати періоду на зеленому навбарі (артборд 14): напівпрозора біла
 // підкладка, активна — щільніша з білою обвідкою
 export function AnalyticsPeriodButton({
-  label,
+  edge,
   date,
   active,
   disabled,
   testID,
   onPress,
 }: AnalyticsPeriodButtonProps) {
-  const text = formatShortDate(date);
+  const { t, language } = useI18n();
+  const text = formatShortDate(date, language);
+  const label = edge === 'start' ? t.analytics.from : t.analytics.to;
   return (
     <Pressable
       accessibilityRole='button'
-      accessibilityLabel={`${label === 'Від' ? 'Початкова дата' : 'Кінцева дата'}, ${text}`}
+      accessibilityLabel={t.analytics.dateLabel(
+        edge === 'start' ? t.analytics.startDate : t.analytics.endDate,
+        text,
+      )}
       accessibilityState={{ disabled: !!disabled, expanded: active }}
       disabled={disabled}
       testID={testID}

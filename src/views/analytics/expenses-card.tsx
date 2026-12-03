@@ -8,8 +8,8 @@ import {
   VStack,
 } from '@/components';
 import { getIconTone, iconTiles } from '@/constants/icon-sizes';
+import { useI18n } from '@/i18n';
 import type { AnalyticsSummary } from '@/services/analytics';
-import { formatMoney } from '@/services/ledger';
 import { StyleSheet } from 'react-native';
 import { MonthBars } from './month-bars';
 
@@ -23,10 +23,11 @@ const tile = iconTiles.touch;
 // Картка «Витрати» (артборд 14): сума за період, графік по місяцях, середнє
 // й плитки «Послуги» та «Місяців заповнено»; тап відкриває деталі
 export function ExpensesCard({ summary, onPress }: ExpensesCardProps) {
+  const { t, format } = useI18n();
   return (
     <Pressable
       accessibilityRole='button'
-      accessibilityHint='Відкриває деталі витрат'
+      accessibilityHint={t.analytics.expensesHint}
       testID='analytics.total'
       onPress={onPress}
       style={(state) => state.pressed && styles.pressed}
@@ -45,10 +46,10 @@ export function ExpensesCard({ summary, onPress }: ExpensesCardProps) {
 
         <VStack spacing={2}>
           <ThemedText color='muted' font='rowTitle'>
-            Витрати
+            {t.analytics.expenses}
           </ThemedText>
           <ThemedText font='amount' adjustsFontSizeToFit numberOfLines={1}>
-            {formatMoney(summary.total)}
+            {format.money(summary.total)}
           </ThemedText>
         </VStack>
 
@@ -57,16 +58,19 @@ export function ExpensesCard({ summary, onPress }: ExpensesCardProps) {
         {summary.average !== null && (
           <ThemedView backgroundColor='surface2' style={styles.average}>
             <ThemedText font='bodySmallStrong'>
-              {`У середньому ${formatMoney(Math.round(summary.average))} на місяць`}
+              {t.analytics.average(format.money(Math.round(summary.average)))}
             </ThemedText>
           </ThemedView>
         )}
 
         <HStack spacing={10}>
-          <Stat value={String(summary.serviceCount)} title='Послуги' />
+          <Stat
+            value={String(summary.serviceCount)}
+            title={t.analytics.services}
+          />
           <Stat
             value={String(summary.filledMonthCount)}
-            title='Місяців заповнено'
+            title={t.analytics.filledMonths}
           />
         </HStack>
       </ThemedView>

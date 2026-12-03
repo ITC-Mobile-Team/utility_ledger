@@ -24,6 +24,7 @@ import {
   type PropsWithChildren,
 } from 'react';
 import { useAccountDataStatus } from '@/providers/account-data-provider';
+import { usePreferences } from '@/providers/preferences-provider';
 import { useFocusEffect } from 'expo-router';
 import { AppState } from 'react-native';
 
@@ -37,6 +38,7 @@ export function OutageProvider({
 }: Props) {
   // Привʼязку до акаунта й готовність знімка забезпечує AccountDataProvider
   useAccountNotificationSync(repository);
+  useLanguageNotificationSync(repository);
   return <OutageContext value={repository}>{children}</OutageContext>;
 }
 
@@ -46,6 +48,7 @@ export function OutageProvider({
 // графіком; черги з фільтра сповіщень, яких немає в акаунті, відкидаються
 function useAccountNotificationSync(repository: OutageSettingsRepository) {
   const { status } = useAccountDataStatus();
+  const { language } = usePreferences();
   const settings = useSyncExternalStore(
     repository.subscribe,
     repository.getSnapshot,
@@ -73,9 +76,34 @@ function useAccountNotificationSync(repository: OutageSettingsRepository) {
       const cached = provider
         ? await repository.loadCachedSchedule(provider.id)
         : undefined;
-      await syncOutageNotifications(next, cached);
+      await syncOutageNotifications(next, cached, language);
     })().catch(() => {});
-  }, [status, key, repository]);
+  }, [status, key, repository, language]);
+}
+
+// Тексти сповіщень і назва каналу — мовою застосунку: коли мова змінюється
+// (вибір у профілі або мова системи в режимі «Як у системі»), уже заплановані
+// попередження переплановуються новою мовою за кешованим графіком. Вимкнені
+// попередження синхронізація лише знімає, нових не ставить. До отримання
+// даних акаунта знімок порожній — чекаємо, щоб не зняти чинні попередження
+function useLanguageNotificationSync(repository: OutageSettingsRepository) {
+  const { status } = useAccountDataStatus();
+  const { language } = usePreferences();
+  // Мова, якою попередження вже заплановані; перший рендер не переплановує
+  const lastLanguage = useRef(language);
+
+  useEffect(() => {
+    if (status !== 'ready' || lastLanguage.current === language) return;
+    lastLanguage.current = language;
+    const settings = repository.getSnapshot();
+    const provider = getProviderForCity(settings.city);
+    void (async () => {
+      const cached = provider
+        ? await repository.loadCachedSchedule(provider.id)
+        : undefined;
+      await syncOutageNotifications(settings, cached, language);
+    })().catch(() => {});
+  }, [status, language, repository]);
 }
 
 export function useOutageRepository() {
@@ -113,6 +141,13 @@ export function useOutageSchedule(
   provider: ScheduleProvider | undefined,
 ): ScheduleState {
   const repository = useOutageRepository();
+  const { language } = usePreferences();
+  // Мова для сповіщень після запиту: через ref, щоб зміна мови не
+  // перестворювала запит і не перечитувала кеш
+  const languageRef = useRef(language);
+  useEffect(() => {
+    languageRef.current = language;
+  }, [language]);
   const [schedule, setSchedule] = useState<OutageSchedule>();
   const [isLoading, setLoading] = useState(Boolean(provider));
   const [isRefreshing, setRefreshing] = useState(false);
@@ -137,9 +172,11 @@ export function useOutageSchedule(
         setError(undefined);
         await repository.cacheSchedule(next);
         // Попередження ставляться за найсвіжішим графіком
-        void syncOutageNotifications(repository.getSnapshot(), next).catch(
-          () => {},
-        );
+        void syncOutageNotifications(
+          repository.getSnapshot(),
+          next,
+          languageRef.current,
+        ).catch(() => {});
       } catch (e) {
         if (current.signal.aborted) return;
         setError(e instanceof Error ? e : new Error(String(e)));
@@ -216,11 +253,12 @@ export function useZonedNow(timeZone: string): ZonedNow {
 export function useOutageNotificationToggle() {
   const repository = useOutageRepository();
   const settings = useOutageSettings();
+  const { language } = usePreferences();
   const notifications = normalizeNotificationSettings(settings.notifications);
 
   const setEnabled = async (enabled: boolean) => {
-    if (enabled && !(await ensureNotificationPermission())) {
-      showNotificationPermissionAlert();
+    if (enabled && !(await ensureNotificationPermission(language))) {
+      showNotificationPermissionAlert(language);
       return;
     }
     const current = repository.getSnapshot();
@@ -236,7 +274,7 @@ export function useOutageNotificationToggle() {
     const cached = provider
       ? await repository.loadCachedSchedule(provider.id)
       : undefined;
-    await syncOutageNotifications(next, cached).catch(() => {});
+    await syncOutageNotifications(next, cached, language).catch(() => {});
   };
 
   return { enabled: notifications.enabled, setEnabled };

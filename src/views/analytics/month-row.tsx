@@ -1,8 +1,9 @@
 import { ThemedText, ThemedView } from '@/components';
 import { iconTiles } from '@/constants/icon-sizes';
 import { monthAppearance } from '@/constants/month-emoji';
+import { useI18n } from '@/i18n';
 import type { AnalyticsMonth } from '@/services/analytics';
-import { formatMoney, getMonthName, parseMonthKey } from '@/services/ledger';
+import { parseMonthKey } from '@/services/ledger';
 import { StyleSheet } from 'react-native';
 import { EmojiTile } from '../objects/emoji-tile';
 import { ListRow } from '../objects/list-card';
@@ -22,9 +23,10 @@ export function AnalyticsMonthRow({
   index,
   onPress,
 }: AnalyticsMonthRowProps) {
+  const { t, format } = useI18n();
   const { year, monthIndex } = parseMonthKey(item.month);
   const appearance = monthAppearance[monthIndex] ?? monthAppearance[0];
-  const name = getMonthName(item.month);
+  const name = format.monthName(item.month);
   const now = new Date().getFullYear();
   return (
     <ListRow
@@ -45,7 +47,7 @@ export function AnalyticsMonthRow({
       }
       trailing={
         <ThemedText font='rowTitle' align='right' style={styles.amount}>
-          {formatMoney(item.total)}
+          {format.money(item.total)}
         </ThemedText>
       }
       onPress={onPress}
@@ -62,7 +64,7 @@ export function AnalyticsMonthRow({
         </ThemedView>
       ) : (
         <ThemedText color='muted' font='caption'>
-          {`${item.share}% від періоду`}
+          {t.analytics.shareOfPeriod(item.share)}
         </ThemedText>
       )}
     </ListRow>

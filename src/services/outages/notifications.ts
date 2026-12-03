@@ -1,8 +1,10 @@
 import * as Notifications from 'expo-notifications';
 import { AndroidImportance } from 'expo-notifications';
+import { dictionaries, formatDuration } from '@/i18n/format';
+import type { AppLanguage } from '@/i18n/types';
 import { Alert, Linking, Platform } from 'react-native';
 import { getProviderForCity } from './registry';
-import { formatDuration, formatTime, getOutageIntervals } from './schedule';
+import { formatTime, getOutageIntervals } from './schedule';
 import {
   type DateKey,
   normalizeNotificationSettings,
@@ -27,14 +29,21 @@ export function configureOutageNotifications() {
   });
 }
 
+// Канал Android з назвою мовою застосунку; повторний виклик з тим самим
+// CHANNEL_ID лише перейменовує його
+async function ensureChannel(language: AppLanguage) {
+  if (Platform.OS !== 'android') return;
+  await Notifications.setNotificationChannelAsync(CHANNEL_ID, {
+    name: dictionaries[language].notifications.channelName,
+    importance: AndroidImportance.HIGH,
+  });
+}
+
 // Дозвіл на сповіщення; просить його, якщо ще не питали
-export async function ensureNotificationPermission(): Promise<boolean> {
-  if (Platform.OS === 'android') {
-    await Notifications.setNotificationChannelAsync(CHANNEL_ID, {
-      name: 'Відключення світла',
-      importance: AndroidImportance.HIGH,
-    });
-  }
+export async function ensureNotificationPermission(
+  language: AppLanguage,
+): Promise<boolean> {
+  await ensureChannel(language);
   const current = await Notifications.getPermissionsAsync();
   if (current.granted) return true;
   if (!current.canAskAgain) return false;
@@ -72,18 +81,13 @@ function zonedToDate(date: DateKey, minutes: number, timeZone: string) {
   return new Date(asUtc - offsetAt(first));
 }
 
-const leadLabel = (minutes: number) => formatDuration(minutes);
-
 // Дозвіл відхилено в системі — пояснюємо, де його дати
-export function showNotificationPermissionAlert() {
-  Alert.alert(
-    'Сповіщення вимкнені',
-    'Дозвольте сповіщення для застосунку в Параметрах, щоб отримувати попередження про вимкнення.',
-    [
-      { text: 'Скасувати', style: 'cancel' },
-      { text: 'Параметри', onPress: () => Linking.openSettings() },
-    ],
-  );
+export function showNotificationPermissionAlert(language: AppLanguage) {
+  const { notifications: t, common } = dictionaries[language];
+  Alert.alert(t.permissionTitle, t.permissionMessage, [
+    { text: common.cancel, style: 'cancel' },
+    { text: t.openSettings, onPress: () => Linking.openSettings() },
+  ]);
 }
 
 // Зняти всі заплановані попередження «Світла»
@@ -98,12 +102,13 @@ export async function cancelOutageNotifications() {
   );
 }
 
-// Перепланувати попередження за останнім графіком. Старі сповіщення
-// «Світла» знімаються завжди; нові ставляться, лише якщо попередження
-// увімкнені, місто має постачальника і графік від нього
+// Перепланувати попередження за останнім графіком мовою language. Старі
+// сповіщення «Світла» знімаються завжди; нові ставляться, лише якщо
+// попередження увімкнені, місто має постачальника і графік від нього
 export async function syncOutageNotifications(
   settings: OutageSettings,
   schedule: OutageSchedule | undefined,
+  language: AppLanguage,
 ) {
   await cancelOutageNotifications();
 
@@ -116,6 +121,11 @@ export async function syncOutageNotifications(
   if (!enabled || !provider || schedule?.providerId !== provider.id) return;
   const permission = await Notifications.getPermissionsAsync();
   if (!permission.granted) return;
+  // Назва каналу — мовою застосунку, і після зміни мови теж
+  await ensureChannel(language);
+
+  const t = dictionaries[language].notifications;
+  const lead = formatDuration(leadMinutes, language);
 
   const now = Date.now();
   const requests = settings.queues
@@ -132,14 +142,18 @@ export async function syncOutageNotifications(
             provider.timeZone,
           );
           const label = queue.name
-            ? `${queue.name} · черга ${queue.id}`
-            : `Черга ${queue.id}`;
+            ? t.queueNamed(queue.name, queue.id)
+            : t.queue(queue.id);
           return {
             identifier: `${ID_PREFIX}${queue.id}:${day.date}:${interval.start}`,
             fireAt: start.getTime() - leadMinutes * 60_000,
             content: {
-              title: `Через ${leadLabel(leadMinutes)} вимкнення світла`,
-              body: `${label}: ${formatTime(interval.start)} – ${formatTime(interval.end)}`,
+              title: t.title(lead),
+              body: t.body(
+                label,
+                formatTime(interval.start),
+                formatTime(interval.end),
+              ),
               data: { queue: queue.id },
             },
           };

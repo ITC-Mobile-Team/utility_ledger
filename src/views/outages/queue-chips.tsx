@@ -1,4 +1,5 @@
 import { HStack, Pressable, ThemedText } from '@/components';
+import { useI18n } from '@/i18n';
 import type { QueueSettings } from '@/services/outages';
 import { ScrollView, StyleSheet } from 'react-native';
 
@@ -11,13 +12,14 @@ type QueueChipsProps = {
 // Перемикач між обраними чергами в шапці навбару «Світла»: скляні чипи на
 // градієнті, обраний — білий. Набір черг змінюється через шестерню в навбарі
 export function QueueChips({ queues, selected, onSelect }: QueueChipsProps) {
+  const { t } = useI18n();
   return (
     <ScrollView
       horizontal
       showsHorizontalScrollIndicator={false}
       showsVerticalScrollIndicator={false}
       accessibilityRole='tablist'
-      accessibilityLabel='Черги'
+      accessibilityLabel={t.outages.queues}
       contentContainerStyle={styles.row}
       style={styles.scroll}
     >

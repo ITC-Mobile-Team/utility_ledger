@@ -5,10 +5,10 @@ import {
   ThemedText,
   VStack,
 } from '@/components';
+import { useI18n } from '@/i18n';
 import { useAnalyticsSelection } from '@/providers/analytics-selection-provider';
 import { useLedgerState } from '@/providers/ledger-provider';
 import { formatPeriodMonths, summarizeAnalytics } from '@/services/analytics';
-import { formatMoney } from '@/services/ledger';
 import { ListCard } from '@/views';
 import {
   AnalyticsMonthRow,
@@ -21,15 +21,15 @@ import { StyleSheet } from 'react-native';
 
 type Tab = 'services' | 'months';
 
-const tabs: readonly SegmentItem<Tab>[] = [
-  { value: 'services', label: 'Послуги' },
-  { value: 'months', label: 'Місяці' },
-];
-
 // «Витрати — деталі» (артборд 15): ті самі адреса й період, що на головному
 // екрані; з рядка місяця відкривається одразу на «Місяцях»
 export default function AnalyticsDetailsScreen() {
   const params = useLocalSearchParams<{ tab?: string }>();
+  const { t, format, language } = useI18n();
+  const tabs: readonly SegmentItem<Tab>[] = [
+    { value: 'services', label: t.analytics.tabs.services },
+    { value: 'months', label: t.analytics.tabs.months },
+  ];
   const [tab, setTab] = useState<Tab>(
     params.tab === 'months' ? 'months' : 'services',
   );
@@ -41,8 +41,8 @@ export default function AnalyticsDetailsScreen() {
 
   return (
     <NavigationView
-      title={`Витрати ${formatMoney(summary?.total ?? 0)}`}
-      subtitle={formatPeriodMonths(period)}
+      title={t.analytics.detailsTitle(format.money(summary?.total ?? 0))}
+      subtitle={formatPeriodMonths(period, language)}
       barType='green'
       testID='analytics.details.screen'
       contentInsets={{ bottom: 32 }}
@@ -87,7 +87,7 @@ export default function AnalyticsDetailsScreen() {
         ) : (
           <ListCard style={styles.noRecords}>
             <ThemedText color='muted' font='bodySmall' align='center'>
-              За цей період ще немає записів
+              {t.analytics.noRecords}
             </ThemedText>
           </ListCard>
         )}

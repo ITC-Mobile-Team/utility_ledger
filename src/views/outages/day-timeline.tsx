@@ -1,6 +1,7 @@
 import { HStack, ThemedText, ThemedView, VStack } from '@/components';
 import { type AppColor } from '@/constants/colors';
 import { useThemeColor } from '@/hooks/use-theme-colors';
+import { useI18n } from '@/i18n';
 import { formatTime, SLOT_MINUTES, type SlotState } from '@/services/outages';
 import { StyleSheet, View } from 'react-native';
 
@@ -22,6 +23,7 @@ export function DayTimeline({
   slots,
   nowMinutes,
 }: DayTimelineProps) {
+  const { t } = useI18n();
   const onColor = useThemeColor('powerOn');
   const offColor = useThemeColor('powerOff');
   const switchColor = useThemeColor('powerSwitch');
@@ -78,10 +80,10 @@ export function DayTimeline({
         </View>
 
         <HStack spacing={16} style={styles.legend}>
-          <LegendItem color='powerOn' label='Світло є' />
-          <LegendItem color='powerOff' label='Вимкнення' />
+          <LegendItem color='powerOn' label={t.outages.powerOn} />
+          <LegendItem color='powerOff' label={t.outages.legendOff} />
           {hasSwitching && (
-            <LegendItem color='powerSwitch' label='Перемикання' />
+            <LegendItem color='powerSwitch' label={t.outages.legendSwitch} />
           )}
         </HStack>
       </VStack>

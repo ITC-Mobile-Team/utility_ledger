@@ -6,6 +6,7 @@ import {
   Text,
 } from '@expo/ui/jetpack-compose';
 import { Pressable } from '@/components';
+import { useI18n } from '@/i18n';
 import type { QueueId } from '@/services/outages';
 import { useState } from 'react';
 import {
@@ -18,6 +19,7 @@ import {
 
 // Випадаюче меню Android від рядка; поточна черга позначена галочкою
 export function StartQueueRow({ queues, value, onChange }: StartQueueRowProps) {
+  const { t } = useI18n();
   const [expanded, setExpanded] = useState(false);
 
   const pick = (queue: QueueId) => {
@@ -35,7 +37,9 @@ export function StartQueueRow({ queues, value, onChange }: StartQueueRowProps) {
           <RNHostView matchContents={{ vertical: true }}>
             <Pressable
               accessibilityRole='button'
-              accessibilityLabel={`Стартова черга, ${getStartQueueLabel(queues, value)}`}
+              accessibilityLabel={t.outages.startQueueLabel(
+                getStartQueueLabel(queues, value, t),
+              )}
               testID='outageSettings.startQueue'
               onPress={() => setExpanded(true)}
             >
@@ -49,8 +53,8 @@ export function StartQueueRow({ queues, value, onChange }: StartQueueRowProps) {
               <DropdownMenuItem.Text>
                 <Text>
                   {queue.id === value
-                    ? `✓  ${getQueueLabel(queue)}`
-                    : `     ${getQueueLabel(queue)}`}
+                    ? `✓  ${getQueueLabel(queue, t)}`
+                    : `     ${getQueueLabel(queue, t)}`}
                 </Text>
               </DropdownMenuItem.Text>
             </DropdownMenuItem>

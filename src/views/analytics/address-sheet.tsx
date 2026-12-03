@@ -7,13 +7,13 @@ import {
 } from '@/components';
 import { iconTiles } from '@/constants/icon-sizes';
 import { useThemeColor } from '@/hooks/use-theme-colors';
+import { useI18n } from '@/i18n';
 import {
   type AddressOption,
   type AnalyticsPeriod,
   type AnalyticsSelection,
   formatShortDate,
 } from '@/services/analytics';
-import { formatMoney } from '@/services/ledger';
 import { StyleSheet, View } from 'react-native';
 import { BottomSheet } from '../objects/bottom-sheet';
 import { AddressIcon } from './address-icon';
@@ -42,14 +42,18 @@ export function AddressSheet({
   onClose,
   onSelect,
 }: AddressSheetProps) {
+  const { t, language } = useI18n();
   return (
     <BottomSheet visible={visible} onClose={onClose}>
       <VStack spacing={2}>
         <ThemedText font='titleSmall' accessibilityRole='header'>
-          Адреса
+          {t.analytics.addressTitle}
         </ThemedText>
         <ThemedText color='muted' font='caption'>
-          {`Витрати за ${formatShortDate(period.start)} – ${formatShortDate(period.end)}`}
+          {t.analytics.expensesFor(
+            formatShortDate(period.start, language),
+            formatShortDate(period.end, language),
+          )}
         </ThemedText>
       </VStack>
       <VStack spacing={8} accessibilityRole='radiogroup'>
@@ -84,6 +88,7 @@ function AddressOptionRow({
   selected,
   onPress,
 }: AddressOptionRowProps) {
+  const { format } = useI18n();
   const green = useThemeColor('green');
   const line = useThemeColor('line');
   return (
@@ -110,7 +115,7 @@ function AddressOptionRow({
           </VStack>
           <VStack spacing={4} style={styles.trailing}>
             <ThemedText font='rowTitleMedium'>
-              {formatMoney(option.total)}
+              {format.money(option.total)}
             </ThemedText>
             <ThemedView backgroundColor='track' style={styles.track}>
               <View

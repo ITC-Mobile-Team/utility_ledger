@@ -1,3 +1,4 @@
+import type { Translations } from '@/i18n/types';
 import { getProviderForCity } from './registry';
 import type { OutageSettings } from './types';
 
@@ -18,14 +19,10 @@ export function getOutageSetupStatus(
   return hasQueues ? 'ready' : 'noQueues';
 }
 
-const messages: Record<Exclude<OutageSetupStatus, 'ready'>, string> = {
-  noCity: 'Місто й черги не налаштовані',
-  noProvider: 'Постачальник для вашого міста ще не доданий',
-  noQueues: 'Черги не вибрані',
-};
-
+// Пояснення статусу мовою словника t
 export function getOutageSetupMessage(
   status: Exclude<OutageSetupStatus, 'ready'>,
+  t: Translations,
 ) {
-  return messages[status];
+  return t.outages.setup[status];
 }

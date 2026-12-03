@@ -1,12 +1,7 @@
 import { ThemedText, VStack } from '@/components';
 import { iconTiles } from '@/constants/icon-sizes';
+import { type I18n, useI18n } from '@/i18n';
 import type { AnalyticsServiceTotal } from '@/services/analytics';
-import {
-  formatMoney,
-  formatReading,
-  pluralForms,
-  pluralize,
-} from '@/services/ledger';
 import { StyleSheet } from 'react-native';
 import { ListRow } from '../objects/list-card';
 import { ServiceIcon } from '../objects/service-icon';
@@ -18,26 +13,26 @@ type AnalyticsServiceRowProps = {
   onPress?: () => void;
 };
 
-const records = (count: number) =>
-  `${count} ${pluralize(count, pluralForms.record)}`;
-
-const subtitle = (item: AnalyticsServiceTotal, variant: 'list' | 'details') => {
+const subtitle = (
+  item: AnalyticsServiceTotal,
+  variant: 'list' | 'details',
+  { t, format, separators }: I18n,
+) => {
+  const { plural } = t.format;
   const parts: string[] = [];
   if (item.addressCount > 1) {
-    parts.push(
-      `${item.addressCount} ${pluralize(item.addressCount, pluralForms.address)}`,
-    );
+    parts.push(`${item.addressCount} ${plural.address(item.addressCount)}`);
   }
   if (variant === 'details' && item.consumption) {
     const { value, unit, fractionDigits } = item.consumption;
     // Без хвостових нулів: «38 м³», «1 520 кВт·год», «12,5 м³»
-    const raw = formatReading(value, fractionDigits);
-    const text = raw.includes(',')
-      ? raw.replace(/0+$/, '').replace(/,$/, '')
-      : raw;
+    const raw = format.reading(value, fractionDigits);
+    const { decimal } = separators;
+    const trimmed = raw.includes(decimal) ? raw.replace(/0+$/, '') : raw;
+    const text = trimmed.endsWith(decimal) ? trimmed.slice(0, -1) : trimmed;
     parts.push(`${text} ${unit}`);
   }
-  parts.push(records(item.recordCount));
+  parts.push(`${item.recordCount} ${plural.record(item.recordCount)}`);
   return parts.join(' · ');
 };
 
@@ -48,6 +43,7 @@ export function AnalyticsServiceRow({
   index,
   onPress,
 }: AnalyticsServiceRowProps) {
+  const i18n = useI18n();
   return (
     <ListRow
       testID={
@@ -59,7 +55,9 @@ export function AnalyticsServiceRow({
       leading={<ServiceIcon icon={item.icon} size={iconTiles.menu} />}
       trailing={
         <VStack spacing={2} style={styles.trailing}>
-          <ThemedText font='rowTitle'>{formatMoney(item.amount)}</ThemedText>
+          <ThemedText font='rowTitle'>
+            {i18n.format.money(item.amount)}
+          </ThemedText>
           <ThemedText color='muted' font='caption'>
             {`${item.percent}%`}
           </ThemedText>
@@ -71,7 +69,7 @@ export function AnalyticsServiceRow({
         {item.name}
       </ThemedText>
       <ThemedText color='muted' font='caption' numberOfLines={1}>
-        {subtitle(item, variant)}
+        {subtitle(item, variant, i18n)}
       </ThemedText>
     </ListRow>
   );

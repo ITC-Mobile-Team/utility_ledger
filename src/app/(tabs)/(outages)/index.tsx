@@ -6,6 +6,7 @@ import {
   VStack,
 } from '@/components';
 import { useThemeColor } from '@/hooks/use-theme-colors';
+import { useI18n } from '@/i18n';
 import {
   useOutageSchedule,
   useOutageSettings,
@@ -15,7 +16,6 @@ import {
   addDays,
   findDay,
   formatZonedTime,
-  formatDuration,
   formatShortDate,
   getOffMinutes,
   getInitialQueue,
@@ -48,11 +48,12 @@ type Day = 'today' | 'tomorrow';
 // Шестерня праворуч від заголовка — налаштування графіка
 function SettingsButton() {
   const router = useRouter();
+  const { t } = useI18n();
   return (
     <NavigationBarIconButton
       content={{ icon: 'gear' }}
       tone='colored'
-      accessibilityLabel='Налаштування графіка'
+      accessibilityLabel={t.outages.settingsButton}
       testID='outages.settings'
       onPress={() => router.push('/outage-settings')}
     />
@@ -61,6 +62,7 @@ function SettingsButton() {
 
 export default function Outages() {
   const router = useRouter();
+  const { t, format } = useI18n();
   const openSettings = () => router.push('/outage-settings');
   const { status } = useAccountDataStatus();
   const settings = useOutageSettings();
@@ -73,15 +75,15 @@ export default function Outages() {
   const subtitle = provider
     ? provider.name
     : settings.city
-      ? `${settings.city} · графік погодинних відключень`
-      : 'Графік погодинних відключень';
+      ? t.outages.citySubtitle(format.cityName(settings.city))
+      : t.outages.subtitle;
 
   // Місто й черги акаунта ще не отримані вперше: без пропозиції налаштувати
   if (status !== 'ready') {
     return (
       <NavigationView
-        title='Відсутність світла'
-        subtitle='Графік погодинних відключень'
+        title={t.outages.title}
+        subtitle={t.outages.subtitle}
         barType='power'
         contentInsets={{ bottom: 32 }}
         headerTrailing={<SettingsButton />}
@@ -94,7 +96,7 @@ export default function Outages() {
   if (settings.city && !provider) {
     return (
       <NavigationView
-        title='Відсутність світла'
+        title={t.outages.title}
         subtitle={subtitle}
         barType='power'
         contentInsets={{ bottom: 32 }}
@@ -103,9 +105,9 @@ export default function Outages() {
         <OutageMessage
           icon='pin'
           tone='muted'
-          title='Постачальник для вашого міста поки що не доданий'
-          message='Графік зʼявиться тут автоматично, щойно ми підключимо обленерго вашого міста.'
-          actionTitle='Змінити місто'
+          title={t.outages.noProviderTitle}
+          message={t.outages.noProviderMessage}
+          actionTitle={t.outages.changeCity}
           actionType='secondary'
           onAction={openSettings}
           pulse
@@ -117,7 +119,7 @@ export default function Outages() {
   if (!provider || !isConfigured) {
     return (
       <NavigationView
-        title='Відсутність світла'
+        title={t.outages.title}
         subtitle={subtitle}
         barType='power'
         contentInsets={{ bottom: 32 }}
@@ -126,11 +128,11 @@ export default function Outages() {
         <OutageMessage
           icon='bulb'
           badge='1.1'
-          title='Оберіть свою чергу'
-          message='Вкажіть місто й одну або кілька черг — і тут буде видно, коли світло є, а коли вимкнення.'
-          actionTitle='Обрати чергу'
+          title={t.outages.chooseQueueTitle}
+          message={t.outages.chooseQueueMessage}
+          actionTitle={t.outages.chooseQueue}
           onAction={openSettings}
-          linkTitle='Як дізнатися свою чергу?'
+          linkTitle={t.outages.howToFindQueue}
           onLink={openSettings}
           pulse
         />
@@ -150,6 +152,7 @@ function ScheduleScreen({
   provider: OutageProvider;
   queues: QueueSettings[];
 }) {
+  const { t, language } = useI18n();
   const { schedule, isLoading, isRefreshing, error, refresh } =
     useOutageSchedule(provider);
   const now = useZonedNow(provider.timeZone);
@@ -174,16 +177,16 @@ function ScheduleScreen({
     schedule && formatZonedTime(schedule.fetchedAt, provider.timeZone);
   const updated =
     isLoading || isRefreshing
-      ? ' · оновлюємо…'
+      ? ` · ${t.outages.updating}`
       : updatedTime
-        ? ` · оновлено о ${updatedTime}`
+        ? ` · ${t.outages.updatedAt(updatedTime)}`
         : checkedTime
-          ? ` · перевірено о ${checkedTime}`
+          ? ` · ${t.outages.checkedAt(checkedTime)}`
           : '';
 
   return (
     <NavigationView
-      title='Відсутність світла'
+      title={t.outages.title}
       subtitle={`${provider.name}${updated}`}
       barType='power'
       contentInsets={{ bottom: 32 }}
@@ -207,10 +210,17 @@ function ScheduleScreen({
         <Segment<Day>
           testID='outages.day'
           items={[
-            { value: 'today', label: `Сьогодні, ${formatShortDate(now.date)}` },
+            {
+              value: 'today',
+              label: t.outages.todayWithDate(
+                formatShortDate(now.date, language),
+              ),
+            },
             {
               value: 'tomorrow',
-              label: `Завтра, ${formatShortDate(addDays(now.date, 1))}`,
+              label: t.outages.tomorrowWithDate(
+                formatShortDate(addDays(now.date, 1), language),
+              ),
             },
           ]}
           value={day}
@@ -223,9 +233,9 @@ function ScheduleScreen({
           <OutageMessage
             icon='clock'
             tone='muted'
-            title='Не вдалося завантажити графік'
-            message={`Перевірте інтернет і спробуйте ще раз. ${error?.message ?? ''}`.trim()}
-            actionTitle='Спробувати ще раз'
+            title={t.outages.loadFailedTitle}
+            message={`${t.outages.loadFailedMessage} ${error?.message ?? ''}`.trim()}
+            actionTitle={t.outages.retry}
             actionType='secondary'
             onAction={refresh}
           />
@@ -259,6 +269,7 @@ function DayContent({
   now: ZonedNow;
   hasError: boolean;
 }) {
+  const { t, format } = useI18n();
   const isToday = day === 'today';
   const date = isToday ? now.date : addDays(now.date, 1);
   const slots = findDay(schedule.days, date)?.queues[queue];
@@ -268,11 +279,9 @@ function DayContent({
       <OutageMessage
         icon='clock'
         title={
-          isToday
-            ? 'Графік на сьогодні не опубліковано'
-            : 'Графік на завтра ще не опубліковано'
+          isToday ? t.outages.notPublishedToday : t.outages.notPublishedTomorrow
         }
-        message={`Щойно ${provider.name} його оприлюднить, він зʼявиться тут — для всіх ваших черг.`}
+        message={t.outages.notPublishedMessage(provider.name)}
       />
     );
   }
@@ -288,25 +297,25 @@ function DayContent({
     <VStack spacing={14}>
       {status && <PowerStatusCard status={status} now={now} />}
       <DayTimeline
-        title={isToday ? 'Сьогодні' : 'Завтра'}
+        title={isToday ? t.outages.today : t.outages.tomorrow}
         trailing={
           offMinutes > 0
-            ? `Без світла ${formatDuration(offMinutes)}`
-            : 'Без вимкнень'
+            ? t.outages.offFor(format.duration(offMinutes))
+            : t.outages.noOutages
         }
         slots={slots}
         nowMinutes={nowMinutes}
       />
       {intervals.length > 0 && (
         <VStack spacing={8}>
-          <SectionHeader title='Вимкнення' variant='overline' />
+          <SectionHeader title={t.outages.outagesSection} variant='overline' />
           <OutageList intervals={intervals} nowMinutes={nowMinutes} />
         </VStack>
       )}
       <ThemedText font='footnote' color='muted' style={styles.help}>
         {hasError
-          ? 'Не вдалося оновити графік — показано збережений. Потягніть униз, щоб спробувати ще раз.'
-          : `Графік ${provider.name} для черги ${queue}. Можливі аварійні вимкнення поза графіком.`}
+          ? t.outages.staleNote
+          : t.outages.scheduleNote(provider.name, queue)}
       </ThemedText>
     </VStack>
   );

@@ -7,6 +7,7 @@ import {
   VStack,
 } from '@/components';
 import { iconTiles } from '@/constants/icon-sizes';
+import { useI18n } from '@/i18n';
 import type { AddressOption } from '@/services/analytics';
 import { StyleSheet, View } from 'react-native';
 import { AddressIcon } from './address-icon';
@@ -18,10 +19,11 @@ type AddressRowProps = {
 
 // Рядок обраної адреси над карткою «Витрати»; відкриває шторку «Адреса»
 export function AddressRow({ option, onPress }: AddressRowProps) {
+  const { t } = useI18n();
   return (
     <Pressable
       accessibilityRole='button'
-      accessibilityLabel={`Обрати адресу, зараз: ${option.title}`}
+      accessibilityLabel={t.analytics.chooseAddress(option.title)}
       testID='analytics.address'
       onPress={onPress}
       style={(state) => state.pressed && styles.pressed}

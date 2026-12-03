@@ -7,6 +7,7 @@ import {
   ThemedView,
 } from '@/components';
 import { useThemeColor } from '@/hooks/use-theme-colors';
+import { useI18n } from '@/i18n';
 import {
   type AnalyticsPeriod,
   type CalendarDate,
@@ -15,12 +16,11 @@ import {
   isSameDate,
   todayDate,
 } from '@/services/analytics';
-import { formatMonthTitle, toMonthKey } from '@/services/ledger';
+import { toMonthKey } from '@/services/ledger';
 import { useState } from 'react';
 import { StyleSheet, View } from 'react-native';
 import { BottomSheet } from '../objects/bottom-sheet';
 
-const WEEKDAYS = ['ПН', 'ВТ', 'СР', 'ЧТ', 'ПТ', 'СБ', 'НД'] as const;
 // Трохи менше 1/7: з точним 100/7 % сьомий день через округлення переноситься
 const DAY_WIDTH = '14.28%';
 
@@ -42,6 +42,7 @@ export function DateRangeSheet({
   onClose,
   onSave,
 }: DateRangeSheetProps) {
+  const { t, format, language } = useI18n();
   const initial = edge === 'start' ? period.start : period.end;
   const [draft, setDraft] = useState(initial);
   const [view, setView] = useState({
@@ -69,13 +70,13 @@ export function DateRangeSheet({
     ...Array.from({ length: count }, (_, i) => ({ ...view, day: i + 1 })),
   ];
   while (cells.length % 7 !== 0) cells.push(null);
-  const title = edge === 'start' ? 'Початкова дата' : 'Кінцева дата';
+  const title = edge === 'start' ? t.analytics.startDate : t.analytics.endDate;
 
   return (
     <BottomSheet visible={visible} onClose={onClose}>
       <HStack align='center' style={styles.header}>
         <TextButton
-          title='Скасувати'
+          title={t.common.cancel}
           color='muted'
           testID='analytics.sheet.date.cancel'
           onPress={onClose}
@@ -84,7 +85,7 @@ export function DateRangeSheet({
           {title}
         </ThemedText>
         <TextButton
-          title='Готово'
+          title={t.common.done}
           color='greenInk'
           testID='analytics.sheet.date.done'
           onPress={() => onSave(draft)}
@@ -93,7 +94,7 @@ export function DateRangeSheet({
 
       <HStack align='center' style={styles.header}>
         <ThemedText font='titleSmall' accessibilityLiveRegion='polite'>
-          {formatMonthTitle(
+          {format.monthTitle(
             toMonthKey(new Date(view.year, view.monthIndex, 1)),
           )}
         </ThemedText>
@@ -106,7 +107,7 @@ export function DateRangeSheet({
       <View>
         <View style={styles.grid}>
           {/* Підпис у клітинці тієї самої ширини, що день: центр над колом */}
-          {WEEKDAYS.map((day) => (
+          {t.analytics.weekdays.map((day) => (
             <View key={day} style={styles.weekday}>
               <ThemedText color='muted' font='labelStrong' align='center'>
                 {day}
@@ -136,10 +137,10 @@ export function DateRangeSheet({
 
       <ThemedView backgroundColor='surface2' style={styles.summary}>
         <ThemedText color='muted' font='bodySmall'>
-          Період
+          {t.analytics.period}
         </ThemedText>
         <ThemedText font='bodySmallStrong'>
-          {`${formatShortDate(start)} – ${formatShortDate(end)}`}
+          {`${formatShortDate(start, language)} – ${formatShortDate(end, language)}`}
         </ThemedText>
       </ThemedView>
     </BottomSheet>
@@ -155,6 +156,7 @@ type DayCellProps = {
 };
 
 function DayCell({ date, selected, inRange, disabled, onPress }: DayCellProps) {
+  const { language } = useI18n();
   const greenBrand = useThemeColor('greenBrand');
   const greenSoft = useThemeColor('greenSoft');
   const textColor = selected
@@ -169,7 +171,7 @@ function DayCell({ date, selected, inRange, disabled, onPress }: DayCellProps) {
       guarded={false}
       accessibilityRole='button'
       accessibilityState={{ selected, disabled }}
-      accessibilityLabel={formatShortDate(date)}
+      accessibilityLabel={formatShortDate(date, language)}
       disabled={disabled}
       testID={`analytics.sheet.date.day.${date.day}`}
       onPress={onPress}
@@ -204,12 +206,15 @@ function MonthButton({
   direction: 'previous' | 'next';
   onPress: () => void;
 }) {
+  const { t } = useI18n();
   return (
     <Pressable
       guarded={false}
       accessibilityRole='button'
       accessibilityLabel={
-        direction === 'previous' ? 'Попередній місяць' : 'Наступний місяць'
+        direction === 'previous'
+          ? t.analytics.previousMonth
+          : t.analytics.nextMonth
       }
       testID={
         direction === 'previous'

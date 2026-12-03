@@ -1,9 +1,6 @@
 import { ThemedText, ThemedView } from '@/components';
-import {
-  formatDuration,
-  formatTime,
-  type OutageInterval,
-} from '@/services/outages';
+import { type I18n, useI18n } from '@/i18n';
+import { formatTime, type OutageInterval } from '@/services/outages';
 import { ListCard, ListRow } from '@/views/objects';
 import { StyleSheet, View } from 'react-native';
 
@@ -13,15 +10,20 @@ type OutageListProps = {
   nowMinutes?: number;
 };
 
-const describe = ({ start, end, switchEnd }: OutageInterval) => {
-  const duration = `${formatDuration(end - start)} без світла`;
+const describe = (
+  { start, end, switchEnd }: OutageInterval,
+  { t, format }: I18n,
+) => {
+  const duration = t.outages.durationOff(format.duration(end - start));
   return switchEnd > end
-    ? `${duration} · перемикання до ${formatTime(switchEnd)}`
+    ? `${duration} · ${t.outages.switchUntil(formatTime(switchEnd))}`
     : duration;
 };
 
 // Список вимкнень дня з позначкою «Зараз» / «Минуло» / «через …»
 export function OutageList({ intervals, nowMinutes }: OutageListProps) {
+  const i18n = useI18n();
+  const { t, format } = i18n;
   return (
     <ListCard>
       {intervals.map((interval) => {
@@ -45,14 +47,16 @@ export function OutageList({ intervals, nowMinutes }: OutageListProps) {
                 isNow ? (
                   <ThemedView backgroundColor='coral' style={styles.nowTag}>
                     <ThemedText font='status' color='onPrimary'>
-                      Зараз
+                      {t.outages.now}
                     </ThemedText>
                   </ThemedView>
                 ) : hasNow ? (
                   <ThemedText font='status' color='muted'>
                     {isPast
-                      ? 'Минуло'
-                      : `через ${formatDuration(interval.start - nowMinutes)}`}
+                      ? t.outages.past
+                      : t.outages.inDuration(
+                          format.duration(interval.start - nowMinutes),
+                        )}
                   </ThemedText>
                 ) : undefined
               }
@@ -61,7 +65,7 @@ export function OutageList({ intervals, nowMinutes }: OutageListProps) {
                 {formatTime(interval.start)} – {formatTime(interval.end)}
               </ThemedText>
               <ThemedText font='caption' color='muted'>
-                {describe(interval)}
+                {describe(interval, i18n)}
               </ThemedText>
             </ListRow>
           </View>

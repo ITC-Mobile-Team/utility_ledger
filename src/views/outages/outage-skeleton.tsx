@@ -6,6 +6,7 @@ import {
   useSkeletonShine,
   VStack,
 } from '@/components';
+import { useI18n } from '@/i18n';
 import { StyleSheet } from 'react-native';
 
 type OutageSkeletonProps = {
@@ -17,6 +18,7 @@ type OutageSkeletonProps = {
 // статусу, смуги доби й списку вимкнень; блоками пробігає відблиск (1,3 с)
 export function OutageSkeleton({ providerName }: OutageSkeletonProps) {
   const progress = useSkeletonShine();
+  const { t } = useI18n();
 
   return (
     <VStack
@@ -24,7 +26,7 @@ export function OutageSkeleton({ providerName }: OutageSkeletonProps) {
       accessible
       accessibilityRole='progressbar'
       accessibilityLabel={
-        providerName ? 'Завантажуємо графік' : 'Завантажуємо дані'
+        providerName ? t.outages.loadingSchedule : t.outages.loadingData
       }
       testID='outages.skeleton'
     >
@@ -83,8 +85,8 @@ export function OutageSkeleton({ providerName }: OutageSkeletonProps) {
       </VStack>
       <ThemedText font='footnote' color='muted' align='center'>
         {providerName
-          ? `Завантажуємо графік ${providerName}…`
-          : 'Завантажуємо дані…'}
+          ? t.outages.loadingProvider(providerName)
+          : t.outages.loadingDataEllipsis}
       </ThemedText>
     </VStack>
   );

@@ -5,6 +5,7 @@ import {
   pickerStyle,
   tag,
 } from '@expo/ui/swift-ui/modifiers';
+import { useI18n } from '@/i18n';
 import type { QueueId } from '@/services/outages';
 import {
   getQueueLabel,
@@ -17,6 +18,7 @@ import {
 // Нативне меню iOS від рядка: `Picker` з inline-стилем сам ставить галочку
 // біля вибраної черги й закриває меню після вибору
 export function StartQueueRow({ queues, value, onChange }: StartQueueRowProps) {
+  const { t } = useI18n();
   return (
     <Host matchContents={{ vertical: true }} style={startQueueRowStyles.host}>
       <Menu
@@ -28,7 +30,7 @@ export function StartQueueRow({ queues, value, onChange }: StartQueueRowProps) {
         modifiers={[
           accessibilityIdentifier('outageSettings.startQueue'),
           accessibilityLabel(
-            `Стартова черга, ${getStartQueueLabel(queues, value)}`,
+            t.outages.startQueueLabel(getStartQueueLabel(queues, value, t)),
           ),
         ]}
       >
@@ -39,7 +41,7 @@ export function StartQueueRow({ queues, value, onChange }: StartQueueRowProps) {
         >
           {queues.map((queue) => (
             <Text key={queue.id} modifiers={[tag(queue.id)]}>
-              {getQueueLabel(queue)}
+              {getQueueLabel(queue, t)}
             </Text>
           ))}
         </Picker>

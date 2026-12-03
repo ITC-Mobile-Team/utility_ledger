@@ -1,7 +1,8 @@
 import { pickServiceAccents } from '@/constants/service-icons';
+import { dictionaries, formatShortAddress, getCityLabel } from '@/i18n/format';
+import type { AppLanguage } from '@/i18n/types';
 import {
   calculateMonth,
-  formatShortAddress,
   getActiveObjects,
   getAnalyticsObjects,
   getMeterFormat,
@@ -11,8 +12,6 @@ import {
   type LedgerObject,
   type LedgerState,
   type MonthKey,
-  pluralForms,
-  pluralize,
 } from '@/services/ledger';
 import { getPeriodMonths } from './period';
 import type {
@@ -214,10 +213,18 @@ export const summarizeAnalytics = (
   };
 };
 
-const objectSubtitle = (state: LedgerState, object: LedgerObject) => {
+// «3 послуги · м. Полтава» / «3 services · Poltava»
+const objectSubtitle = (
+  state: LedgerState,
+  object: LedgerObject,
+  language: AppLanguage,
+) => {
+  const { format } = dictionaries[language];
   const count = getObjectServices(state, object.id).length;
-  const services = `${count} ${pluralize(count, pluralForms.service)}`;
-  return object.city ? `${services} · м. ${object.city.name}` : services;
+  const services = `${count} ${format.plural.service(count)}`;
+  return object.city
+    ? `${services} · ${format.city(getCityLabel(object.city, language).name)}`
+    : services;
 };
 
 const serviceKindCount = (state: LedgerState, objects: LedgerObject[]) => {
@@ -229,11 +236,14 @@ const serviceKindCount = (state: LedgerState, objects: LedgerObject[]) => {
   ).size;
 };
 
-// Варіанти шторки «Адреса»: адреси й останнім «Усі адреси» (коли адрес > 1)
+// Варіанти шторки «Адреса»: адреси й останнім «Усі адреси» (коли адрес > 1);
+// тексти — мовою language
 export const getAddressOptions = (
   state: LedgerState,
   period: AnalyticsPeriod,
+  language: AppLanguage,
 ): AddressOption[] => {
+  const t = dictionaries[language];
   const objects = getOrderedAnalyticsObjects(state);
   const options = objects.map((object) => {
     const selection: AnalyticsSelection = {
@@ -242,8 +252,8 @@ export const getAddressOptions = (
     };
     return {
       selection,
-      title: formatShortAddress(object),
-      subtitle: objectSubtitle(state, object),
+      title: formatShortAddress(object, language),
+      subtitle: objectSubtitle(state, object, language),
       total: summarizeAnalytics(state, selection, period).total,
     };
   });
@@ -258,8 +268,8 @@ export const getAddressOptions = (
     ...withRatio,
     {
       selection: { kind: 'all' },
-      title: 'Усі адреси',
-      subtitle: `${objects.length} ${pluralize(objects.length, pluralForms.address)} · ${kinds} ${pluralize(kinds, pluralForms.serviceKind)}`,
+      title: t.analytics.allAddresses,
+      subtitle: `${objects.length} ${t.format.plural.address(objects.length)} · ${kinds} ${t.format.plural.serviceKind(kinds)}`,
       total: allTotal,
       ratio: allTotal > 0 ? 1 : 0,
     },

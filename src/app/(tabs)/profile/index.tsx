@@ -195,7 +195,7 @@ export default function ProfileScreen() {
               <>
                 <ThemedView backgroundColor='line' style={styles.divider} />
                 <OutageSetupNotice
-                  message={getOutageSetupMessage(setupStatus)}
+                  message={getOutageSetupMessage(setupStatus, t)}
                   onSetup={openOutageSettings}
                 />
               </>

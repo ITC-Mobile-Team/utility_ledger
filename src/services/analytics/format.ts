@@ -1,42 +1,55 @@
-import { getMonthName, type MonthKey, parseMonthKey } from '@/services/ledger';
+import { dictionaries, getMonthName } from '@/i18n/format';
+import type { AppLanguage } from '@/i18n/types';
+import { type MonthKey, parseMonthKey } from '@/services/ledger';
 import { dateToMonthKey } from './period';
 import type { AnalyticsPeriod, CalendarDate } from './types';
 
-const monthShort = [
-  'січ',
-  'лют',
-  'бер',
-  'кві',
-  'тра',
-  'чер',
-  'лип',
-  'сер',
-  'вер',
-  'жов',
-  'лис',
-  'гру',
-] as const;
-
 const capitalize = (text: string) =>
-  text.charAt(0).toLocaleUpperCase('uk') + text.slice(1);
+  text.charAt(0).toLocaleUpperCase() + text.slice(1);
 
-// «1 бер 2026»
-export const formatShortDate = ({ year, monthIndex, day }: CalendarDate) =>
-  `${day} ${monthShort[monthIndex] ?? ''} ${year}`;
+// Назва місяця всередині фрази: українською з малої («січень – серпень»),
+// англійською назви місяців завжди з великої
+const monthInText = (month: MonthKey, language: AppLanguage) => {
+  const name = getMonthName(month, language);
+  return language === 'uk' ? name.toLocaleLowerCase('uk') : name;
+};
 
-// «Бер» — підпис стовпчика графіка
-export const formatMonthShort = (month: MonthKey) =>
-  capitalize(monthShort[parseMonthKey(month).monthIndex] ?? '');
+// «1 бер 2026» / «1 Mar 2026»
+export const formatShortDate = (
+  { year, monthIndex, day }: CalendarDate,
+  language: AppLanguage,
+) =>
+  `${day} ${dictionaries[language].format.monthsShort[monthIndex] ?? ''} ${year}`;
+
+// «Бер» / «Mar» — підпис стовпчика графіка
+export const formatMonthShort = (month: MonthKey, language: AppLanguage) =>
+  capitalize(
+    dictionaries[language].format.monthsShort[
+      parseMonthKey(month).monthIndex
+    ] ?? '',
+  );
+
+// «січень – серпень» / «January – August» — проміжок місяців усередині фрази
+export const formatMonthRange = (
+  from: MonthKey,
+  to: MonthKey,
+  language: AppLanguage,
+) =>
+  from === to
+    ? monthInText(from, language)
+    : `${monthInText(from, language)} – ${monthInText(to, language)}`;
 
 // «Січень – серпень 2026», «Листопад 2025 – березень 2026», «Серпень 2026»
-export const formatPeriodMonths = ({ start, end }: AnalyticsPeriod) => {
+export const formatPeriodMonths = (
+  { start, end }: AnalyticsPeriod,
+  language: AppLanguage,
+) => {
   const from = dateToMonthKey(start);
   const to = dateToMonthKey(end);
-  const toName = getMonthName(to);
-  if (from === to) return `${toName} ${end.year}`;
-  const fromName = getMonthName(from);
-  const lowerTo = toName.toLocaleLowerCase('uk');
+  if (from === to) return `${getMonthName(to, language)} ${end.year}`;
+  const fromName = getMonthName(from, language);
+  const toName = monthInText(to, language);
   return start.year === end.year
-    ? `${fromName} – ${lowerTo} ${end.year}`
-    : `${fromName} ${start.year} – ${lowerTo} ${end.year}`;
+    ? `${fromName} – ${toName} ${end.year}`
+    : `${fromName} ${start.year} – ${toName} ${end.year}`;
 };

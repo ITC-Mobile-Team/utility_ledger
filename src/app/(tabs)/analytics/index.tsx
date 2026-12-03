@@ -6,6 +6,7 @@ import {
   ThemedText,
   VStack,
 } from '@/components';
+import { useI18n } from '@/i18n';
 import { useLedgerState } from '@/providers/ledger-provider';
 import { useAnalyticsSelection } from '@/providers/analytics-selection-provider';
 import {
@@ -30,11 +31,6 @@ import { StyleSheet } from 'react-native';
 
 type Tab = 'services' | 'months';
 
-const tabs: readonly SegmentItem<Tab>[] = [
-  { value: 'services', label: 'Послуги' },
-  { value: 'months', label: 'Місяці' },
-];
-
 const isSame = (a: AnalyticsSelection, b: AnalyticsSelection) =>
   a.kind === 'all'
     ? b.kind === 'all'
@@ -43,6 +39,7 @@ const isSame = (a: AnalyticsSelection, b: AnalyticsSelection) =>
 // Вкладка «Аналітика» (артборди 14, 14a–14d): витрати обраної адреси за період
 export default function AnalyticsScreen() {
   const router = useRouter();
+  const { t, language } = useI18n();
   const state = useLedgerState();
   const { period, setPeriod, selection, setSelection } =
     useAnalyticsSelection();
@@ -63,7 +60,11 @@ export default function AnalyticsScreen() {
   const summary = selection
     ? summarizeAnalytics(state, selection, period)
     : null;
-  const options = getAddressOptions(state, period);
+  const options = getAddressOptions(state, period, language);
+  const tabs: readonly SegmentItem<Tab>[] = [
+    { value: 'services', label: t.analytics.tabs.services },
+    { value: 'months', label: t.analytics.tabs.months },
+  ];
   const current = selection
     ? options.find((option) => isSame(option.selection, selection))
     : undefined;
@@ -77,14 +78,14 @@ export default function AnalyticsScreen() {
   return (
     <>
       <NavigationView
-        title='Аналітика'
+        title={t.analytics.title}
         barType='green'
         testID='analytics.screen'
         contentInsets={{ bottom: 32 }}
         headerContent={
           <HStack spacing={10} style={styles.period}>
             <AnalyticsPeriodButton
-              label='Від'
+              edge='start'
               date={period.start}
               active={isDateSheetVisible && dateEdge === 'start'}
               disabled={isEmpty}
@@ -92,7 +93,7 @@ export default function AnalyticsScreen() {
               onPress={() => openDate('start')}
             />
             <AnalyticsPeriodButton
-              label='До'
+              edge='end'
               date={period.end}
               active={isDateSheetVisible && dateEdge === 'end'}
               disabled={isEmpty}
@@ -106,8 +107,8 @@ export default function AnalyticsScreen() {
           {!summary || !current ? (
             <EmptyStateView
               icon='chart'
-              title='Тут будуть витрати'
-              message='Додайте адресу й внесіть показники — і тут зʼявиться, скільки ви платите щомісяця.'
+              title={t.analytics.emptyTitle}
+              message={t.analytics.emptyMessage}
               testID='analytics.empty'
             />
           ) : (
@@ -199,10 +200,11 @@ export default function AnalyticsScreen() {
 }
 
 function NoRecords() {
+  const { t } = useI18n();
   return (
     <ListCard style={styles.noRecords}>
       <ThemedText color='muted' font='bodySmall' align='center'>
-        За цей період ще немає записів
+        {t.analytics.noRecords}
       </ThemedText>
     </ListCard>
   );
