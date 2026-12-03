@@ -1,4 +1,3 @@
-import * as i18n from '@/i18n/format';
 import type { LedgerService } from './types';
 
 // Барабан лічильника послуги: скільки клітинок і скільки з них червоних.
@@ -51,10 +50,6 @@ export const subtractReadings = (
   format: MeterFormat,
 ) => roundTo(current - previous, format.fractionDigits);
 
-/** @deprecated — `useI18n().format.reading` (spec 018, T049 прибирає) */
-export const formatReading = (value: number, fractionDigits: number) =>
-  i18n.formatReading(value, fractionDigits, 'uk');
-
 // Поле «Початковий показник»: цифри й один дробовий роздільник мови (введені
 // кома й крапка стають ним), цілих —
 // не більше, ніж цілих клітинок барабана, дробових — не більше червоних
@@ -79,7 +74,3 @@ export const parseReadingInput = (text: string, format: MeterFormat) => {
   const value = Number(text.replace(',', '.'));
   return Number.isFinite(value) ? roundTo(value, format.fractionDigits) : 0;
 };
-
-/** @deprecated — `useI18n().format.readingInput` (spec 018, T049 прибирає) */
-export const formatReadingInput = (value: number) =>
-  i18n.formatReadingInput(value, 'uk');

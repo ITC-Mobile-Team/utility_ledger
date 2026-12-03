@@ -234,7 +234,9 @@ function ScheduleScreen({
             icon='clock'
             tone='muted'
             title={t.outages.loadFailedTitle}
-            message={`${t.outages.loadFailedMessage} ${error?.message ?? ''}`.trim()}
+            // Текст помилки постачальника — внутрішній і українською: англійською
+            // його не показуємо (docs/patterns/localization.md)
+            message={`${t.outages.loadFailedMessage} ${language === 'uk' ? (error?.message ?? '') : ''}`.trim()}
             actionTitle={t.outages.retry}
             actionType='secondary'
             onAction={refresh}
