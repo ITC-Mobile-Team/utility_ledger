@@ -11,12 +11,6 @@ export const START_TABS: readonly StartTab[] = [
 
 export const DEFAULT_START_TAB: StartTab = 'objects';
 
-const labels: Record<StartTab, string> = {
-  objects: 'Обʼєкти',
-  outages: 'Світло',
-  analytics: 'Аналітика',
-};
-
 // Імена тригерів у `src/app/(tabs)/_layout.tsx`
 const routeNames: Record<StartTab, '(objects)' | '(outages)' | 'analytics'> = {
   objects: '(objects)',
@@ -31,8 +25,4 @@ export function parseStartTab(value: string | null): StartTab {
 
 export function toTabRouteName(tab: StartTab) {
   return routeNames[tab];
-}
-
-export function getStartTabLabel(tab: StartTab) {
-  return labels[tab];
 }

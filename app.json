@@ -130,7 +130,12 @@
       ],
       "./plugins/with-gradle-memory",
       "./plugins/with-force-dark-disabled",
-      "expo-localization"
+      [
+        "expo-localization",
+        {
+          "supportedLocales": ["en", "uk"]
+        }
+      ]
     ],
     "experiments": {
       "typedRoutes": true,

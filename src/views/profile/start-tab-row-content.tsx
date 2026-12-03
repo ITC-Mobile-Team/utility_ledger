@@ -1,5 +1,6 @@
 import { Chevron, HStack, ThemedText, VStack } from '@/components';
-import { getStartTabLabel, type StartTab } from '@/services/preferences';
+import { useI18n } from '@/i18n';
+import type { StartTab } from '@/services/preferences';
 import { StyleSheet } from 'react-native';
 import { RowIcon } from './row-icon';
 
@@ -12,14 +13,15 @@ export type StartTabRowProps = {
 // що натякає на меню. Спільний для iOS і Android, де рядок стає тригером
 // нативного меню
 export function StartTabRowContent({ value }: { value: StartTab }) {
+  const { t } = useI18n();
   return (
     <HStack align='center' spacing={12} style={styles.row}>
       <RowIcon icon='house' />
       <VStack spacing={2} style={styles.copy}>
-        <ThemedText font='rowTitle'>Стартова вкладка</ThemedText>
+        <ThemedText font='rowTitle'>{t.startTab.title}</ThemedText>
       </VStack>
       <ThemedText style={styles.value} numberOfLines={1}>
-        {getStartTabLabel(value)}
+        {t.tabs[value]}
       </ThemedText>
       <Chevron direction='upDown' />
     </HStack>

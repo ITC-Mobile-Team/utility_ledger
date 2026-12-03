@@ -1,3 +1,4 @@
+import * as i18n from '@/i18n/format';
 import type { LedgerService } from './types';
 
 // Барабан лічильника послуги: скільки клітинок і скільки з них червоних.
@@ -50,22 +51,19 @@ export const subtractReadings = (
   format: MeterFormat,
 ) => roundTo(current - previous, format.fractionDigits);
 
-const groupThousands = (value: string) =>
-  value.replace(/\B(?=(\d{3})+(?!\d))/g, ' ');
+/** @deprecated — `useI18n().format.reading` (spec 018, T049 прибирає) */
+export const formatReading = (value: number, fractionDigits: number) =>
+  i18n.formatReading(value, fractionDigits, 'uk');
 
-// Показник чи споживання з комою й рівно fractionDigits знаками: «1 234,56»
-export const formatReading = (value: number, fractionDigits: number) => {
-  const sign = value < 0 ? '−' : '';
-  const [whole = '0', fraction] = Math.abs(value)
-    .toFixed(fractionDigits)
-    .split('.');
-  return `${sign}${groupThousands(whole)}${fraction ? `,${fraction}` : ''}`;
-};
-
-// Поле «Початковий показник»: цифри й одна кома (крапка стає комою), цілих —
+// Поле «Початковий показник»: цифри й один дробовий роздільник мови (введені
+// кома й крапка стають ним), цілих —
 // не більше, ніж цілих клітинок барабана, дробових — не більше червоних
-export const sanitizeReadingInput = (text: string, format: MeterFormat) => {
-  const [whole = '', ...rest] = text.replace('.', ',').split(',');
+export const sanitizeReadingInput = (
+  text: string,
+  format: MeterFormat,
+  decimal: ',' | '.' = ',',
+) => {
+  const [whole = '', ...rest] = text.replace(/[.,]/g, ',').split(',');
   const wholeDigits = whole
     .replace(/\D/g, '')
     .slice(0, format.length - format.fractionDigits);
@@ -74,7 +72,7 @@ export const sanitizeReadingInput = (text: string, format: MeterFormat) => {
     .join('')
     .replace(/\D/g, '')
     .slice(0, format.fractionDigits);
-  return `${wholeDigits},${fraction}`;
+  return `${wholeDigits}${decimal}${fraction}`;
 };
 
 export const parseReadingInput = (text: string, format: MeterFormat) => {
@@ -82,6 +80,6 @@ export const parseReadingInput = (text: string, format: MeterFormat) => {
   return Number.isFinite(value) ? roundTo(value, format.fractionDigits) : 0;
 };
 
-// Збережений показник у полі редагування: «123,45», ціле — без коми
+/** @deprecated — `useI18n().format.readingInput` (spec 018, T049 прибирає) */
 export const formatReadingInput = (value: number) =>
-  String(value).replace('.', ',');
+  i18n.formatReadingInput(value, 'uk');

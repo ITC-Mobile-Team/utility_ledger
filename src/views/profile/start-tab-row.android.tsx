@@ -5,11 +5,8 @@ import {
   RNHostView,
   Text,
 } from '@expo/ui/jetpack-compose';
-import {
-  getStartTabLabel,
-  START_TABS,
-  type StartTab,
-} from '@/services/preferences';
+import { useI18n } from '@/i18n';
+import { START_TABS, type StartTab } from '@/services/preferences';
 import { useState } from 'react';
 import { Pressable } from '@/components';
 import {
@@ -21,6 +18,7 @@ import {
 // Випадаюче меню Android від рядка; поточний варіант позначений галочкою
 export function StartTabRow({ value, onChange }: StartTabRowProps) {
   const [expanded, setExpanded] = useState(false);
+  const { t } = useI18n();
 
   const pick = (tab: StartTab) => {
     setExpanded(false);
@@ -37,7 +35,7 @@ export function StartTabRow({ value, onChange }: StartTabRowProps) {
           <RNHostView matchContents={{ vertical: true }}>
             <Pressable
               accessibilityRole='button'
-              accessibilityLabel={`Стартова вкладка, ${getStartTabLabel(value)}`}
+              accessibilityLabel={t.startTab.a11y(t.tabs[value])}
               testID='profile.startTab'
               onPress={() => setExpanded(true)}
             >
@@ -50,9 +48,7 @@ export function StartTabRow({ value, onChange }: StartTabRowProps) {
             <DropdownMenuItem key={tab} onClick={() => pick(tab)}>
               <DropdownMenuItem.Text>
                 <Text>
-                  {tab === value
-                    ? `✓  ${getStartTabLabel(tab)}`
-                    : `     ${getStartTabLabel(tab)}`}
+                  {tab === value ? `✓  ${t.tabs[tab]}` : `     ${t.tabs[tab]}`}
                 </Text>
               </DropdownMenuItem.Text>
             </DropdownMenuItem>

@@ -7,6 +7,7 @@ import {
   ThemedView,
   VStack,
 } from '@/components';
+import { useI18n } from '@/i18n';
 import { StyleSheet } from 'react-native';
 
 type OutageSetupNoticeProps = {
@@ -20,6 +21,7 @@ export function OutageSetupNotice({
   message,
   onSetup,
 }: OutageSetupNoticeProps) {
+  const { t } = useI18n();
   return (
     <HStack align='top' spacing={12} style={styles.container}>
       <IconView
@@ -39,7 +41,7 @@ export function OutageSetupNotice({
         >
           <ThemedView backgroundColor='blueSoft' style={styles.buttonBody}>
             <ThemedText font='button' color='blueInk' style={styles.buttonText}>
-              Налаштувати
+              {t.account.setUp}
             </ThemedText>
           </ThemedView>
         </Pressable>

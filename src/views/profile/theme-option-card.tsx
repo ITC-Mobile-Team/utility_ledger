@@ -1,7 +1,7 @@
 import { Pressable, ThemedText, VStack } from '@/components';
 import { useThemeColor } from '@/hooks/use-theme-colors';
 import type { ThemePreference } from '@/services/preferences';
-import { getThemeLabel } from '@/services/preferences';
+import { useI18n } from '@/i18n';
 import { useState } from 'react';
 import { StyleSheet, View } from 'react-native';
 import Animated, {
@@ -13,12 +13,6 @@ const scenes: Record<ThemePreference, LogoSceneVariant> = {
   system: 'split',
   light: 'day',
   dark: 'night',
-};
-
-const descriptions: Record<ThemePreference, string> = {
-  system: 'Іде за темою телефону',
-  light: 'Завжди світла',
-  dark: 'Завжди темна, береже очі ввечері',
 };
 
 // Рамка й фон картки перетікають, натиснута картка стискається
@@ -49,7 +43,9 @@ export function ThemeOptionCard({
   const [isPressed, setPressed] = useState(false);
   const surface = useThemeColor('surface');
   const blue = useThemeColor('blue');
-  const label = getThemeLabel(value);
+  const { t } = useI18n();
+  const label = t.theme.options[value];
+  const description = t.theme.descriptions[value];
 
   return (
     <Pressable
@@ -58,7 +54,7 @@ export function ThemeOptionCard({
       accessibilityRole='radio'
       accessibilityState={{ checked: selected }}
       accessibilityLabel={label}
-      accessibilityHint={descriptions[value]}
+      accessibilityHint={description}
       onPress={() => onSelect(value)}
       onPressIn={() => setPressed(true)}
       onPressOut={() => setPressed(false)}
@@ -84,7 +80,7 @@ export function ThemeOptionCard({
           <VStack spacing={2} style={styles.copy}>
             <ThemedText font='rowTitle'>{label}</ThemedText>
             <ThemedText font='caption' color='muted'>
-              {descriptions[value]}
+              {description}
             </ThemedText>
           </VStack>
         </View>

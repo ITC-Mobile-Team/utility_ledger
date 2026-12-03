@@ -13,13 +13,14 @@ import {
   useOutageNotificationToggle,
   useOutageSettings,
 } from '@/providers/outage-provider';
+import { useI18n } from '@/i18n';
 import { usePreferences } from '@/providers/preferences-provider';
 import { useProfile } from '@/providers/profile-provider';
 import {
   getOutageSetupMessage,
   getOutageSetupStatus,
 } from '@/services/outages';
-import { getThemeLabel } from '@/services/preferences';
+import { LANGUAGE_NAMES } from '@/services/preferences';
 import {
   formatProfileEmail,
   getDisplayName,
@@ -49,7 +50,8 @@ export default function ProfileScreen() {
   const profile = useProfile();
   const { status: dataStatus, retry: retryData } = useAccountDataStatus();
   const { signOut, deleteAccount } = useAuth();
-  const { theme, startTab, setStartTab } = usePreferences();
+  const { theme, startTab, setStartTab, languagePreference } = usePreferences();
+  const { t } = useI18n();
   const notifications = useOutageNotificationToggle();
   const setupStatus = getOutageSetupStatus(useOutageSettings());
   const switchOn = useThemeColor('green');
@@ -57,7 +59,7 @@ export default function ProfileScreen() {
   // видалення блокуємо самі
   const isSigningOut = useRef(false);
 
-  const name = getDisplayName(profile);
+  const name = getDisplayName(profile, t);
   const method = profile?.method ?? null;
   // Версія й номер білда встановленої збірки (iOS — build number, Android —
   // version code); у вебі їх немає — тоді версія з app.json без білда
@@ -87,8 +89,9 @@ export default function ProfileScreen() {
 
   const confirmSignOut = () =>
     confirmDestructive({
-      title: 'Вийти з акаунта?',
-      confirmText: 'Вийти',
+      title: t.profile.signOutConfirm,
+      confirmText: t.profile.signOut,
+      cancelText: t.common.cancel,
       onConfirm: leave,
     });
 
@@ -103,14 +106,10 @@ export default function ProfileScreen() {
       await deleteAccount();
     } catch (error) {
       if (error instanceof AuthError && error.kind === 'cancelled') return;
-      Alert.alert(
-        'Не вдалося видалити акаунт',
-        'Перевірте інтернет і спробуйте ще раз.',
-        [
-          { text: 'Скасувати', style: 'cancel' },
-          { text: 'Спробувати ще', onPress: removeAccount },
-        ],
-      );
+      Alert.alert(t.profile.deleteFailed, t.profile.deleteFailedMessage, [
+        { text: t.common.cancel, style: 'cancel' },
+        { text: t.common.retry, onPress: removeAccount },
+      ]);
     } finally {
       isSigningOut.current = false;
     }
@@ -118,17 +117,17 @@ export default function ProfileScreen() {
 
   const confirmDelete = () =>
     confirmDestructive({
-      title: 'Видалити акаунт?',
-      message:
-        'Акаунт і всі ваші дані буде видалено назавжди. Цю дію не можна скасувати.',
-      confirmText: 'Видалити акаунт',
+      title: t.profile.deleteConfirm,
+      message: t.profile.deleteMessage,
+      confirmText: t.profile.deleteAccount,
+      cancelText: t.common.cancel,
       onConfirm: removeAccount,
     });
 
   return (
     <NavigationView
-      title='Профіль'
-      subtitle='Імʼя, документи та акаунт'
+      title={t.profile.title}
+      subtitle={t.profile.subtitle}
       barType='purple'
       testID='profile.screen'
       contentInsets={{ bottom: 32 }}
@@ -143,13 +142,16 @@ export default function ProfileScreen() {
         {dataStatus === 'ready' && (
           <ProfileCard
             name={name}
-            email={formatProfileEmail(profile?.email)}
+            email={formatProfileEmail(profile?.email, t)}
             initial={getInitial(profile?.name)}
           />
         )}
 
         <VStack spacing={8} style={styles.section}>
-          <SectionHeader title='Акаунт' variant='overline' />
+          <SectionHeader
+            title={t.profile.sections.account}
+            variant='overline'
+          />
           <ListCard>
             <ListRow
               leading={<RowIcon icon='person' background='purpleSoft' />}
@@ -157,30 +159,35 @@ export default function ProfileScreen() {
               onPress={openEditName}
             >
               {/* Імʼя видно в картці профілю — тут лише дія, без повтору */}
-              <ThemedText font='rowTitle'>Змінити імʼя</ThemedText>
+              <ThemedText font='rowTitle'>{t.profile.editName}</ThemedText>
             </ListRow>
             <SignInMethodRow method={method} />
           </ListCard>
         </VStack>
 
         <VStack spacing={8} style={styles.section}>
-          <SectionHeader title='Сповіщення' variant='overline' />
+          <SectionHeader
+            title={t.profile.sections.notifications}
+            variant='overline'
+          />
           <ThemedView backgroundColor='surface' style={styles.card}>
             <HStack align='center' spacing={14} style={styles.row}>
               <RowIcon icon='bell' background='powerOnSoft' />
               <VStack spacing={2} style={styles.flex}>
-                <ThemedText font='rowTitle'>Вимкнення світла</ThemedText>
+                <ThemedText font='rowTitle'>
+                  {t.profile.outageNotifications}
+                </ThemedText>
                 <ThemedText font='caption' color='muted'>
                   {notifications.enabled
-                    ? 'Попереджати перед вимкненням за графіком'
-                    : 'Сповіщення вимкнено'}
+                    ? t.profile.notificationsOn
+                    : t.profile.notificationsOff}
                 </ThemedText>
               </VStack>
               <Switch
                 value={notifications.enabled}
                 onValueChange={notifications.setEnabled}
                 trackColor={{ true: switchOn }}
-                accessibilityLabel='Вимкнення світла'
+                accessibilityLabel={t.profile.outageNotifications}
                 testID='profile.notify'
               />
             </HStack>
@@ -197,35 +204,52 @@ export default function ProfileScreen() {
         </VStack>
 
         <VStack spacing={8} style={styles.section}>
-          <SectionHeader title='Застосунок' variant='overline' />
+          <SectionHeader title={t.profile.sections.app} variant='overline' />
           <ListCard>
             <StartTabRow value={startTab} onChange={setStartTab} />
             <ListRow
               leading={<RowIcon icon='contrast' background='purpleSoft' />}
               trailing={
                 <ThemedText style={styles.valueWide} numberOfLines={1}>
-                  {getThemeLabel(theme)}
+                  {t.theme.options[theme]}
                 </ThemedText>
               }
               testID='profile.theme'
               onPress={() => router.push('/profile/theme')}
             >
-              <ThemedText font='rowTitle'>Тема</ThemedText>
+              <ThemedText font='rowTitle'>{t.profile.theme}</ThemedText>
+            </ListRow>
+            <ListRow
+              leading={<RowIcon icon='network' background='blueSoft' />}
+              trailing={
+                <ThemedText style={styles.valueWide} numberOfLines={1}>
+                  {languagePreference === 'system'
+                    ? t.language.system
+                    : LANGUAGE_NAMES[languagePreference]}
+                </ThemedText>
+              }
+              testID='profile.language'
+              onPress={() => router.push('/profile/language')}
+            >
+              <ThemedText font='rowTitle'>{t.profile.language}</ThemedText>
             </ListRow>
           </ListCard>
         </VStack>
 
         <VStack spacing={8} style={styles.section}>
-          <SectionHeader title='Документи' variant='overline' />
+          <SectionHeader
+            title={t.profile.sections.documents}
+            variant='overline'
+          />
           <ListCard>
             <ListRow
               leading={<RowIcon icon='shield' />}
               testID='profile.privacy'
               onPress={() => router.push('/profile/privacy')}
             >
-              <ThemedText font='rowTitle'>Політика конфіденційності</ThemedText>
+              <ThemedText font='rowTitle'>{t.profile.privacy}</ThemedText>
               <ThemedText font='caption' color='muted'>
-                Які дані ми зберігаємо і навіщо
+                {t.profile.privacyHint}
               </ThemedText>
             </ListRow>
             <ListRow
@@ -233,9 +257,9 @@ export default function ProfileScreen() {
               testID='profile.terms'
               onPress={() => router.push('/profile/terms')}
             >
-              <ThemedText font='rowTitle'>Умови використання</ThemedText>
+              <ThemedText font='rowTitle'>{t.profile.terms}</ThemedText>
               <ThemedText font='caption' color='muted'>
-                Правила користування застосунком
+                {t.profile.termsHint}
               </ThemedText>
             </ListRow>
           </ListCard>
@@ -248,7 +272,7 @@ export default function ProfileScreen() {
             testID='profile.signOut'
             onPress={confirmSignOut}
           >
-            <ThemedText font='rowTitle'>Вийти</ThemedText>
+            <ThemedText font='rowTitle'>{t.profile.signOut}</ThemedText>
           </ListRow>
         </ListCard>
 
@@ -260,7 +284,7 @@ export default function ProfileScreen() {
             onPress={confirmDelete}
           >
             <ThemedText font='rowTitle' color='coral'>
-              Видалити акаунт
+              {t.profile.deleteAccount}
             </ThemedText>
           </ListRow>
         </ListCard>
@@ -272,7 +296,7 @@ export default function ProfileScreen() {
             style={styles.version}
             testID='profile.version'
           >
-            {`Utility Ledger · версія ${version}${build ? ` (${build})` : ''}`}
+            {`${t.profile.version(version)}${build ? ` (${build})` : ''}`}
           </ThemedText>
         )}
       </VStack>

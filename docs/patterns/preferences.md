@@ -1,6 +1,6 @@
 # Налаштування пристрою
 
-Еталон — «Застосунок» у профілі (`src/app/(tabs)/profile/`): стартова вкладка і тема. Це налаштування пристрою, а не акаунта: вони живуть у `KeyValueStorage` і переживають «Вийти» та «Видалити акаунт».
+Еталон — «Застосунок» у профілі (`src/app/(tabs)/profile/`): стартова вкладка, тема і мова. Це налаштування пристрою, а не акаунта: вони живуть у `KeyValueStorage` і переживають «Вийти» та «Видалити акаунт».
 
 ## Де що лежить
 
@@ -24,6 +24,14 @@
 - Перевіряти перехід — покадровим записом (`xcrun simctl io booted recordVideo`, `adb shell screenrecord`) і порівнянням яскравості сусідніх кадрів: плавний перехід — монотонна зміна без стрибків і без світлого кадру над темним навбаром.
 - Якщо iOS-збірка не лінкується (`Sealable`, `RCTReconnectingWebSocket`) або падає на старті (`CDPDebugAPI`, `Props::Props`) — у `ios/Pods` перемішались debug/release prebuilt React Native, Hermes чи Expo-модулі (маркери `.last_build_configuration` застаріли). Лікується `rm -rf ios/Pods` і повторною збіркою; `pod install` без `LANG=en_US.UTF-8` падає на кодуванні. TypeScript бере його типи з `lib/index.d.ts` (`paths` у `tsconfig.json`), бо умова `react-native` вказує на вихідний `src/`, який не проходить `verbatimModuleSyntax`.
 - Екран «Тема» лишається відкритим після вибору — див. [pickers.md](pickers.md).
+
+## Мова
+
+- Значення `languagePreference`: `system` (типово), `uk`, `en`; `parseLanguagePreference` читає невідоме як `system` (`src/services/preferences/language.ts`).
+- `PreferencesProvider` читає вибір разом з темою й стартовою вкладкою до першого рендеру й дає `language` — поточну мову застосунку: вибір або, для «Як у системі», `getDeviceLanguage()` (`uk` → українська, інше → англійська). Тому перший кадр уже потрібною мовою.
+- `setLanguagePreference` змінює стан одразу (тексти всього застосунку оновлюються в тому ж рендері, без перезапуску), потім пише сховище.
+- У режимі «Як у системі» провайдер перечитує мову пристрою на `AppState` → `active`: на Android мову системи змінюють без перезапуску застосунку (на iOS зміна мови перезапускає застосунок).
+- Тексти й формати — лише через `useI18n()`, див. [localization.md](localization.md). Екран «Мова» — [pickers.md](pickers.md).
 
 ## Стартова вкладка
 

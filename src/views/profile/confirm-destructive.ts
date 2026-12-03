@@ -4,6 +4,7 @@ type ConfirmDestructiveOptions = {
   title: string;
   message?: string;
   confirmText: string;
+  cancelText: string;
   onConfirm: () => void;
 };
 
@@ -13,6 +14,7 @@ export function confirmDestructive({
   title,
   message,
   confirmText,
+  cancelText,
   onConfirm,
 }: ConfirmDestructiveOptions) {
   if (Platform.OS === 'ios') {
@@ -20,7 +22,7 @@ export function confirmDestructive({
       {
         title,
         message,
-        options: [confirmText, 'Скасувати'],
+        options: [confirmText, cancelText],
         destructiveButtonIndex: 0,
         cancelButtonIndex: 1,
       },
@@ -31,7 +33,7 @@ export function confirmDestructive({
     return;
   }
   Alert.alert(title, message, [
-    { text: 'Скасувати', style: 'cancel' },
+    { text: cancelText, style: 'cancel' },
     { text: confirmText, style: 'destructive', onPress: onConfirm },
   ]);
 }

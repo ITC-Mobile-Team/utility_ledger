@@ -5,11 +5,8 @@ import {
   pickerStyle,
   tag,
 } from '@expo/ui/swift-ui/modifiers';
-import {
-  getStartTabLabel,
-  START_TABS,
-  type StartTab,
-} from '@/services/preferences';
+import { useI18n } from '@/i18n';
+import { START_TABS, type StartTab } from '@/services/preferences';
 import {
   StartTabRowContent,
   startTabRowStyles,
@@ -29,6 +26,7 @@ const symbols: Record<
 // Нативне меню iOS від рядка: `Picker` з inline-стилем сам ставить галочку
 // біля вибраного варіанта й закриває меню після вибору
 export function StartTabRow({ value, onChange }: StartTabRowProps) {
+  const { t } = useI18n();
   return (
     <Host matchContents={{ vertical: true }} style={startTabRowStyles.host}>
       <Menu
@@ -39,7 +37,7 @@ export function StartTabRow({ value, onChange }: StartTabRowProps) {
         }
         modifiers={[
           accessibilityIdentifier('profile.startTab'),
-          accessibilityLabel(`Стартова вкладка, ${getStartTabLabel(value)}`),
+          accessibilityLabel(t.startTab.a11y(t.tabs[value])),
         ]}
       >
         <Picker
@@ -50,7 +48,7 @@ export function StartTabRow({ value, onChange }: StartTabRowProps) {
           {START_TABS.map((tab) => (
             <Label
               key={tab}
-              title={getStartTabLabel(tab)}
+              title={t.tabs[tab]}
               systemImage={symbols[tab]}
               modifiers={[tag(tab)]}
             />
