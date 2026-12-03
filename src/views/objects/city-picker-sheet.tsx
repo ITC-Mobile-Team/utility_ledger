@@ -10,6 +10,7 @@ import { cities } from '@/constants/cities';
 import { typography } from '@/constants/typography';
 import { useKeyboardHeight } from '@/hooks/use-keyboard-height';
 import { useThemeColor } from '@/hooks/use-theme-colors';
+import { matchesCityQuery, useI18n } from '@/i18n';
 import type { City } from '@/services/ledger';
 import { useState } from 'react';
 import { FlatList, StyleSheet, TextInput } from 'react-native';
@@ -32,10 +33,9 @@ export function CityPickerSheet({
   const placeholder = useThemeColor('placeholder');
   const { bottom } = useSafeAreaInsets();
   const keyboardHeight = useKeyboardHeight();
-  const normalized = query.trim().toLocaleLowerCase('uk');
-  const filtered = cities.filter((city) =>
-    city.name.toLocaleLowerCase('uk').includes(normalized),
-  );
+  const { t, format } = useI18n();
+  // Пошук обома мовами; вибране місто зберігається українською (FR-004a)
+  const filtered = cities.filter((city) => matchesCityQuery(city, query));
 
   return (
     <BottomSheet
@@ -45,9 +45,9 @@ export function CityPickerSheet({
       style={styles.sheet}
     >
       <VStack spacing={2}>
-        <ThemedText font='dialogTitle'>Населений пункт</ThemedText>
+        <ThemedText font='dialogTitle'>{t.objects.cityPicker.title}</ThemedText>
         <ThemedText color='muted' font='caption'>
-          Можна пропустити й додати пізніше
+          {t.objects.cityPicker.subtitle}
         </ThemedText>
       </VStack>
 
@@ -57,7 +57,7 @@ export function CityPickerSheet({
           <TextInput
             value={query}
             onChangeText={setQuery}
-            placeholder='Пошук міста'
+            placeholder={t.objects.cityPicker.search}
             testID='cityPicker.search'
             placeholderTextColor={placeholder}
             autoCorrect={false}
@@ -83,23 +83,27 @@ export function CityPickerSheet({
           )}
           ListEmptyComponent={
             <ThemedText color='muted' style={styles.row}>
-              Нічого не знайдено
+              {t.objects.cityPicker.notFound}
             </ThemedText>
           }
-          renderItem={({ item }) => (
-            <Pressable
-              onPress={() => {
-                onSelect(item);
-                setQuery('');
-              }}
-              style={(state) => [styles.row, state.pressed && styles.pressed]}
-            >
-              <ThemedText font='rowTitle'>{item.name}</ThemedText>
-              <ThemedText color='muted' font='caption'>
-                {item.region}
-              </ThemedText>
-            </Pressable>
-          )}
+          renderItem={({ item }) => {
+            const label = format.city(item);
+            return (
+              <Pressable
+                onPress={() => {
+                  // Лише українські name/region, без англійських полів списку
+                  onSelect({ name: item.name, region: item.region });
+                  setQuery('');
+                }}
+                style={(state) => [styles.row, state.pressed && styles.pressed]}
+              >
+                <ThemedText font='rowTitle'>{label.name}</ThemedText>
+                <ThemedText color='muted' font='caption'>
+                  {label.region}
+                </ThemedText>
+              </Pressable>
+            );
+          }}
         />
       </ThemedView>
     </BottomSheet>

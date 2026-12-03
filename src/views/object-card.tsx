@@ -9,10 +9,8 @@ import {
 } from '@/components';
 import { iconTiles } from '@/constants/icon-sizes';
 import { getServiceIconBackground } from '@/constants/service-icons';
+import { useI18n } from '@/i18n';
 import {
-  formatAddress,
-  formatObjectSubtitle,
-  getMonthName,
   type LedgerObject,
   type LedgerService,
   type MonthKey,
@@ -44,7 +42,8 @@ export function ObjectCard({
   onPress,
   footer,
 }: ObjectCardProps) {
-  const subtitle = formatObjectSubtitle(object);
+  const { format } = useI18n();
+  const subtitle = format.objectSubtitle(object);
   const showsFooter = services.length > 0;
   return (
     <ThemedView backgroundColor='surface' style={styles.container}>
@@ -63,7 +62,7 @@ export function ObjectCard({
             />
 
             <VStack spacing={2} style={styles.title}>
-              <ThemedText font='rowTitle'>{formatAddress(object)}</ThemedText>
+              <ThemedText font='rowTitle'>{format.address(object)}</ThemedText>
               {subtitle.length > 0 && (
                 <ThemedText color='muted' font='caption'>
                   {subtitle}
@@ -116,16 +115,16 @@ function MonthStatusLine({
   month: MonthKey;
   status: MonthStatus;
 }) {
+  const { t, format } = useI18n();
   const isNew = status === 'new';
-  const monthName = getMonthName(month);
   return (
     <VStack style={styles.statusLine}>
       <StatusLine
         tone={isNew ? 'attention' : 'done'}
         text={
           isNew
-            ? `Внести показники за ${monthName.toLowerCase()}`
-            : `${monthName} заповнено`
+            ? t.objects.card.enterReadings(format.monthFor(month))
+            : t.objects.card.filled(format.monthName(month))
         }
       />
     </VStack>

@@ -6,6 +6,7 @@ import {
   ThemedView,
   VStack,
 } from '@/components';
+import { useI18n } from '@/i18n';
 import { useLedgerObject } from '@/providers/ledger-provider';
 import { FormFooter, ObjectCard } from '@/views';
 import { useRouter, useLocalSearchParams } from 'expo-router';
@@ -15,6 +16,7 @@ export default function ObjectAdded() {
   const router = useRouter();
   const { objectId } = useLocalSearchParams<{ objectId: string }>();
   const object = useLedgerObject(objectId);
+  const { t } = useI18n();
 
   const finish = () => {
     if (!object) {
@@ -38,11 +40,10 @@ export default function ObjectAdded() {
 
           <VStack spacing={10} align='stretch'>
             <ThemedText font='emptyStateTitle' align='center'>
-              Адресу додано
+              {t.objects.added.title}
             </ThemedText>
             <ThemedText color='muted' align='center'>
-              Журнал комунальних послуг для нової адреси готовий. Додайте
-              послуги, щоб почати вести облік.
+              {t.objects.added.message}
             </ThemedText>
           </VStack>
 
@@ -56,7 +57,7 @@ export default function ObjectAdded() {
 
       <FormFooter>
         <ActionButton
-          title='Готово'
+          title={t.common.done}
           testID='objectAdded.done'
           onPress={finish}
         />

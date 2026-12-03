@@ -7,15 +7,13 @@ import {
   VStack,
 } from '@/components';
 import { monthAppearance } from '@/constants/month-emoji';
+import { type Translations, useI18n } from '@/i18n';
 import {
   useLedger,
   useLedgerObject,
   useLedgerState,
 } from '@/providers/ledger-provider';
 import {
-  formatMonthTitle,
-  formatShortAddress,
-  getMonthName,
   getMonthStatus,
   getObjectMonths,
   getObjectServices,
@@ -36,65 +34,71 @@ import { useRouter, useLocalSearchParams } from 'expo-router';
 import { useState } from 'react';
 import { Alert } from 'react-native';
 
-const deleteButton: NavigationBarButtonItem = {
-  id: 'delete',
-  title: 'Видалити',
-  icon: 'trash',
-  iconBackground: 'coralSoft',
-  testID: 'object.nav.delete',
+// Набір кнопок однаковий для нового й заповненого обʼєкта; архівований
+// обʼєкт лише для перегляду: повернути з архіву або видалити
+const getNavigationButtons = (
+  t: Translations,
+  isReadOnly: boolean,
+): NavigationBarButtonItem[] => {
+  const text = t.objects.object;
+  const deleteButton: NavigationBarButtonItem = {
+    id: 'delete',
+    title: text.delete,
+    icon: 'trash',
+    iconBackground: 'coralSoft',
+    testID: 'object.nav.delete',
+  };
+  if (isReadOnly) {
+    return [
+      {
+        id: 'restore',
+        title: text.restore,
+        icon: 'archive',
+        iconBackground: 'greenSoft',
+        testID: 'object.nav.restore',
+      },
+      deleteButton,
+    ];
+  }
+  return [
+    {
+      id: 'add-month',
+      title: text.addMonth,
+      icon: 'calendar',
+      iconBackground: 'greenSoft',
+      testID: 'object.nav.addMonth',
+    },
+    {
+      id: 'add-service',
+      title: text.addService,
+      icon: 'plus',
+      iconBackground: 'plusSoft',
+      testID: 'object.nav.addService',
+    },
+    {
+      id: 'services',
+      title: text.services,
+      icon: 'gauge',
+      iconBackground: 'surface2',
+      testID: 'object.nav.services',
+    },
+    {
+      id: 'edit',
+      title: text.edit,
+      icon: 'pencil',
+      iconBackground: 'blueSoft',
+      testID: 'object.nav.edit',
+    },
+    {
+      id: 'archive',
+      title: text.archive,
+      icon: 'archive',
+      iconBackground: 'surface2',
+      testID: 'object.nav.archive',
+    },
+    deleteButton,
+  ];
 };
-
-// Набір кнопок однаковий для нового й заповненого обʼєкта
-const activeObjectButtons: NavigationBarButtonItem[] = [
-  {
-    id: 'add-month',
-    title: 'Додати місяць',
-    icon: 'calendar',
-    iconBackground: 'greenSoft',
-    testID: 'object.nav.addMonth',
-  },
-  {
-    id: 'add-service',
-    title: 'Додати послугу',
-    icon: 'plus',
-    iconBackground: 'plusSoft',
-    testID: 'object.nav.addService',
-  },
-  {
-    id: 'services',
-    title: 'Послуги',
-    icon: 'gauge',
-    iconBackground: 'surface2',
-    testID: 'object.nav.services',
-  },
-  {
-    id: 'edit',
-    title: 'Редагувати',
-    icon: 'pencil',
-    iconBackground: 'blueSoft',
-    testID: 'object.nav.edit',
-  },
-  {
-    id: 'archive',
-    title: 'Архівувати',
-    icon: 'archive',
-    iconBackground: 'surface2',
-    testID: 'object.nav.archive',
-  },
-  deleteButton,
-];
-
-// Архівований обʼєкт лише для перегляду: повернути з архіву або видалити
-const archivedObjectButtons: NavigationBarButtonItem[] = [
-  {
-    id: 'restore',
-    title: 'Повернути з архіву',
-    icon: 'archive',
-    iconBackground: 'greenSoft',
-    testID: 'object.nav.restore',
-  },
-  deleteButton,
-];
 
 // Групує місяці за роками зі збереженням порядку (найновіші першими)
 const groupByYear = (months: MonthKey[]) => {
@@ -114,6 +118,8 @@ export default function ObjectMonths() {
   const object = useLedgerObject(objectId);
   const [isMonthSheetVisible, setMonthSheetVisible] = useState(false);
   const [monthSheetKey, setMonthSheetKey] = useState(0);
+  const { t, format } = useI18n();
+  const text = t.objects.object;
 
   if (!object) return null;
 
@@ -134,46 +140,38 @@ export default function ObjectMonths() {
   };
 
   const confirmDelete = () =>
-    Alert.alert(
-      'Видалити адресу?',
-      'Усі послуги, показники та розрахунки цієї адреси буде видалено назавжди.',
-      [
-        { text: 'Скасувати', style: 'cancel' },
-        {
-          text: 'Видалити',
-          style: 'destructive',
-          onPress: async () => {
-            router.back();
-            await ledger.deleteObject(object.id);
-          },
+    Alert.alert(text.deleteConfirm, text.deleteMessage, [
+      { text: t.common.cancel, style: 'cancel' },
+      {
+        text: text.delete,
+        style: 'destructive',
+        onPress: async () => {
+          router.back();
+          await ledger.deleteObject(object.id);
         },
-      ],
-    );
+      },
+    ]);
 
   const confirmArchive = () =>
-    Alert.alert(
-      'Архівувати адресу?',
-      'Адреса зникне зі списку, а вся історія збережеться в архіві.',
-      [
-        { text: 'Скасувати', style: 'cancel' },
-        {
-          text: 'Архівувати',
-          onPress: () => {
-            router.back();
-            ledger.setObjectArchive(object.id, { archived: true });
-          },
+    Alert.alert(text.archiveConfirm, text.archiveMessage, [
+      { text: t.common.cancel, style: 'cancel' },
+      {
+        text: text.archive,
+        onPress: () => {
+          router.back();
+          ledger.setObjectArchive(object.id, { archived: true });
         },
-      ],
-    );
+      },
+    ]);
 
   const confirmDeleteMonth = (month: MonthKey) =>
     Alert.alert(
-      `Видалити «${formatMonthTitle(month)}»?`,
-      'Показники та розрахунки за цей місяць буде видалено.',
+      text.deleteMonthConfirm(format.monthTitle(month)),
+      text.deleteMonthMessage,
       [
-        { text: 'Скасувати', style: 'cancel' },
+        { text: t.common.cancel, style: 'cancel' },
         {
-          text: 'Видалити',
+          text: text.delete,
           style: 'destructive',
           onPress: () => ledger.deleteMonth(object.id, month),
         },
@@ -215,37 +213,35 @@ export default function ObjectMonths() {
   return (
     <NavigationView
       type='short'
-      title={formatShortAddress(object)}
+      title={format.shortAddress(object)}
       barType='blue'
       testID='object.screen'
       contentInsets={{ bottom: 32 }}
-      navigationBarButtons={
-        isReadOnly ? archivedObjectButtons : activeObjectButtons
-      }
+      navigationBarButtons={getNavigationButtons(t, isReadOnly)}
       onNavigationButtonPress={onButtonPress}
     >
       {months.length === 0 && isReadOnly ? (
         <EmptyStateView
           icon='calendar'
-          title='Місяців немає'
-          message='Адреса в архіві. Поверніть її з архіву, щоб додати місяці й послуги.'
+          title={text.archivedEmptyTitle}
+          message={text.archivedEmptyMessage}
           showsPlusBadge={false}
         />
       ) : months.length === 0 && !hasServices ? (
         <EmptyStateView
           icon='calendar'
-          title='Ще немає місяців'
-          message='Додайте послугу — світло, воду чи інтернет, — щоб вносити показники й рахувати суму. Місяць можна додати й одразу.'
-          actionTitle='Додати послугу'
+          title={text.emptyTitle}
+          message={text.emptyNoServicesMessage}
+          actionTitle={text.addService}
           actionTestID='object.empty.addService'
           onAction={addService}
         />
       ) : months.length === 0 ? (
         <EmptyStateView
           icon='calendar'
-          title='Ще немає місяців'
-          message='Додайте місяць, щоб вносити показники й рахувати суму.'
-          actionTitle='Додати місяць'
+          title={text.emptyTitle}
+          message={text.emptyMessage}
+          actionTitle={text.addMonth}
           actionTestID='object.empty.addMonth'
           onAction={addMonth}
         />
@@ -255,7 +251,7 @@ export default function ObjectMonths() {
             <VStack key={year} spacing={12}>
               <SectionHeader
                 title={String(year)}
-                trailing={index === 0 ? 'Оберіть місяць' : undefined}
+                trailing={index === 0 ? text.pickMonth : undefined}
               />
               {yearMonths.map((month) => {
                 const status = getMonthStatus(state, object.id, month);
@@ -267,7 +263,7 @@ export default function ObjectMonths() {
                       enabled={!isReadOnly}
                       actions={[
                         {
-                          title: 'Видалити',
+                          title: text.delete,
                           icon: 'trash',
                           background: 'coral',
                           testID: `object.month.${month}.delete`,
@@ -286,7 +282,7 @@ export default function ObjectMonths() {
                         }
                         trailing={
                           status === 'new' ? (
-                            <ThemedBadge text='Новий' type='red' />
+                            <ThemedBadge text={text.monthNew} type='red' />
                           ) : (
                             // Заповнений місяць — лише галочка, без фону
                             <AppImage icon='check' role='inline' />
@@ -301,12 +297,12 @@ export default function ObjectMonths() {
                         }
                       >
                         <ThemedText font='rowTitle'>
-                          {getMonthName(month)}
+                          {format.monthName(month)}
                         </ThemedText>
                         <ThemedText color='muted' font='caption'>
                           {status === 'new'
-                            ? 'Потрібно внести показники'
-                            : 'Заповнено'}
+                            ? text.monthNeedsReadings
+                            : text.monthFilled}
                         </ThemedText>
                       </ListRow>
                     </SwipeableRow>
@@ -322,7 +318,7 @@ export default function ObjectMonths() {
         key={`month-${monthSheetKey}`}
         visible={isMonthSheetVisible}
         addedMonths={months}
-        saveTitle='Додати місяць'
+        saveTitle={text.addMonth}
         onClose={() => setMonthSheetVisible(false)}
         onSave={async (month) => {
           setMonthSheetVisible(false);

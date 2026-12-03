@@ -1,5 +1,6 @@
 import { HStack, NavigationView, ThemedText, VStack } from '@/components';
 import { useThemeColor } from '@/hooks/use-theme-colors';
+import { useI18n } from '@/i18n';
 import { useLedger, useLedgerState } from '@/providers/ledger-provider';
 import { getArchivedObjects, getObjectServices } from '@/services/ledger';
 import { EmptyStateView, ObjectCard } from '@/views';
@@ -14,11 +15,12 @@ export default function ArchiveScreen() {
   const state = useLedgerState();
   const objects = getArchivedObjects(state);
   const switchOn = useThemeColor('green');
+  const { t } = useI18n();
 
   return (
     <NavigationView
       type='short'
-      title='Архів'
+      title={t.objects.archive.title}
       barType='blue'
       testID='archive.screen'
       contentInsets={{ bottom: 32 }}
@@ -26,8 +28,8 @@ export default function ArchiveScreen() {
       {objects.length === 0 ? (
         <EmptyStateView
           icon='archive'
-          title='Архів порожній'
-          message='Архівуйте адресу в її деталях, щоб прибрати зі списку, не втрачаючи історії.'
+          title={t.objects.archive.emptyTitle}
+          message={t.objects.archive.emptyMessage}
           showsPlusBadge={false}
           testID='archive.empty'
         />
@@ -48,7 +50,7 @@ export default function ArchiveScreen() {
               footer={
                 <HStack align='center' spacing={12}>
                   <ThemedText font='rowTitle' style={styles.flex}>
-                    Враховувати в аналітиці
+                    {t.objects.archive.includeInAnalytics}
                   </ThemedText>
                   <Switch
                     value={object.includeInAnalytics !== false}
@@ -59,7 +61,7 @@ export default function ArchiveScreen() {
                       })
                     }
                     trackColor={{ true: switchOn }}
-                    accessibilityLabel='Враховувати в аналітиці'
+                    accessibilityLabel={t.objects.archive.includeInAnalytics}
                     testID={`archive.analytics.${index}`}
                   />
                 </HStack>

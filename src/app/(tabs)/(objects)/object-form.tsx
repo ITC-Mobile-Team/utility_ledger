@@ -18,6 +18,7 @@ import {
   useFormFooterKeyboardInsets,
 } from '@/views';
 import { useReadOnlyGuard } from '@/hooks/use-read-only-guard';
+import { useI18n } from '@/i18n';
 import { useRouter, useLocalSearchParams } from 'expo-router';
 import { useState } from 'react';
 import { Keyboard, StyleSheet, View } from 'react-native';
@@ -32,6 +33,8 @@ export default function ObjectForm() {
   const isReadOnly = useReadOnlyGuard(existing);
   const isEditing = Boolean(existing);
   const keyboardInsets = useFormFooterKeyboardInsets();
+  const { t, format } = useI18n();
+  const text = t.objects.form;
 
   const [name, setName] = useState(existing?.name ?? '');
   const [city, setCity] = useState<City | undefined>(existing?.city);
@@ -43,6 +46,12 @@ export default function ObjectForm() {
   const [isSaving, setSaving] = useState(false);
 
   const canSave = name.trim().length > 0;
+
+  // Збережене місто — українською; показ мовою інтерфейсу (FR-004a)
+  const formatCity = (value: City) => {
+    const label = format.city(value);
+    return `${label.name}, ${label.region}`;
+  };
 
   const save = async () => {
     const input: ObjectInput = {
@@ -75,33 +84,29 @@ export default function ObjectForm() {
   return (
     <KeyboardDismissView>
       <NavigationView
-        title={isEditing ? 'Редагувати адресу' : 'Додати нову адресу'}
-        subtitle={
-          isEditing
-            ? 'Змініть назву або адресу обʼєкта.'
-            : 'Щоб вести комунальні платежі для ще одного обʼєкта.'
-        }
+        title={isEditing ? text.editTitle : text.addTitle}
+        subtitle={isEditing ? text.editSubtitle : text.addSubtitle}
         contentInsets={{ bottom: 24 }}
         {...keyboardInsets}
       >
         <VStack spacing={24}>
           <VStack spacing={10}>
             <ThemedTextInput
-              title='Назва *'
+              title={text.name}
               value={name}
               onChangeText={setName}
-              placeholder='Квартира в Полтаві'
+              placeholder={text.namePlaceholder}
               testID='objectForm.name'
               returnKeyType='done'
             />
             <ThemedText color='muted' font='caption'>
-              Так обʼєкт називатиметься у списку та аналітиці.
+              {text.nameHint}
             </ThemedText>
           </VStack>
 
           <VStack spacing={12}>
             <ThemedText color='muted' font='overline'>
-              АДРЕСА · НЕОБОВʼЯЗКОВО
+              {text.addressSection}
             </ThemedText>
 
             <Pressable
@@ -116,13 +121,13 @@ export default function ObjectForm() {
                 <HStack align='center'>
                   <VStack spacing={2} style={styles.fieldContent}>
                     <ThemedText color='muted' font='label'>
-                      Населений пункт
+                      {text.city}
                     </ThemedText>
                     <ThemedText
                       color={city ? 'ink' : 'placeholder'}
                       font='textInput'
                     >
-                      {city ? `${city.name}, ${city.region}` : 'Не вказано'}
+                      {city ? formatCity(city) : text.cityEmpty}
                     </ThemedText>
                   </VStack>
                   <Chevron direction='right' />
@@ -131,17 +136,17 @@ export default function ObjectForm() {
             </Pressable>
 
             <ThemedTextInput
-              title='Вулиця'
+              title={text.street}
               value={street}
               onChangeText={setStreet}
-              placeholder='Наприклад, Соборності'
+              placeholder={text.streetPlaceholder}
               testID='objectForm.street'
             />
 
             <HStack spacing={10}>
               <View style={styles.flex}>
                 <ThemedTextInput
-                  title='Будинок'
+                  title={text.house}
                   value={house}
                   onChangeText={setHouse}
                   testID='objectForm.house'
@@ -150,7 +155,7 @@ export default function ObjectForm() {
               </View>
               <View style={styles.flex}>
                 <ThemedTextInput
-                  title='Квартира'
+                  title={text.apartment}
                   value={apartment}
                   onChangeText={setApartment}
                   testID='objectForm.apartment'
@@ -159,7 +164,7 @@ export default function ObjectForm() {
               </View>
               <View style={styles.flex}>
                 <ThemedTextInput
-                  title='Корпус'
+                  title={text.building}
                   value={building}
                   onChangeText={setBuilding}
                   testID='objectForm.building'
@@ -169,7 +174,7 @@ export default function ObjectForm() {
             </HStack>
 
             <ThemedText color='muted' font='caption'>
-              Адресу можна заповнити пізніше — обовʼязкова лише назва.
+              {text.addressHint}
             </ThemedText>
           </VStack>
         </VStack>
@@ -177,7 +182,7 @@ export default function ObjectForm() {
 
       <FormFooter>
         <ActionButton
-          title='Зберегти'
+          title={t.common.save}
           disabled={!canSave}
           loading={isSaving}
           testID='objectForm.save'

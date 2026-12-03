@@ -1,13 +1,11 @@
 import { NavigationView, ThemedText, VStack } from '@/components';
+import { useI18n } from '@/i18n';
 import {
   useLedger,
   useLedgerObject,
   useLedgerState,
 } from '@/providers/ledger-provider';
 import {
-  billingModeShortTitle,
-  formatAddress,
-  formatTariff,
   getObjectServices,
   isObjectReadOnly,
   type LedgerService,
@@ -29,6 +27,8 @@ export default function ObjectServices() {
   const ledger = useLedger();
   const state = useLedgerState();
   const object = useLedgerObject(objectId);
+  const { t, format } = useI18n();
+  const text = t.services.list;
 
   if (!object) return null;
 
@@ -46,23 +46,19 @@ export default function ObjectServices() {
     });
 
   const confirmDelete = (service: LedgerService) =>
-    Alert.alert(
-      `Видалити «${service.name}»?`,
-      'Показники та розрахунки цієї послуги буде видалено.',
-      [
-        { text: 'Скасувати', style: 'cancel' },
-        {
-          text: 'Видалити',
-          style: 'destructive',
-          onPress: () => ledger.deleteService(service.id),
-        },
-      ],
-    );
+    Alert.alert(text.deleteConfirm(service.name), text.deleteMessage, [
+      { text: t.common.cancel, style: 'cancel' },
+      {
+        text: text.delete,
+        style: 'destructive',
+        onPress: () => ledger.deleteService(service.id),
+      },
+    ]);
 
   return (
     <NavigationView
       type='short'
-      title='Послуги'
+      title={text.title}
       barType='blue'
       testID='services.screen'
       contentInsets={{ bottom: 32 }}
@@ -72,7 +68,7 @@ export default function ObjectServices() {
           : [
               {
                 id: 'add',
-                title: 'Додати послугу',
+                title: text.add,
                 icon: 'plus',
                 iconBackground: 'plusSoft',
                 testID: 'services.nav.add',
@@ -84,18 +80,18 @@ export default function ObjectServices() {
       {services.length === 0 ? (
         <EmptyStateView
           icon='electricity'
-          title='Послуг ще немає'
-          message='Обліковуйте за показником лічильника, фіксованою сумою або ставкою за день. Тариф вказується одразу при створенні.'
-          actionTitle={isReadOnly ? undefined : 'Додати послугу'}
+          title={text.emptyTitle}
+          message={text.emptyMessage}
+          actionTitle={isReadOnly ? undefined : text.add}
           actionTestID='services.empty.add'
           onAction={() => openForm()}
         />
       ) : (
         <VStack spacing={12}>
           <VStack spacing={2}>
-            <SectionHeader title='Послуги обʼєкта' />
+            <SectionHeader title={text.section} />
             <ThemedText color='muted' font='caption'>
-              {formatAddress(object)}
+              {format.address(object)}
             </ThemedText>
           </VStack>
 
@@ -106,14 +102,14 @@ export default function ObjectServices() {
                 enabled={!isReadOnly}
                 actions={[
                   {
-                    title: 'Редагувати',
+                    title: text.edit,
                     icon: 'pencil',
                     background: 'blue',
                     testID: `services.row.${index}.edit`,
                     onPress: () => openForm(service.id),
                   },
                   {
-                    title: 'Видалити',
+                    title: text.delete,
                     icon: 'trash',
                     background: 'coral',
                     testID: `services.row.${index}.delete`,
@@ -128,7 +124,7 @@ export default function ObjectServices() {
                 >
                   <ThemedText font='rowTitle'>{service.name}</ThemedText>
                   <ThemedText color='muted' font='caption'>
-                    {`${billingModeShortTitle[service.mode]} · ${formatTariff(service)}`}
+                    {`${t.format.billingModeShort[service.mode]} · ${format.tariff(service)}`}
                   </ThemedText>
                 </ListRow>
               </SwipeableRow>
@@ -136,8 +132,7 @@ export default function ObjectServices() {
           </ListCard>
 
           <ThemedText color='muted' font='caption'>
-            Проведіть пальцем ліворуч по послузі, щоб редагувати або видалити
-            її.
+            {text.swipeHint}
           </ThemedText>
         </VStack>
       )}

@@ -10,6 +10,7 @@ import {
 import { glyphSizeFor, iconTiles } from '@/constants/icon-sizes';
 import { serviceIconSections } from '@/constants/service-icons';
 import { useThemeColor } from '@/hooks/use-theme-colors';
+import { useI18n } from '@/i18n';
 import { FormFooter, ServiceIcon } from '@/views';
 import { Image } from 'expo-image';
 import { useRouter, useLocalSearchParams } from 'expo-router';
@@ -29,6 +30,8 @@ export default function IconPicker() {
   const [selected, setSelected] = useState(icon);
   const coral = useThemeColor('coral');
   const { top } = useSafeAreaInsets();
+  const { t, language } = useI18n();
+  const text = t.services.iconPicker;
 
   // Повертаємось до форми й передаємо обрану іконку параметром
   const select = () => {
@@ -46,7 +49,7 @@ export default function IconPicker() {
       <Pressable
         onPress={() => router.back()}
         style={styles.back}
-        accessibilityLabel='Назад'
+        accessibilityLabel={t.common.back}
       >
         <Image
           source={require('@/assets/images/icons/arrow-back.svg')}
@@ -63,17 +66,17 @@ export default function IconPicker() {
         <HStack spacing={16} align='center'>
           <ServiceIcon icon={selected} size={64} />
           <VStack spacing={4} style={styles.flex}>
-            <ThemedText font='title'>Іконка послуги</ThemedText>
+            <ThemedText font='title'>{text.title}</ThemedText>
             <ThemedText color='muted' font='caption'>
-              {`${serviceName || 'Послуга'} · так вона виглядатиме в списках`}
+              {text.subtitle(serviceName || text.defaultName)}
             </ThemedText>
           </VStack>
         </HStack>
 
         {serviceIconSections.map((section) => (
-          <VStack key={section.title} spacing={10}>
+          <VStack key={section.id} spacing={10}>
             <ThemedText color='muted' font='overline'>
-              {section.title.toLocaleUpperCase('uk')}
+              {t.services.iconSections[section.id].toLocaleUpperCase(language)}
             </ThemedText>
             <HStack spacing={10} style={styles.grid}>
               {section.icons.map((icon) => {
@@ -104,7 +107,7 @@ export default function IconPicker() {
       </ScrollView>
 
       <FormFooter>
-        <ActionButton title='Обрати' onPress={select} />
+        <ActionButton title={text.select} onPress={select} />
       </FormFooter>
     </ThemedView>
   );

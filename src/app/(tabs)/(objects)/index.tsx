@@ -3,40 +3,37 @@ import {
   NavigationView,
   VStack,
 } from '@/components';
+import { useI18n } from '@/i18n';
 import { useLedgerState } from '@/providers/ledger-provider';
 import {
-  formatMonthTitle,
   getActiveObjects,
   getArchivedObjects,
   getCurrentMonth,
   getMonthStatus,
   getObjectServices,
-  pluralForms,
-  pluralize,
 } from '@/services/ledger';
 import { useAccountDataStatus } from '@/providers/account-data-provider';
 import { AccountDataGate, ObjectsSkeleton } from '@/views/account-data';
 import { EmptyStateView, ObjectCard, SectionHeader } from '@/views';
 import { useRouter } from 'expo-router';
 
-const addButton: NavigationBarButtonItem = {
-  id: 'add',
-  title: 'Додати адресу',
-  icon: 'plus',
-  iconBackground: 'plusSoft',
-  testID: 'objects.nav.add',
-};
-
-const archiveButton: NavigationBarButtonItem = {
-  id: 'archive',
-  title: 'Архів',
-  icon: 'archive',
-  iconBackground: 'surface2',
-  testID: 'objects.nav.archive',
-};
-
 export default function Index() {
   const router = useRouter();
+  const { t, format } = useI18n();
+  const addButton: NavigationBarButtonItem = {
+    id: 'add',
+    title: t.objects.list.add,
+    icon: 'plus',
+    iconBackground: 'plusSoft',
+    testID: 'objects.nav.add',
+  };
+  const archiveButton: NavigationBarButtonItem = {
+    id: 'archive',
+    title: t.objects.list.archive,
+    icon: 'archive',
+    iconBackground: 'surface2',
+    testID: 'objects.nav.archive',
+  };
   const addObject = () => router.push('/object-form');
   const { status } = useAccountDataStatus();
   const state = useLedgerState();
@@ -56,14 +53,18 @@ export default function Index() {
         : [];
 
   const subtitle = !isReady
-    ? formatMonthTitle(month)
+    ? format.monthTitle(month)
     : isEmpty
-      ? 'Ще немає жодної адреси'
-      : `${count} ${pluralize(count, pluralForms.address)} · ${formatMonthTitle(month).toLocaleLowerCase('uk')}`;
+      ? t.objects.list.empty
+      : t.objects.list.subtitle(
+          count,
+          t.format.plural.address(count),
+          format.monthTitle(month),
+        );
 
   return (
     <NavigationView
-      title='Обʼєкти'
+      title={t.objects.list.title}
       subtitle={subtitle}
       testID='objects.screen'
       barType='blue'
@@ -78,15 +79,15 @@ export default function Index() {
         {isEmpty ? (
           <EmptyStateView
             icon='house'
-            title='Додайте першу адресу'
-            message='Квартира, будинок чи офіс — після цього можна додати послуги та вносити показники щомісяця.'
-            actionTitle='Додати адресу'
+            title={t.objects.list.emptyTitle}
+            message={t.objects.list.emptyMessage}
+            actionTitle={t.objects.list.add}
             actionTestID='objects.empty.add'
             onAction={addObject}
           />
         ) : (
           <VStack spacing={12}>
-            <SectionHeader title='Ваші адреси' />
+            <SectionHeader title={t.objects.list.section} />
             {objects.map((object, index) => (
               <ObjectCard
                 key={object.id}

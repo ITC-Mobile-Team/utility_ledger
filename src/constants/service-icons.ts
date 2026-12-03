@@ -1,34 +1,38 @@
 import type { AppColor } from './colors';
 
+// Ключ розділу в словнику: назва — `t.services.iconSections[id]`
+export type ServiceIconSectionId =
+  'energy' | 'water' | 'gas' | 'home' | 'telecom';
+
 type ServiceIconSection = {
-  title: string;
+  id: ServiceIconSectionId;
   background: AppColor;
   icons: readonly string[];
 };
 
 export const serviceIconSections: readonly ServiceIconSection[] = [
   {
-    title: 'Енергія',
+    id: 'energy',
     background: 'amberSoft',
     icons: ['⚡', '💡', '🔌', '🔋', '☀️', '🌙', '🕯️', '🔦'],
   },
   {
-    title: 'Вода й тепло',
+    id: 'water',
     background: 'waterSoft',
     icons: ['💧', '🚿', '🛁', '🚰', '🫧', '♨️', '🌡️', '❄️'],
   },
   {
-    title: 'Газ',
+    id: 'gas',
     background: 'gasSoft',
     icons: ['🔥', '⛽', '🛢️', '🍳', '🫕', '🧯', '🏭', '💨'],
   },
   {
-    title: 'Дім',
+    id: 'home',
     background: 'greenSoft',
     icons: ['🏠', '🏢', '🧹', '🗑️', '♻️', '🛗', '🔑', '🧺'],
   },
   {
-    title: 'Звʼязок',
+    id: 'telecom',
     background: 'blueSoft',
     icons: ['🌐', '📶', '📺', '📱', '☎️', '📡', '💻', '📦'],
   },

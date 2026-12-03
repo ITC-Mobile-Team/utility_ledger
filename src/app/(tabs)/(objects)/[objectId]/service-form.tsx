@@ -13,17 +13,18 @@ import {
   VStack,
   Pressable,
 } from '@/components';
-import { type BillingMode, billingModes } from '@/constants/billing-mode';
+import {
+  type BillingMode,
+  getBillingModeItems,
+} from '@/constants/billing-mode';
 import { defaultServiceIcon } from '@/constants/service-icons';
 import {
   useLedger,
   useLedgerObject,
   useLedgerState,
 } from '@/providers/ledger-provider';
+import { useI18n } from '@/i18n';
 import {
-  formatAddress,
-  formatMoneyInput,
-  formatReadingInput,
   getMeterFormat,
   type MeterZones,
   parseMoney,
@@ -42,29 +43,25 @@ import { useRouter, useLocalSearchParams } from 'expo-router';
 import { useState } from 'react';
 import { StyleSheet, View } from 'react-native';
 
-const zoneItems = [
-  { value: 'single', label: 'Однозонний' },
-  { value: 'dayNight', label: 'День / Ніч' },
-  { value: 'water', label: 'Вода' },
-  { value: 'gas', label: 'Газ' },
-] as const;
+const zoneValues = ['single', 'dayNight', 'water', 'gas'] as const;
 
 // Вода й газ рахуються в м³
 const cubicMeterZones: MeterZones[] = ['water', 'gas'];
 
-const optionalMoneyInput = (kopecks: number | undefined) =>
-  kopecks !== undefined ? formatMoneyInput(kopecks) : '';
+// Поле тарифу: лише цифри й один дробовий роздільник мови, до 2 знаків
+// копійок; введені «,» і «.» стають роздільником мови, роздільника тисяч
+// немає (FR-003a). Розбір — parseMoney, що читає обидва роздільники
+const sanitizeTariffInput = (text: string, decimal: ',' | '.') => {
+  const [whole = '', ...rest] = text.replace(/[.,]/g, ',').split(',');
+  const wholeDigits = whole.replace(/\D/g, '');
+  if (rest.length === 0) return wholeDigits;
+  const fraction = rest.join('').replace(/\D/g, '').slice(0, 2);
+  return `${wholeDigits || '0'}${decimal}${fraction}`;
+};
 
 // Порожнє поле абонплати — 0 ₴
 const parseOptionalMoney = (text: string) =>
   text.trim().length === 0 ? 0 : parseMoney(text);
-
-const tariffTitles: Record<BillingMode, string> = {
-  meter: 'Тариф, ₴ за одиницю',
-  fixed: 'Сума на місяць, ₴',
-  day: 'Ставка за день, ₴',
-  invoice: '',
-};
 
 export default function ServiceForm() {
   const router = useRouter();
@@ -83,24 +80,36 @@ export default function ServiceForm() {
   const object = useLedgerObject(objectId);
   const isReadOnly = useReadOnlyGuard(object);
   const existing = state.services.find((service) => service.id === serviceId);
+  const { t, format, separators } = useI18n();
+  const text = t.services.form;
+  const zoneItems = zoneValues.map((value) => ({
+    value,
+    label: text.zones[value],
+  }));
+  const optionalMoneyInput = (kopecks: number | undefined) =>
+    kopecks !== undefined ? format.moneyInput(kopecks) : '';
+  const moneyPlaceholder = format.moneyInput(0);
+  const sanitizeTariff =
+    (setValue: (value: string) => void) => (value: string) =>
+      setValue(sanitizeTariffInput(value, separators.decimal));
 
   const icon = pickedIcon ?? existing?.icon ?? defaultServiceIcon;
   const [mode, setMode] = useState<BillingMode>(existing?.mode ?? 'meter');
   const [name, setName] = useState(existing?.name ?? '');
-  const [unit, setUnit] = useState(existing?.unit ?? 'кВт·год');
+  const [unit, setUnit] = useState(existing?.unit ?? text.unitKwh);
   const [zones, setZones] = useState<MeterZones>(existing?.zones ?? 'single');
   const [initialReading, setInitialReading] = useState(
     existing?.initialReading !== undefined
-      ? formatReadingInput(existing.initialReading)
+      ? format.readingInput(existing.initialReading)
       : '',
   );
   const [initialNightReading, setInitialNightReading] = useState(
     existing?.initialNightReading !== undefined
-      ? formatReadingInput(existing.initialNightReading)
+      ? format.readingInput(existing.initialNightReading)
       : '',
   );
   const [tariff, setTariff] = useState(
-    existing ? formatMoneyInput(existing.tariff) : '',
+    existing ? format.moneyInput(existing.tariff) : '',
   );
   const [nightTariff, setNightTariff] = useState(
     optionalMoneyInput(existing?.nightTariff),
@@ -121,6 +130,9 @@ export default function ServiceForm() {
   const isGas = mode === 'meter' && zones === 'gas';
   // Початковий показник у форматі барабана послуги (дробова частина з комою)
   const meterFormat = getMeterFormat({ zones });
+  const sanitizeReading =
+    (setValue: (value: string) => void) => (value: string) =>
+      setValue(sanitizeReadingInput(value, meterFormat, separators.decimal));
   // Сума з рахунку вноситься щомісяця, тарифу немає
   const isInvoice = mode === 'invoice';
   const tariffValue = parseMoney(tariff);
@@ -148,8 +160,8 @@ export default function ServiceForm() {
   const changeZones = (value: MeterZones) => {
     setZones(value);
     const isCubic = cubicMeterZones.includes(value);
-    if (isCubic && unit === 'кВт·год') setUnit('м³');
-    if (!isCubic && unit === 'м³') setUnit('кВт·год');
+    if (isCubic && unit === text.unitKwh) setUnit(text.unitCubic);
+    if (!isCubic && unit === text.unitCubic) setUnit(text.unitKwh);
   };
 
   const save = async () => {
@@ -190,8 +202,8 @@ export default function ServiceForm() {
   return (
     <KeyboardDismissView>
       <NavigationView
-        title={existing ? 'Редагувати послугу' : 'Додати послугу'}
-        subtitle={`Для обʼєкта: ${formatAddress(object)}`}
+        title={existing ? text.editTitle : text.addTitle}
+        subtitle={text.subtitle(format.address(object))}
         testID='serviceForm.screen'
         contentInsets={{ bottom: 24 }}
         {...keyboardInsets}
@@ -217,9 +229,9 @@ export default function ServiceForm() {
               <HStack align='center' spacing={14}>
                 <ServiceIcon icon={icon} size={iconTiles.large} />
                 <VStack spacing={2} style={styles.flex}>
-                  <ThemedText font='rowTitle'>Іконка послуги</ThemedText>
+                  <ThemedText font='rowTitle'>{text.icon}</ThemedText>
                   <ThemedText color='muted' font='caption'>
-                    Торкніться, щоб обрати емодзі
+                    {text.iconHint}
                   </ThemedText>
                 </VStack>
                 <Chevron direction='right' />
@@ -229,10 +241,10 @@ export default function ServiceForm() {
 
           <VStack spacing={10}>
             <ThemedText color='muted' font='overline'>
-              ЯК ОБЛІКОВУВАТИ
+              {text.modeSection}
             </ThemedText>
             <RadioGroup
-              items={billingModes}
+              items={getBillingModeItems(t)}
               value={mode}
               onChange={setMode}
               testID='serviceForm.mode'
@@ -240,19 +252,19 @@ export default function ServiceForm() {
           </VStack>
 
           <ThemedTextInput
-            title='Назва послуги'
+            title={text.name}
             value={name}
             onChangeText={setName}
-            placeholder='Світло'
+            placeholder={text.namePlaceholder}
             testID='serviceForm.name'
           />
 
           {mode === 'meter' && (
             <ThemedTextInput
-              title='Одиниця'
+              title={text.unit}
               value={unit}
               onChangeText={setUnit}
-              placeholder='кВт·год'
+              placeholder={text.unitKwh}
               testID='serviceForm.unit'
             />
           )}
@@ -260,7 +272,7 @@ export default function ServiceForm() {
           {mode === 'meter' && (
             <VStack spacing={10}>
               <ThemedText color='muted' font='overline'>
-                ТИП ЛІЧИЛЬНИКА
+                {text.zonesSection}
               </ThemedText>
               <Segment
                 items={zoneItems}
@@ -270,12 +282,10 @@ export default function ServiceForm() {
               />
               {!isDayNight && (
                 <ThemedTextInput
-                  title='Початковий показник'
+                  title={text.initialReading}
                   testID='serviceForm.initialReading'
                   value={initialReading}
-                  onChangeText={(text) =>
-                    setInitialReading(sanitizeReadingInput(text, meterFormat))
-                  }
+                  onChangeText={sanitizeReading(setInitialReading)}
                   placeholder='0'
                   keyboardType='decimal-pad'
                 />
@@ -287,33 +297,25 @@ export default function ServiceForm() {
             <>
               <VStack spacing={10}>
                 <ThemedText color='muted' font='overline'>
-                  ПОЧАТКОВИЙ ПОКАЗНИК
+                  {text.initialReadingSection}
                 </ThemedText>
                 <HStack spacing={10}>
                   <View style={styles.flex}>
                     <ThemedTextInput
-                      title='☀️ День'
+                      title={text.day}
                       testID='serviceForm.initialReading.day'
                       value={initialReading}
-                      onChangeText={(text) =>
-                        setInitialReading(
-                          sanitizeReadingInput(text, meterFormat),
-                        )
-                      }
+                      onChangeText={sanitizeReading(setInitialReading)}
                       placeholder='0'
                       keyboardType='decimal-pad'
                     />
                   </View>
                   <View style={styles.flex}>
                     <ThemedTextInput
-                      title='🌙 Ніч'
+                      title={text.night}
                       testID='serviceForm.initialReading.night'
                       value={initialNightReading}
-                      onChangeText={(text) =>
-                        setInitialNightReading(
-                          sanitizeReadingInput(text, meterFormat),
-                        )
-                      }
+                      onChangeText={sanitizeReading(setInitialNightReading)}
                       placeholder='0'
                       keyboardType='decimal-pad'
                     />
@@ -323,33 +325,32 @@ export default function ServiceForm() {
 
               <VStack spacing={10}>
                 <ThemedText color='muted' font='overline'>
-                  {`ТАРИФ ЗА ${(unit.trim() || 'одиницю').toLocaleUpperCase('uk')}`}
+                  {text.tariffFor(unit.trim())}
                 </ThemedText>
                 <HStack spacing={10}>
                   <View style={styles.flex}>
                     <ThemedTextInput
-                      title='☀️ День, ₴'
+                      title={text.dayTariff}
                       testID='serviceForm.tariff.day'
                       value={tariff}
-                      onChangeText={setTariff}
-                      placeholder='0,00'
+                      onChangeText={sanitizeTariff(setTariff)}
+                      placeholder={moneyPlaceholder}
                       keyboardType='decimal-pad'
                     />
                   </View>
                   <View style={styles.flex}>
                     <ThemedTextInput
-                      title='🌙 Ніч, ₴'
+                      title={text.nightTariff}
                       testID='serviceForm.tariff.night'
                       value={nightTariff}
-                      onChangeText={setNightTariff}
-                      placeholder='0,00'
+                      onChangeText={sanitizeTariff(setNightTariff)}
+                      placeholder={moneyPlaceholder}
                       keyboardType='decimal-pad'
                     />
                   </View>
                 </HStack>
                 <ThemedText color='muted' font='caption'>
-                  Сума = спожито вдень × денний тариф + спожито вночі × нічний
-                  тариф.
+                  {text.dayNightHint}
                 </ThemedText>
               </VStack>
             </>
@@ -357,26 +358,26 @@ export default function ServiceForm() {
             <>
               <VStack spacing={10}>
                 <ThemedText color='muted' font='overline'>
-                  {`ТАРИФ ЗА ${(unit.trim() || 'одиницю').toLocaleUpperCase('uk')}`}
+                  {text.tariffFor(unit.trim())}
                 </ThemedText>
                 <HStack spacing={10}>
                   <View style={styles.flex}>
                     <ThemedTextInput
-                      title='💧 Водопостач., ₴'
+                      title={text.waterTariff}
                       testID='serviceForm.tariff.water'
                       value={tariff}
-                      onChangeText={setTariff}
-                      placeholder='0,00'
+                      onChangeText={sanitizeTariff(setTariff)}
+                      placeholder={moneyPlaceholder}
                       keyboardType='decimal-pad'
                     />
                   </View>
                   <View style={styles.flex}>
                     <ThemedTextInput
-                      title='🚽 Стоки, ₴'
+                      title={text.sewageTariff}
                       testID='serviceForm.tariff.sewage'
                       value={sewageTariff}
-                      onChangeText={setSewageTariff}
-                      placeholder='0,00'
+                      onChangeText={sanitizeTariff(setSewageTariff)}
+                      placeholder={moneyPlaceholder}
                       keyboardType='decimal-pad'
                     />
                   </View>
@@ -385,53 +386,52 @@ export default function ServiceForm() {
 
               <VStack spacing={10}>
                 <ThemedText color='muted' font='overline'>
-                  АБОНПЛАТА НА МІСЯЦЬ
+                  {text.feeSection}
                 </ThemedText>
                 <HStack spacing={10}>
                   <View style={styles.flex}>
                     <ThemedTextInput
-                      title='💧 Вода, ₴'
+                      title={text.waterFee}
                       testID='serviceForm.fee.water'
                       value={waterFee}
-                      onChangeText={setWaterFee}
-                      placeholder='0,00'
+                      onChangeText={sanitizeTariff(setWaterFee)}
+                      placeholder={moneyPlaceholder}
                       keyboardType='decimal-pad'
                     />
                   </View>
                   <View style={styles.flex}>
                     <ThemedTextInput
-                      title='🚽 Стоки, ₴'
+                      title={text.sewageFee}
                       testID='serviceForm.fee.sewage'
                       value={sewageFee}
-                      onChangeText={setSewageFee}
-                      placeholder='0,00'
+                      onChangeText={sanitizeTariff(setSewageFee)}
+                      placeholder={moneyPlaceholder}
                       keyboardType='decimal-pad'
                     />
                   </View>
                 </HStack>
                 <ThemedText color='muted' font='caption'>
-                  Сума = спожито × водопостачання + спожито × стоки + абонплата
-                  за воду + абонплата за стоки.
+                  {text.waterHint}
                 </ThemedText>
               </VStack>
             </>
           ) : isInvoice ? (
             <InfoBanner
               icon='receipt'
-              title='Тариф не потрібен'
-              text='Щомісяця ви вносите суму з платіжки — вона й піде в розрахунок місяця.'
+              title={text.invoiceTitle}
+              text={text.invoiceText}
             />
           ) : (
             <ThemedTextInput
               title={
                 isGas
-                  ? `Ціна за 1 ${unit.trim() || 'м³'}, ₴`
-                  : tariffTitles[mode]
+                  ? text.gasPrice(unit.trim() || text.unitCubic)
+                  : text.tariffTitles[mode]
               }
               testID='serviceForm.tariff'
               value={tariff}
-              onChangeText={setTariff}
-              placeholder='0,00'
+              onChangeText={sanitizeTariff(setTariff)}
+              placeholder={moneyPlaceholder}
               keyboardType='decimal-pad'
             />
           )}
@@ -443,16 +443,16 @@ export default function ServiceForm() {
           hasTariff
             ? undefined
             : isDayNight
-              ? 'Вкажіть денний і нічний тарифи, щоб рахувати суму'
+              ? text.hintDayNight
               : isWater
-                ? 'Вкажіть тарифи на воду і стоки, щоб рахувати суму'
+                ? text.hintWater
                 : isGas
-                  ? 'Вкажіть ціну за 1 м³, щоб рахувати суму'
-                  : 'Вкажіть тариф, щоб рахувати суму'
+                  ? text.hintGas
+                  : text.hintTariff
         }
       >
         <ActionButton
-          title='Зберегти'
+          title={t.common.save}
           disabled={!canSave}
           loading={isSaving}
           testID='serviceForm.save'
