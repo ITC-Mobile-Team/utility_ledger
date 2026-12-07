@@ -223,3 +223,9 @@ description: "Task list for 018-app-localization"
 
 - [X] T055 Узгодити `specs/018-app-localization/contracts/i18n.md` з реалізацією: у типі `I18n` немає поля `plural(count, forms)` — множина береться функціями словника `t.format.plural.<слово>(count)` (як у `src/i18n/index.ts` і `docs/patterns/localization.md`); оновити опис типу й пункт про стабільність обʼєктів per plan: `src/i18n` contract (contradicts)
 - [X] T056 Прибрати зашиту локаль у `src/views/objects/section-header.tsx`: `title.toLocaleUpperCase('uk')` → `toLocaleUpperCase(language)` з `useI18n()`, як у `icon-picker.tsx` і `bill.tsx` per Constitution V (partial)
+
+---
+
+## Phase 9: Convergence
+
+- [ ] T057 Прибрати зашиту локаль у підписі доступності `src/views/analytics/service-share-bar.tsx`: `s.name.toLocaleLowerCase('uk')` → `toLocaleLowerCase(language)` з `useI18n()`, як у `section-header.tsx` (T056) per Constitution V (partial)
