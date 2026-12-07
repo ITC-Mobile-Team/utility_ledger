@@ -1,4 +1,5 @@
 import { requireOptionalNativeModule } from 'expo';
+import { Platform } from 'react-native';
 import type { AppLanguage } from './types';
 
 // Мова пристрою для режиму «Як у системі»: основна мова системи `uk` →
@@ -13,7 +14,11 @@ import type { AppLanguage } from './types';
 // перезапускає), на Android — змінюється, тож провайдер перечитує мову на
 // AppState «active»
 export function getDeviceLanguage(): AppLanguage {
-  if (!requireOptionalNativeModule('ExpoLocalization')) {
+  // У вебі expo-localization працює без нативного модуля
+  if (
+    Platform.OS !== 'web' &&
+    !requireOptionalNativeModule('ExpoLocalization')
+  ) {
     if (__DEV__) {
       console.warn(
         'expo-localization недоступний — потрібна нова development build; мова англійська',
