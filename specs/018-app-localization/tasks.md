@@ -228,4 +228,4 @@ description: "Task list for 018-app-localization"
 
 ## Phase 9: Convergence
 
-- [ ] T057 Прибрати зашиту локаль у підписі доступності `src/views/analytics/service-share-bar.tsx`: `s.name.toLocaleLowerCase('uk')` → `toLocaleLowerCase(language)` з `useI18n()`, як у `section-header.tsx` (T056) per Constitution V (partial)
+- [X] T057 Прибрати зашиту локаль у підписі доступності `src/views/analytics/service-share-bar.tsx`: `s.name.toLocaleLowerCase('uk')` → `toLocaleLowerCase(language)` з `useI18n()`, як у `section-header.tsx` (T056) per Constitution V (partial)

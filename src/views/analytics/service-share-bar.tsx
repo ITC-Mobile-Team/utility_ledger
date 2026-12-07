@@ -1,5 +1,6 @@
 import { HStack, ThemedText, ThemedView, VStack } from '@/components';
 import { useThemeColor } from '@/hooks/use-theme-colors';
+import { useI18n } from '@/i18n';
 import type { AnalyticsServiceTotal } from '@/services/analytics';
 import { type ReactNode } from 'react';
 import { StyleSheet, View } from 'react-native';
@@ -10,10 +11,11 @@ type ServiceShareBarProps = {
 
 // Смуга розподілу витрат між послугами з легендою (артборд 15)
 export function ServiceShareBar({ services }: ServiceShareBarProps) {
+  const { language } = useI18n();
   const label = services
     .map(
       (s, i) =>
-        `${i === 0 ? s.name : s.name.toLocaleLowerCase('uk')} ${s.percent}%`,
+        `${i === 0 ? s.name : s.name.toLocaleLowerCase(language)} ${s.percent}%`,
     )
     .join(', ');
   return (
