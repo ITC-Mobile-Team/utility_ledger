@@ -94,6 +94,9 @@ android {
         targetSdkVersion rootProject.ext.targetSdkVersion
         versionCode 1
         versionName "1.0.0"
+// @generated begin expo-localization-supported-locales - expo prebuild (DO NOT MODIFY) sync-f498687a19c06e08de0dd5183a4187b965579490
+        resourceConfigurations += ["b+en", "b+uk"]
+// @generated end expo-localization-supported-locales
 
         buildConfigField "String", "REACT_NATIVE_RELEASE_LEVEL", "\"${findProperty('reactNativeReleaseLevel') ?: 'stable'}\""
     }
