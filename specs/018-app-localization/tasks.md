@@ -229,3 +229,10 @@ description: "Task list for 018-app-localization"
 ## Phase 9: Convergence
 
 - [X] T057 Прибрати зашиту локаль у підписі доступності `src/views/analytics/service-share-bar.tsx`: `s.name.toLocaleLowerCase('uk')` → `toLocaleLowerCase(language)` з `useI18n()`, як у `section-header.tsx` (T056) per Constitution V (partial)
+
+---
+
+## Phase 10: Convergence
+
+- [ ] T058 Синхронізувати нативні проєкти з опціями плагіна `expo-localization` з `app.json` (`supportedLocales: ["en", "uk"]`, T001): `android/` і `ios/` є в git і не перегенеровані — в `android/app/src/main/AndroidManifest.xml` немає `locale|layoutDirection` у `configChanges` і `android:localeConfig`, в `ios/utilityledger/Info.plist` немає `CFBundleLocalizations`. На емуляторі Android зміна мови системи в режимі «Як у системі» перестворює Activity і скидає навігацію (з «Профіль → Мова» на «Обʼєкти»). Застосувати зміни плагіна (`npx expo prebuild` або той самий результат), зібрати `npx expo run:android` і перевірити, що після зміни мови системи відкритий екран лишається, а в налаштуваннях Android зʼявився вибір мови застосунку per FR-010, plan: research R4 (partial)
+- [ ] T059 Не показувати фатальну помилку, коли в збірці немає `ExpoLocalization`: у `src/i18n/device-language.ts` лінивий `require('expo-localization')` у `try/catch` Metro все одно передає в `ErrorUtils.reportFatalError` (`guardedLoadModule`), тож стара development build показує червоний екран «Cannot find native module 'ExpoLocalization'» (у release-збірці це падіння). Перед `require` перевіряти наявність модуля (`requireOptionalNativeModule('ExpoLocalization')` з `expo` або `globalThis.expo?.modules?.ExpoLocalization`) і повертати `'en'`, якщо його немає per spec Edge Cases «збірка без модуля визначення мови не падає» (partial)
