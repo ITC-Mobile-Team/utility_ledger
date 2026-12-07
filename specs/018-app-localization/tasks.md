@@ -216,3 +216,10 @@ description: "Task list for 018-app-localization"
 - Коміт після кожної задачі або логічної групи; коміт, що змінює патерн, містить оновлений файл `docs/patterns/`.
 - Українські тексти переносяться в `src/i18n/uk/` дослівно — регресії української версії неприпустимі (SC-002).
 - `supportedLocales` (T001) — єдина нативна зміна; решта доставляється OTA.
+
+---
+
+## Phase 8: Convergence
+
+- [ ] T055 Узгодити `specs/018-app-localization/contracts/i18n.md` з реалізацією: у типі `I18n` немає поля `plural(count, forms)` — множина береться функціями словника `t.format.plural.<слово>(count)` (як у `src/i18n/index.ts` і `docs/patterns/localization.md`); оновити опис типу й пункт про стабільність обʼєктів per plan: `src/i18n` contract (contradicts)
+- [ ] T056 Прибрати зашиту локаль у `src/views/objects/section-header.tsx`: `title.toLocaleUpperCase('uk')` → `toLocaleUpperCase(language)` з `useI18n()`, як у `icon-picker.tsx` і `bill.tsx` per Constitution V (partial)
