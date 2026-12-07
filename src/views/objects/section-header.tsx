@@ -1,4 +1,5 @@
 import { HStack, ThemedText } from '@/components';
+import { useI18n } from '@/i18n';
 import { StyleSheet } from 'react-native';
 
 type SectionHeaderProps = {
@@ -13,6 +14,7 @@ export function SectionHeader({
   trailing,
   variant = 'section',
 }: SectionHeaderProps) {
+  const { language } = useI18n();
   if (variant === 'overline') {
     return (
       <ThemedText
@@ -21,7 +23,7 @@ export function SectionHeader({
         accessibilityRole='header'
         style={styles.overline}
       >
-        {title.toLocaleUpperCase('uk')}
+        {title.toLocaleUpperCase(language)}
       </ThemedText>
     );
   }
