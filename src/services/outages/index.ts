@@ -13,6 +13,7 @@ export const outageSettingsRepository =
 export {
   cancelOutageNotifications,
   configureOutageNotifications,
+  ensureExactAlarmPermission,
   ensureNotificationPermission,
   showNotificationPermissionAlert,
   syncOutageNotifications,

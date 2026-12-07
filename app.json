@@ -23,6 +23,7 @@
       },
       "predictiveBackGestureEnabled": false,
       "package": "com.bogdanpoh.utilityledger",
+      "permissions": ["android.permission.SCHEDULE_EXACT_ALARM"],
       "googleServicesFile": "./google-services.json"
     },
     "web": {

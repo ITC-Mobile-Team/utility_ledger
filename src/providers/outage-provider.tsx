@@ -1,4 +1,5 @@
 import {
+  ensureExactAlarmPermission,
   ensureNotificationPermission,
   type FetchScheduleOptions,
   getProviderForCity,
@@ -261,6 +262,8 @@ export function useOutageNotificationToggle() {
       showNotificationPermissionAlert(language);
       return;
     }
+    // Відмова в точному часі не заважає: нагадування прийдуть, але неточно
+    if (enabled) await ensureExactAlarmPermission(language);
     const current = repository.getSnapshot();
     const next = {
       ...current,

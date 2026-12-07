@@ -11,4 +11,9 @@ export const notifications: GroupTranslations<'notifications'> = {
   permissionMessage:
     'Allow notifications for the app in Settings to get outage warnings.',
   openSettings: 'Settings',
+  exactAlarmTitle: 'On-time reminders',
+  exactAlarmMessage:
+    'To get the warning exactly at the chosen time before an outage, allow "Alarms & reminders" for the app. Otherwise Android may delay it by up to an hour.',
+  exactAlarmLater: 'Not now',
+  exactAlarmAllow: 'Allow',
 };

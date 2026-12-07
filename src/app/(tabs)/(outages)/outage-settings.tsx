@@ -21,6 +21,7 @@ import {
 } from '@/providers/outage-provider';
 import {
   normalizeNotificationSettings,
+  ensureExactAlarmPermission,
   ensureNotificationPermission,
   getProviderForCity,
   NOTIFICATION_LEADS,
@@ -103,6 +104,8 @@ export default function OutageSettingsScreen() {
       return;
     }
     setNotifications((current) => ({ ...current, enabled }));
+    // Точний час на Android; нагадування переплануються при збереженні
+    if (enabled) void ensureExactAlarmPermission(language);
   };
 
   const provider = getProviderForCity(city);

@@ -51,6 +51,44 @@ export async function ensureNotificationPermission(
   return requested.granted;
 }
 
+// Точний час нагадувань на Android 12+. Без дозволу SCHEDULE_EXACT_ALARM
+// (на Android 14+ новим установкам його не дають) expo-notifications ставить
+// неточний будильник, і система може відкласти його до години — після
+// початку вимкнення. Якщо дозволу немає, пояснюємо й ведемо в системний екран
+// «Будильники й нагадування». Promise завершується, коли користувач закрив
+// діалог або повернувся з налаштувань; true — точний час дозволено
+export async function ensureExactAlarmPermission(
+  language: AppLanguage,
+): Promise<boolean> {
+  if (Platform.OS !== 'android') return true;
+  const current = await Notifications.getExactAlarmPermissionsAsync();
+  if (current.granted) return true;
+  if (!current.canAskAgain) return false;
+  const t = dictionaries[language].notifications;
+  return new Promise((resolve) => {
+    Alert.alert(
+      t.exactAlarmTitle,
+      t.exactAlarmMessage,
+      [
+        {
+          text: t.exactAlarmLater,
+          style: 'cancel',
+          onPress: () => resolve(false),
+        },
+        {
+          text: t.exactAlarmAllow,
+          onPress: () => {
+            Notifications.requestExactAlarmPermissionsAsync()
+              .then((response) => resolve(response.granted))
+              .catch(() => resolve(false));
+          },
+        },
+      ],
+      { cancelable: true, onDismiss: () => resolve(false) },
+    );
+  });
+}
+
 // Момент часу для «дата + хвилини доби» в поясі постачальника
 function zonedToDate(date: DateKey, minutes: number, timeZone: string) {
   const [y = 1970, m = 1, d = 1] = date.split('-').map(Number);
