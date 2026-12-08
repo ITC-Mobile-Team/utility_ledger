@@ -39,7 +39,7 @@ import {
 } from '@/views';
 import { AccountDataGate } from '@/views/account-data';
 import { useAccountDataStatus } from '@/providers/account-data-provider';
-import { useRouter } from 'expo-router';
+import { useLocalSearchParams, useRouter } from 'expo-router';
 import { useState } from 'react';
 import { RefreshControl, StyleSheet } from 'react-native';
 
@@ -158,12 +158,21 @@ function ScheduleScreen({
   const now = useZonedNow(provider.timeZone);
   const firstQueue = queues[0]?.id ?? '';
   // Стартова черга з налаштувань — лише початковий стан: екран вкладки живе,
-  // поки застосунок відкритий, тож вона діє при холодному запуску, а ручне
-  // перемикання налаштувань не змінює
+  // поки застосунок відкритий, тож вона діє при холодному запуску (і після
+  // швидкої дії «Світло»), а ручне перемикання налаштувань не змінює
   const { startQueue } = useOutageSettings();
   const [selectedQueue, setSelectedQueue] = useState(
     () => getInitialQueue({ queues, startQueue }) ?? firstQueue,
   );
+  // Швидка дія «Світло» відкриває вкладку з новим `at` — тоді знову
+  // вибираємо стартову чергу, навіть якщо екран уже відкритий (стан
+  // підлаштовується під час рендеру, без ефекту)
+  const { at } = useLocalSearchParams<{ at?: string }>();
+  const [handledAt, setHandledAt] = useState(at);
+  if (at !== handledAt) {
+    setHandledAt(at);
+    setSelectedQueue(getInitialQueue({ queues, startQueue }) ?? firstQueue);
+  }
   const [day, setDay] = useState<Day>('today');
   const tint = useThemeColor('powerOnInk');
   const queue = queues.some((item) => item.id === selectedQueue)

@@ -1,4 +1,5 @@
 import { useAuth } from '@/providers/auth-provider';
+import { useQuickActionCapture } from '@/hooks/use-quick-action-capture';
 import { useOnboarding } from '@/providers/onboarding-provider';
 import { PreferencesProvider } from '@/providers/preferences-provider';
 import { configureOutageNotifications } from '@/services/outages';
@@ -12,6 +13,7 @@ configureOutageNotifications();
 function RootNavigator() {
   const { isSignedIn } = useAuth();
   const { hasSeenOnboarding } = useOnboarding();
+  useQuickActionCapture();
   return (
     <Stack screenOptions={{ headerShown: false }}>
       <Stack.Protected guard={!isSignedIn}>

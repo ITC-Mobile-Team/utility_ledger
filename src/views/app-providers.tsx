@@ -10,6 +10,7 @@ import { ThemeProvider } from 'expo-router';
 import type { PropsWithChildren } from 'react';
 import { StyleSheet, View } from 'react-native';
 import { KeyboardProvider } from 'react-native-keyboard-controller';
+import { QuickActionsSync } from './quick-actions-sync';
 
 // Провайдери застосунку, що залежать від теми, тож живуть усередині
 // PreferencesProvider: до першого рендеру він уже виставив вибрану схему, і
@@ -27,7 +28,10 @@ export function AppProviders({ children }: PropsWithChildren) {
                 <AccountDataProvider>
                   <LedgerProvider>
                     <OutageProvider>
-                      <ProfileProvider>{children}</ProfileProvider>
+                      <ProfileProvider>
+                        {children}
+                        <QuickActionsSync />
+                      </ProfileProvider>
                     </OutageProvider>
                   </LedgerProvider>
                 </AccountDataProvider>

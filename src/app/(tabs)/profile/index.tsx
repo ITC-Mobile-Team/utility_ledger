@@ -15,7 +15,10 @@ import {
 } from '@/providers/outage-provider';
 import { useI18n } from '@/i18n';
 import { usePreferences } from '@/providers/preferences-provider';
-import { useProfile } from '@/providers/profile-provider';
+import { useLedgerState } from '@/providers/ledger-provider';
+import { useProfile, useProfileRepository } from '@/providers/profile-provider';
+import { getActiveObjects } from '@/services/ledger';
+import { isQuickActionObjectSelected } from '@/services/quick-actions';
 import {
   getOutageSetupMessage,
   getOutageSetupStatus,
@@ -36,6 +39,7 @@ import {
   OutageSetupNotice,
   ProfileCard,
   RowIcon,
+  QuickActionObjectRow,
   SignInMethodRow,
   StartTabRow,
 } from '@/views/profile';
@@ -58,6 +62,18 @@ export default function ProfileScreen() {
   // Підтвердження приходить із системного діалогу, тож повторний вихід чи
   // видалення блокуємо самі
   const isSigningOut = useRef(false);
+
+  // Адреса швидких дій (docs/patterns/quick-actions.md): вибір, якого вже
+  // немає серед неархівованих, показується як «Остання додана»
+  const ledgerState = useLedgerState();
+  const profileRepository = useProfileRepository();
+  const quickActionObjects = getActiveObjects(ledgerState);
+  const quickActionObjectId = isQuickActionObjectSelected(
+    ledgerState,
+    profile?.quickActionObjectId ?? null,
+  )
+    ? (profile?.quickActionObjectId ?? null)
+    : null;
 
   const name = getDisplayName(profile, t);
   const method = profile?.method ?? null;
@@ -207,6 +223,17 @@ export default function ProfileScreen() {
           <SectionHeader title={t.profile.sections.app} variant='overline' />
           <ListCard>
             <StartTabRow value={startTab} onChange={setStartTab} />
+            {quickActionObjects.length > 0 && (
+              <QuickActionObjectRow
+                objects={quickActionObjects}
+                value={quickActionObjectId}
+                onChange={(objectId) =>
+                  profileRepository
+                    .setQuickActionObject(objectId)
+                    .catch(() => {})
+                }
+              />
+            )}
             <ListRow
               leading={<RowIcon icon='contrast' background='purpleSoft' />}
               trailing={

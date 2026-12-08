@@ -9,6 +9,9 @@ export type UserProfile = {
   nameSource: 'provider' | 'user';
   email: string | null;
   method: SignInMethod | null;
+  // Адреса швидких дій меню іконки; немає або null — «Остання додана»
+  // (docs/patterns/quick-actions.md)
+  quickActionObjectId?: string | null;
 };
 
 // Шар між екранами й сховищем профілю: Firestore (`users/{uid}`) на iOS і
@@ -25,6 +28,8 @@ export interface ProfileRepository {
   syncFromAuth(user: AuthUser): Promise<void>;
   // trim, 1–NAME_MAX_LENGTH символів; при помилці знімок не змінюється
   setName(name: string): Promise<void>;
+  // Адреса швидких дій: id обʼєкта або null — «Остання додана»
+  setQuickActionObject(objectId: string | null): Promise<void>;
 }
 
 // trim, 1–NAME_MAX_LENGTH символів за кодовими точками

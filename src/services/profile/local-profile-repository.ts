@@ -85,5 +85,10 @@ export function createLocalProfileRepository(
       const name = validateName(value);
       await write({ ...profile, name, nameSource: 'user' });
     },
+    async setQuickActionObject(objectId) {
+      if (!profile) throw new Error('Профіль ще не створено');
+      if ((profile.quickActionObjectId ?? null) === objectId) return;
+      await write({ ...profile, quickActionObjectId: objectId });
+    },
   };
 }

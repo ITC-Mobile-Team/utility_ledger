@@ -1,5 +1,8 @@
 import { Stack } from 'expo-router';
 
+// Під екраном, відкритим ззовні (швидка дія), завжди лежить список обʼєктів
+export const unstable_settings = { anchor: 'index' };
+
 export default function ObjectsLayout() {
   return (
     <Stack screenOptions={{ headerShown: false }}>

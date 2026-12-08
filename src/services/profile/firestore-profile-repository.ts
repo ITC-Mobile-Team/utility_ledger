@@ -27,6 +27,17 @@ async function readLegacyProfile(
   }
 }
 
+// Поле адреси швидких дій лише рядок; інше значення — «Остання додана»
+const readProfile = (userId: string, data: StoredProfile): UserProfile => {
+  const { quickActionObjectId, ...rest } = data;
+  return {
+    userId,
+    ...rest,
+    quickActionObjectId:
+      typeof quickActionObjectId === 'string' ? quickActionObjectId : null,
+  };
+};
+
 export function createFirestoreProfileRepository(
   storage: KeyValueStorage,
 ): ProfileRepository {
@@ -67,7 +78,7 @@ export function createFirestoreProfileRepository(
           (snapshot) => {
             if (uid !== next) return;
             profile = snapshot.exists()
-              ? { userId: next, ...(snapshot.data() as StoredProfile) }
+              ? readProfile(next, snapshot.data() as StoredProfile)
               : null;
             emit();
             resolve();
@@ -128,6 +139,11 @@ export function createFirestoreProfileRepository(
       if (!profile) throw new Error('Профіль ще не створено');
       const name = validateName(value);
       write({ ...profile, name, nameSource: 'user' });
+    },
+    async setQuickActionObject(objectId) {
+      if (!profile) throw new Error('Профіль ще не створено');
+      if ((profile.quickActionObjectId ?? null) === objectId) return;
+      write({ ...profile, quickActionObjectId: objectId });
     },
   };
 }

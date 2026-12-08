@@ -3,10 +3,13 @@ import { useSegments } from 'expo-router';
 import { NativeTabs } from 'expo-router/native-tabs';
 import { useThemeColor } from '@/hooks/use-theme-colors';
 import { useOpenStartTab } from '@/hooks/use-open-start-tab';
+import { useQuickActionNavigation } from '@/hooks/use-quick-action-navigation';
 import { useI18n } from '@/i18n';
 
 export default function TabsLayout() {
   useOpenStartTab();
+  // Після стартової вкладки: та пропускає перехід, якщо є швидка дія
+  useQuickActionNavigation();
   const { t } = useI18n();
   const segments = useSegments();
   // Таб-бар видно лише на кореневих екранах табів: усе, що відкрито

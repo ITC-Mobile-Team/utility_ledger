@@ -17,6 +17,7 @@ import { editName } from './edit-name';
 import { language } from './language';
 import { theme } from './theme';
 import { startTab } from './start-tab';
+import { quickActions } from './quick-actions';
 import { legal } from './legal';
 import { notifications } from './notifications';
 import { errors } from './errors';
@@ -41,6 +42,7 @@ export const en: Translations = {
   language,
   theme,
   startTab,
+  quickActions,
   legal,
   notifications,
   errors,
