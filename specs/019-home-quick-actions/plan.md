@@ -12,7 +12,7 @@
 
 **Language/Version**: TypeScript 5, React 19 з React Compiler, Expo SDK 58 (`expo@^58.0.14`), Expo Router 58
 
-**Primary Dependencies**: новий `expo-quick-actions` (через `npx expo install`); наявні `expo-router`, `@expo/ui` (меню рядка профілю), `@react-native-firebase/firestore`
+**Primary Dependencies**: новий `expo-quick-actions` (через `npx expo install`) з iOS-латкою через dev-залежність `patch-package` ([R8](research.md#r8-холодний-запуск-на-ios-і-латка-expo-quick-actions)); наявні `expo-router`, `@expo/ui` (меню рядка профілю), `@react-native-firebase/firestore`
 
 **Storage**: Firestore `users/{uid}` — нове поле `quickActionObjectId` у профілі; офлайн-кеш SDK
 
@@ -34,9 +34,9 @@
 
 | Принцип | Статус | Як виконано |
 | --- | --- | --- |
-| I. Expo за документацією версії | ✅ | Перевірено індекс `llms.txt` і `v58.0.0` — офіційного модуля немає; сторонній `expo-quick-actions` обґрунтовано в R1; встановлення `npx expo install`; ризик сумісності з SDK 58 — перша задача з `npx expo-doctor` |
+| I. Expo за документацією версії | ✅ | Перевірено індекс `llms.txt` і `v58.0.0` — офіційного модуля немає; сторонній `expo-quick-actions` обґрунтовано в R1; встановлення `npx expo install`; ризик сумісності з SDK 58 — перша задача з `npx expo-doctor`. Стороння dev-залежність `patch-package` (через `npx expo install … -- --save-dev`, `postinstall`) — обґрунтовано в R8: в Expo немає засобу латати нативний код пакета, а без латки дія холодного запуску на iOS губиться |
 | II. Expo Router і `src/` | ✅ | Логіка в `src/services/quick-actions/`, хуки в `src/hooks/`, рядок у `src/views/profile/`; у `src/app/` лише виклики хуків, `anchor` у `(objects)/_layout.tsx` і читання параметра на `(outages)/index.tsx` |
-| III. CNG | ✅ | Лише плагін `expo-quick-actions` і `androidIcons` в `app.json`; `ios/`/`android/` не редагуються. **Потрібна нова development build**, OTA недостатньо |
+| III. CNG | ✅ | Лише плагін `expo-quick-actions` і `androidIcons` в `app.json`; `ios/`/`android/` не редагуються; латка змінює нативний Swift-код пакета в `node_modules`, а не згенеровані каталоги. **Потрібна нова development build** (і після кожної зміни латки), OTA недостатньо |
 | IV. Дизайн і патерни | ✅ | Артборди «16 · Профіль» і темна версія — додати рядок «Адреса для швидких дій» під «Стартова вкладка» (задача на канвас). Патерни: `pickers.md` (короткий вибір — нативне меню), `navigation.md` (`useRouter`), `tab-bar.md` (стартова вкладка), `outage-providers.md` (стартова черга), `user-data.md` (профіль у Firestore), `localization.md`, `test-ids.md`, `buttons.md`. Новий патерн `docs/patterns/quick-actions.md` + індекс `README.md`; доповнення в `tab-bar.md` (пріоритет дії над стартовою вкладкою) |
 | V. Дві мови | ✅ | Нова група `src/i18n/{uk,en}/quick-actions.ts`; назва адреси не перекладається; місяць у підзаголовку — через `format` |
 | VI. Lint і typecheck | ✅ | Остання задача `tasks.md` |
