@@ -6,7 +6,7 @@
 
 ## Summary
 
-Нова сторінка «iPhone Duo» в канвасі Claude Design (`docs/design.md`) з макетами застосунку для трьох розгорнутих станів пристрою: ландшафт (дві панелі обабіч вертикального згину, бічні вкладки), портрет (одна панель, на горизонтальному згині — проміжок, бічні вкладки) і Split View (застосунок на половині екрана з телефонним компонуванням). Еталон — принцип «Built for Duo», як у Telegram на worksonduo.com. Розміри @3x з офіційних пікселів Apple: 890 × 626 / 626 × 890 pt, згин на 445 ([research.md](research.md)). Усього 164 інтерактивні артборди за інвентарем [contracts/canvas-duo-page.md](contracts/canvas-duo-page.md) + стилі `project/duo.css`; наявні сторінки й `ui.css` не змінюються.
+Нова сторінка «iPhone Duo» в канвасі Claude Design (`docs/design.md`) з макетами застосунку для трьох розгорнутих станів пристрою: ландшафт (дві панелі обабіч вертикального згину, бічні вкладки), портрет (одна панель, на горизонтальному згині — проміжок, бічні вкладки) і Split View (застосунок на половині екрана з телефонним компонуванням). Еталон — принцип «Built for Duo», як у Telegram на worksonduo.com. Розміри @3x з офіційних пікселів Apple: 890 × 626 / 626 × 890 pt, згин на 445 ([research.md](research.md)). Усього 118 інтерактивних артбордів (Split View — лише 10 головних екранів) за інвентарем [contracts/canvas-duo-page.md](contracts/canvas-duo-page.md) + стилі `project/duo.css`; наявні сторінки й `ui.css` не змінюються.
 
 ## Technical Context
 
@@ -26,7 +26,7 @@
 
 **Constraints**: один артборд записано — один надіслано (правило типу); кожна публікація з `shared_live: "public"`; `canvas.json` перечитувати перед кожною зміною розкладки; ±16 pt від згину без елементів
 
-**Scale/Scope**: 52 + 56 + 56 = 164 артборди, 1 новий CSS-файл, 5 нотаток, 1 нова сторінка канвасу; рядок у `docs/design.md`
+**Scale/Scope**: 52 + 56 + 10 = 118 артбордів, 1 новий CSS-файл, 5 нотаток, 1 нова сторінка канвасу; рядок у `docs/design.md`
 
 ## Constitution Check
 
@@ -63,11 +63,11 @@ specs/020-duo-canvas-designs/
 ```text
 canvas (артефакт, docs/design.md)
 └── project/
-    ├── canvas.json                      # + сторінка duo, 164 записи boards, 5 нотаток, order
+    ├── canvas.json                      # + сторінка duo, 118 записів boards, 5 нотаток, order
     ├── duo.css                          # нове: .duo, .duo-rail, .pane*, .fold*, .split-other
     ├── DuoL_<Стем>.dc.html  × 52        # ландшафт 890 × 626
     ├── DuoP_<Стем>.dc.html  × 56        # портрет 626 × 890
-    └── DuoS_<Стем>.dc.html  × 56        # Split View 890 × 626
+    └── DuoS_<Стем>.dc.html  × 10        # Split View 890 × 626
 docs/design.md                           # + абзац про сторінку «iPhone Duo»
 ```
 

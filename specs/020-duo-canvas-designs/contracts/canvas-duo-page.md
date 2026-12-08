@@ -33,7 +33,7 @@
 | Правила й закритий стан | — | 0 | стікери | — |
 | Відкритий — ландшафт | `duoLand` «Відкритий — ландшафт», y = 700 | 1000 | 890 × 626 | 9 |
 | Відкритий — портрет | `duoPort` «Відкритий — портрет», y = 8000 | 8300 | 626 × 890 | 10 |
-| Split View | `duoSplit` «Split View», y = 18700 | 19000 | 890 × 626 | 10 |
+| Split View | `duoSplit` «Split View», y = 18700 | 19000 | 890 × 626 | 1 |
 
 Стікери: `duoRules` (x 0, y 0, w 640) — правила компонування з FR-010; `duoClosed` (x 720, y 0, w 560) — закритий стан: використовуються телефонні артборди сторінки «Світла тема», зовнішній екран 466 × 678 pt.
 
@@ -96,7 +96,7 @@
 | | `Onboarding` | ілюстрація 20 | текст і кнопки 20 |
 | | `Privacy` | заголовок і зміст 18 | текст 18 |
 
-## Інвентар: портрет і Split View (по 56)
+## Інвентар: портрет (56)
 
 Один артборд на кожен стан FR-007; стем = стем телефонного артборда; ряди — флоу FR-007.
 
@@ -112,6 +112,10 @@
 | Світло | `Outage`, `OutageEmpty`, `OutageLoading`, `OutageTomorrow`, `OutageCityMissing`, `OutageSettingsEmpty`, `OutageSettings` |
 | Профіль | `More`, `MoreLoading`, `MoreSignOut`, `MoreDelete`, `EditName`, `Theme`, `Language` |
 | Одноколонкові | `Auth`, `AuthError`, `Onboarding`, `Privacy` |
+
+## Інвентар: Split View (10)
+
+Один ряд, головний екран кожного флоу (FR-013): `Properties`, `Property`, `PropertyMonth`, `MonthAddReading`, `MonthCalculation`, `PropertyMeters`, `Analytics`, `Outage`, `More`, `Auth`.
 
 **Портрет**: бічна панель 72 pt ліворуч, вміст на решті ширини (554 pt); на y = 445 ± 16 — лише проміжок між картками, рядками чи секціями; діалоги — у верхній половині.
 **Split View**: застосунок 445 pt завширшки з телефонним компонуванням і нижнім `.tabbar`; права половина — `.split-other` (нейтральна заглушка без тексту, крім підпису «Інший застосунок»).
