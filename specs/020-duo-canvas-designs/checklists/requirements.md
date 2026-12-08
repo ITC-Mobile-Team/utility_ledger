@@ -13,7 +13,7 @@
 
 ## Requirement Completeness
 
-- [ ] No [NEEDS CLARIFICATION] markers remain
+- [x] No [NEEDS CLARIFICATION] markers remain
 - [x] Requirements are testable and unambiguous
 - [x] Success criteria are measurable
 - [x] Success criteria are technology-agnostic (no implementation details)
@@ -31,6 +31,6 @@
 
 ## Notes
 
-- Лишається одне питання: FR-007 — які екрани малювати для розгорнутих станів (обсяг роботи від ~20 до ~270 артбордів).
+- FR-007 уточнено (варіант B): головні екрани флоу + службові стани, перелік у spec.md.
 - Напіввідкритий стан свідомо поза обсягом: worksonduo.com його не описує.
 - Items marked incomplete require spec updates before `/speckit-clarify` or `/speckit-plan`
