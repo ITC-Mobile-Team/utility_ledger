@@ -148,3 +148,9 @@ Polish:  T031 ‖ T032 ‖ T033 → T034 → T035.
 2. Додати US2 (розрахунок) — обидві P1-дії.
 3. US3 і US5 — системні вкладки; US4 — вибір адреси в профілі й канвас.
 4. Polish: патерни, повний quickstart на iOS і Android, lint і typecheck, коміт після кожної фази.
+
+---
+
+## Phase 9: Convergence
+
+- [ ] T036 CRITICAL: Пояснити в `specs/019-home-quick-actions/plan.md` (Technical Context / Constitution Check) і `research.md` нову сторонню dev-залежність `patch-package` і латку `patches/expo-quick-actions+6.0.2.patch`: у scene-життєвому циклі SDK 58 дія холодного запуску на iOS приходить через `performActionFor` до підписки JS і губиться; модуля Expo для швидких дій немає, тож латаємо `expo-quick-actions` (лінивий `initial`, збереження дії до підписки); зміна нативна — потрібна нова development build per Constitution I (contradicts)
