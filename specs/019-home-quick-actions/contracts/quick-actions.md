@@ -5,11 +5,11 @@
 | # | `id` | Заголовок uk / en | Підзаголовок (iOS) | Іконка iOS / Android | Показується, коли | Перехід |
 | --- | --- | --- | --- | --- | --- | --- |
 | 1 | `object` | назва адреси | «Внести дані» / "Add readings" | `symbol:building` / `apartment` | є неархівована адреса, ввійшов | `/[objectId]`, під ним список |
-| 2 | `bill` | «Розрахунок» / "Bill" | «Дім · грудень» / "Дім · December" | `symbol:doc.text` / `receipt_long` | є адреса з ≥ 1 місяцем | список → `/[objectId]` → `/[objectId]/[month]` → `/[objectId]/[month]/bill` |
-| 3 | `outages` | «Світло» / "Power" | назва стартової черги (`Черга 3.2` / `Queue 3.2`) або немає | `symbol:lightbulb` / `lightbulb` | завжди | `/(tabs)/(outages)?at=<ms>`, вибрана `getInitialQueue(settings)` |
+| 2 | `bill` | iOS: «Розрахунок» / "Bill"; Android: «Розрахунок · Дім» / "Bill · Дім" | «Дім · грудень» / "Дім · December" | `symbol:doc.text` / `receipt_long` | є адреса з ≥ 1 місяцем | список → `/[objectId]` → `/[objectId]/[month]` → `/[objectId]/[month]/bill` |
+| 3 | `outages` | «Світло» / "Outages" | назва стартової черги (`Черга 3.2` / `Queue 3.2`) або немає | `symbol:lightbulb` / `lightbulb` | завжди | `/(tabs)/(outages)?at=<ms>`, вибрана `getInitialQueue(settings)` |
 | 4 | `analytics` | «Аналітика» / "Analytics" | — | `symbol:chart.xyaxis.line` / `show_chart` | завжди | `/(tabs)/analytics` |
 
-Англійські тексти — з тих самих ключів, що таб-бар і екран рахунку (`t.tabs.*`, `t.bill.title`), де вони збігаються; нові ключі — у групі `quickActions`.
+Заголовки «Розрахунок», «Світло», «Аналітика» — з наявних ключів `t.bill.title`, `t.tabs.outages`, `t.tabs.analytics`; підзаголовок черги — `t.outages.queue(id)`. Нові ключі групи `quickActions` — лише тексти, яких ще немає (підзаголовки, рядок профілю, Android-заголовок розрахунку). Підзаголовки показуються лише на iOS.
 
 ## Рядок профілю «Адреса для швидких дій»
 

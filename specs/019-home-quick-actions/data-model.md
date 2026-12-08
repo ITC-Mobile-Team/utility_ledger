@@ -26,7 +26,7 @@ resolveQuickActionTarget(state: LedgerState, quickActionObjectId: string | null)
 | Поле | Значення |
 | --- | --- |
 | `id` | `'object' \| 'bill' \| 'outages' \| 'analytics'` |
-| `title` | `object`: назва адреси (дані користувача, не перекладається); `bill`: `t.quickActions.bill`; `outages`: `t.quickActions.outages`; `analytics`: `t.quickActions.analytics` |
+| `title` | `object`: назва адреси (дані користувача, не перекладається); `bill`: iOS — `t.bill.title`, Android — `t.quickActions.billWithAddress(адреса)` («Розрахунок · Дім»); `outages`: `t.tabs.outages`; `analytics`: `t.tabs.analytics` |
 | `subtitle` (лише iOS) | `object`: `t.quickActions.objectSubtitle` («Внести дані»); `bill`: `«<адреса> · <місяць>»` через `format`; `outages`: назва стартової черги, якщо є; `analytics`: немає |
 | `icon` | R2 |
 | `params` | `object`: `{ objectId }`; `bill`: `{ objectId, month }`; інші — `{}` |
@@ -35,7 +35,7 @@ resolveQuickActionTarget(state: LedgerState, quickActionObjectId: string | null)
 
 ## PendingQuickAction (стан модуля) — `src/services/quick-actions/pending.ts`
 
-- `{ id, params } | null`; `setPending`, `takePending`, `hasPending`.
+- `{ id, params } | null`; `setPending`, `takePending`, `hasPending`, `subscribePending(listener) → unsubscribe` (сповіщає про нову дію, коли застосунок уже відкритий).
 - Заповнює `useQuickActionCapture` (лише коли таби доступні), забирає `useQuickActionNavigation`. Повторна дія з фону замінює незабрану.
 
 ## Переходи
