@@ -118,7 +118,7 @@ description: "Task list for 019-home-quick-actions"
 
 - [X] T031 [P] Створити патерн `docs/patterns/quick-actions.md` (модуль і чому не офіційний, набір дій і умови показу, адреса з профілю, черга дії й guard входу, пріоритет над стартовою вкладкою, навігація з історією, SF Symbols/Android-іконки як виключення з `icons.md`, subtitle лише iOS, потрібна development build) і додати рядок в індекс `docs/patterns/README.md`
 - [X] T032 [P] Доповнити `docs/patterns/tab-bar.md` («Стартова вкладка»: швидка дія має пріоритет) і `docs/patterns/pickers.md` (короткий вибір — ще й адреса швидких дій)
-- [ ] T033 [P] Перевірити рядок профілю скілом `ui-check` за testID `profile.quickActionObject` (схема `docs/patterns/test-ids.md`): відкриття меню, вибір адреси, повернення «Остання додана»
+- [X] T033 [P] Перевірити рядок профілю скілом `ui-check` за testID `profile.quickActionObject` (схема `docs/patterns/test-ids.md`): відкриття меню, вибір адреси, повернення «Остання додана»
 - [ ] T034 Пройти сценарії `specs/019-home-quick-actions/quickstart.md` на iOS Simulator і Android (меню — довгим натисканням на іконку); у т.ч. зміну мови (англійські тексти, назва адреси без змін), вихід з акаунта (лише «Світло», «Аналітика», дотик → вхід), Android-заголовок «Розрахунок · Дім»; заміряти час від дотику до відкритого екрана з холодного запуску на обох платформах — ≤ 3 с (SC-001), результат записати в підсумок spec.md
 - [ ] T035 Запустити `npx expo lint` і `npx tsc --noEmit`, виправити всі помилки; після цього поставити в `specs/019-home-quick-actions/spec.md` **Status**: Implemented з коротким підсумком
 
