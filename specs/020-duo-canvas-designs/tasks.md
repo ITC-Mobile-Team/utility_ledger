@@ -66,7 +66,7 @@ description: "Task list for 020-duo-canvas-designs"
 - [ ] T011 [US1] Світло (джерела `Outage.dc.html`, `OutageSettings.dc.html`): `project/DuoL_Outage.dc.html` (20 графік черги | 21b налаштування черг)
 - [ ] T012 [US1] Профіль (джерела `More.dc.html`, `Theme.dc.html`, `Language.dc.html`, `EditName.dc.html`): `project/DuoL_MoreTheme.dc.html` (16 | 16d), `project/DuoL_MoreLanguage.dc.html` (16 | 16h), `project/DuoL_MoreEditName.dc.html` (16 | 17), `project/DuoL_MoreNoSelection.dc.html` (16 | `.pane-hint` «Виберіть налаштування»)
 - [ ] T013 [US1] Одноколонкові на дві половини (джерела `Auth.dc.html`, `Onboarding.dc.html`, `Privacy.dc.html`): `project/DuoL_Auth.dc.html` (заголовок і опис | кнопки входу), `project/DuoL_Onboarding.dc.html` (ілюстрація | текст і кнопки), `project/DuoL_Privacy.dc.html` (заголовок і зміст | текст); без бічних вкладок — як на телефоні цих екранів немає таб-бару
-- [ ] T014 [US1] Перевірити US1 за `specs/020-duo-canvas-designs/quickstart.md` (кроки 3 і 6 для `DuoL_`): згин, бічні вкладки, переходи; виправити знайдене одним проходом і однією публікацією на артборд
+- [ ] T014 [US1] Перевірити US1 за `specs/020-duo-canvas-designs/quickstart.md` (кроки 3 і 6 для `DuoL_`): згин, бічні вкладки, переходи; довгі назви адрес і великі суми обрізаються за телефонними правилами й не заходять на згин; виправити знайдене одним проходом і однією публікацією на артборд
 
 **Checkpoint**: MVP — ландшафт головних екранів готовий і клікабельний.
 
@@ -82,7 +82,7 @@ description: "Task list for 020-duo-canvas-designs"
 - [ ] T016 [US2] Портрет (джерела `MonthAddReading.dc.html`, `MonthCalculation.dc.html`, `PropertyMeters.dc.html`): `project/DuoP_MonthAddReading.dc.html`, `project/DuoP_MonthCalculation.dc.html`, `project/DuoP_PropertyMeters.dc.html`
 - [ ] T017 [US2] Портрет (джерела `Analytics.dc.html`, `Outage.dc.html`, `More.dc.html`, `Auth.dc.html`): `project/DuoP_Analytics.dc.html`, `project/DuoP_Outage.dc.html`, `project/DuoP_More.dc.html`, `project/DuoP_Auth.dc.html` (без бічних вкладок)
 - [ ] T018 [US2] Split View (джерела ті самі, що T015–T016): `project/DuoS_Properties.dc.html`, `project/DuoS_Property.dc.html`, `project/DuoS_PropertyMonth.dc.html`, `project/DuoS_MonthAddReading.dc.html`, `project/DuoS_MonthCalculation.dc.html`
-- [ ] T019 [US2] Split View (джерела ті самі, що T016–T017): `project/DuoS_PropertyMeters.dc.html`, `project/DuoS_Analytics.dc.html`, `project/DuoS_Outage.dc.html`, `project/DuoS_More.dc.html`, `project/DuoS_Auth.dc.html`
+- [ ] T019 [US2] Split View (джерела ті самі, що T016–T017): `project/DuoS_PropertyMeters.dc.html`, `project/DuoS_Analytics.dc.html`, `project/DuoS_Outage.dc.html`, `project/DuoS_More.dc.html`, `project/DuoS_Auth.dc.html` (без таб-бару, як на телефоні)
 - [ ] T020 [US2] Перевірити US2 за `quickstart.md` (кроки 3 і 6 для `DuoP_` і `DuoS_`); виправити знайдене
 
 **Checkpoint**: усі три розгорнуті стани мають головні екрани.
@@ -111,7 +111,7 @@ description: "Task list for 020-duo-canvas-designs"
 - [ ] T029 [US3] Показник, розрахунок, послуги (джерела однойменні): `project/DuoP_MonthReadingTyping.dc.html`, `project/DuoP_MonthReadingError.dc.html`, `project/DuoP_MonthEditReading.dc.html`, `project/DuoP_BillAmount.dc.html`, `project/DuoP_MonthCalculationEmpty.dc.html`, `project/DuoP_MonthCalculationOpen.dc.html`, `project/DuoP_PropertyMetersEmpty.dc.html`, `project/DuoP_PropertyMetersSwipe.dc.html`, `project/DuoP_PropertyAddMeter.dc.html`, `project/DuoP_EmojiPicker.dc.html`
 - [ ] T030 [US3] Аналітика і світло (джерела однойменні): `project/DuoP_AnalyticsEmpty.dc.html`, `project/DuoP_AnalyticsLoading.dc.html`, `project/DuoP_AnalyticsPickerStart.dc.html`, `project/DuoP_AnalyticsAddressSheet.dc.html`, `project/DuoP_AnalyticsDetail.dc.html`, `project/DuoP_OutageEmpty.dc.html`, `project/DuoP_OutageLoading.dc.html`, `project/DuoP_OutageTomorrow.dc.html`, `project/DuoP_OutageCityMissing.dc.html`, `project/DuoP_OutageSettingsEmpty.dc.html`, `project/DuoP_OutageSettings.dc.html`
 - [ ] T031 [US3] Профіль і одноколонкові (джерела однойменні): `project/DuoP_MoreLoading.dc.html`, `project/DuoP_MoreSignOut.dc.html`, `project/DuoP_MoreDelete.dc.html`, `project/DuoP_EditName.dc.html`, `project/DuoP_Theme.dc.html`, `project/DuoP_Language.dc.html`, `project/DuoP_AuthError.dc.html`, `project/DuoP_Onboarding.dc.html`, `project/DuoP_Privacy.dc.html`
-- [ ] T032 [US3] Перевірити US3 за `quickstart.md` (кроки 2, 3, 5): 52 `DuoL_`, 56 `DuoP_`, 10 `DuoS_`; кожен стем контракту є; згин; пошук за номером; виправити знайдене
+- [ ] T032 [US3] Перевірити US3 за `quickstart.md` (кроки 2, 3, 5): 52 `DuoL_`, 56 `DuoP_`, 10 `DuoS_`; кожен стем контракту є; згин; довгі назви адрес і великі суми обрізаються за телефонними правилами й не заходять на згин; пошук за номером; виправити знайдене
 
 **Checkpoint**: сторінка повна за FR-007 і FR-013.
 
@@ -119,9 +119,10 @@ description: "Task list for 020-duo-canvas-designs"
 
 ## Phase 6: Polish & Cross-Cutting Concerns
 
-- [ ] T033 [P] Доповнити `docs/design.md` абзацом про сторінку «iPhone Duo»: що на ній (ландшафт, портрет, Split View, правила в стікері), назви файлів `DuoL_`/`DuoP_`/`DuoS_`, що закритий стан = телефонні артборди
-- [ ] T034 Пройти весь `specs/020-duo-canvas-designs/quickstart.md`, зокрема крок 4 (SC-004): порівняти поточний `canvas.json` і версії файлів з `<root>/baseline/` — змінилися лише записи `page: "duo"`, нотатки `duo*`, `pages` і хвіст `order`; телефонні артборди й `project/ui.css` не змінилися; крок 7 (стікер правил відповідає на всі питання компонування)
-- [ ] T035 Запустити `npx expo lint` і `npx tsc --noEmit`, виправити помилки; поставити в `specs/020-duo-canvas-designs/spec.md` **Status**: Implemented з коротким підсумком; видалити робочу теку `<root>` у scratchpad
+- [ ] T033 [P] Створити `docs/patterns/duo-layout.md`: стани пристрою (розміри 890 × 626 / 626 × 890 pt, згин на 445), пари панелей у ландшафті (FR-012), портрет однією панеллю з проміжком на згині, бічні вкладки 72 pt / нижній таб-бар у Split View, зона ±16 pt, одноколонкові екрани на дві половини, порожній стан праворуч, аркуші й діалоги над своєю панеллю, посилання на сторінку «iPhone Duo» канвасу; додати рядок в індекс `docs/patterns/README.md` (FR-014). Тексти правил мають збігатися зі стікером `duoRules` (T005)
+- [ ] T034 [P] Доповнити `docs/design.md` абзацом про сторінку «iPhone Duo»: що на ній (ландшафт, портрет, Split View, правила в стікері), назви файлів `DuoL_`/`DuoP_`/`DuoS_`, що закритий стан = телефонні артборди
+- [ ] T035 Пройти весь `specs/020-duo-canvas-designs/quickstart.md`, зокрема крок 4 (SC-004): порівняти поточний `canvas.json` і версії файлів з `<root>/baseline/` — змінилися лише записи `page: "duo"`, нотатки `duo*`, `pages` і хвіст `order`; телефонні артборди й `project/ui.css` не змінилися; крок 7 (стікер правил відповідає на всі питання компонування)
+- [ ] T036 Запустити `npx expo lint` і `npx tsc --noEmit`, виправити помилки; поставити в `specs/020-duo-canvas-designs/spec.md` **Status**: Implemented з коротким підсумком; видалити робочу теку `<root>` у scratchpad
 
 ---
 
@@ -131,14 +132,14 @@ description: "Task list for 020-duo-canvas-designs"
 - **US1 (T006–T014)** — MVP, першою.
 - **US2 (T015–T020)** і **US3 (T021–T032)** залежать лише від Foundational; посилання на артборди іншої історії допустимі наперед (правило 5). Виконуються після US1 за пріоритетом.
 - Усі публікації послідовні (одна `base_version`); паралельно можна лише готувати текст наступного артборда, поки не надіслано попередній, — але писати файл лише після надсилання попереднього (правило типу).
-- **Polish (T033–T035)** — після всіх історій; T033 можна будь-коли після T005; T035 — останній.
+- **Polish (T033–T036)** — після всіх історій; T033 і T034 можна будь-коли після T005 (коміт разом із `tasks.md`); T036 — останній.
 - Коміт `tasks.md` (позначки виконаних задач) і `docs/design.md` — після кожної фази.
 
 ## Parallel Example
 
 ```text
 Setup:  T001 ‖ T002 → T003
-Polish: T033 ‖ (T034 після US3) → T035
+Polish: T033 ‖ T034 ‖ (T035 після US3) → T036
 Артборди всередині задач — строго по одному: записати → опублікувати → наступний.
 ```
 
@@ -147,4 +148,4 @@ Polish: T033 ‖ (T034 після US3) → T035
 1. **MVP**: Setup + Foundational + US1 — 16 артбордів ландшафту з головними екранами; уже придатні для старту верстки двопанельного режиму.
 2. US2 — портрет і Split View головних екранів (20 артбордів): видно, коли згортати дві панелі в одну.
 3. US3 — службові стани (82 артборди), ряд за рядом.
-4. Polish — `docs/design.md`, повна перевірка, lint і typecheck, статус специфікації.
+4. Polish — патерн `docs/patterns/duo-layout.md`, `docs/design.md`, повна перевірка, lint і typecheck, статус специфікації.
