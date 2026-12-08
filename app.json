@@ -136,6 +136,29 @@
         {
           "supportedLocales": ["en", "uk"]
         }
+      ],
+      [
+        "expo-quick-actions",
+        {
+          "androidIcons": {
+            "qa_object": {
+              "foregroundImage": "./assets/images/quick-actions/object.png",
+              "backgroundColor": "#14213A"
+            },
+            "qa_bill": {
+              "foregroundImage": "./assets/images/quick-actions/bill.png",
+              "backgroundColor": "#14213A"
+            },
+            "qa_outages": {
+              "foregroundImage": "./assets/images/quick-actions/outages.png",
+              "backgroundColor": "#14213A"
+            },
+            "qa_analytics": {
+              "foregroundImage": "./assets/images/quick-actions/analytics.png",
+              "backgroundColor": "#14213A"
+            }
+          }
+        }
       ]
     ],
     "experiments": {

@@ -1,7 +1,8 @@
 // Растеризує вихідні SVG іконки й splash у PNG точних розмірів.
 // Запуск з кореня проєкту (інтерпретатор swift падає в AppKit, тому компілюємо):
 //   swiftc -O scripts/render-icons.swift -o /tmp/render-icons && /tmp/render-icons
-// Джерела й правила — assets/images/app/source/README.md
+// Джерела й правила — assets/images/app/source/README.md; іконки швидких дій —
+// assets/images/quick-actions/source
 import AppKit
 
 struct Job {
@@ -25,22 +26,28 @@ struct Job {
   }
 }
 
-let source = "assets/images/app/source"
-let target = "assets/images/app"
+// Шляхи від кореня проєкту
+let app = "assets/images/app"
+let quickActions = "assets/images/quick-actions"
 let jobs = [
-  Job(svg: "icon-full.svg", png: "icon.png", size: 1024),
-  Job(svg: "android-background.svg", png: "android-icon-background.png", size: 1024),
-  Job(svg: "android-foreground.svg", png: "android-icon-foreground.png", size: 1024),
-  Job(svg: "android-monochrome.svg", png: "android-icon-monochrome.png", size: 1024),
-  Job(svg: "splash-mark.svg", png: "splash-icon.png", size: 1024),
+  Job(svg: "\(app)/source/icon-full.svg", png: "\(app)/icon.png", size: 1024),
+  Job(svg: "\(app)/source/android-background.svg", png: "\(app)/android-icon-background.png", size: 1024),
+  Job(svg: "\(app)/source/android-foreground.svg", png: "\(app)/android-icon-foreground.png", size: 1024),
+  Job(svg: "\(app)/source/android-monochrome.svg", png: "\(app)/android-icon-monochrome.png", size: 1024),
+  Job(svg: "\(app)/source/splash-mark.svg", png: "\(app)/splash-icon.png", size: 1024),
   // Повноекранний системний splash iOS: 402×874 pt @3x, градієнт накладки й
   // знак. Без альфа-каналу: прозорість на весь кадр не потрібна, а launch
   // screen бере менше памʼяті
-  Job(svg: "splash-full-ios.svg", png: "splash-full-ios.png", width: 1206, height: 2622, opaque: true),
+  Job(svg: "\(app)/source/splash-full-ios.svg", png: "\(app)/splash-full-ios.png", width: 1206, height: 2622, opaque: true),
+  // Передній план іконок швидких дій Android (тло — колір у плагіні expo-quick-actions)
+  Job(svg: "\(quickActions)/source/object.svg", png: "\(quickActions)/object.png", size: 1024),
+  Job(svg: "\(quickActions)/source/bill.svg", png: "\(quickActions)/bill.png", size: 1024),
+  Job(svg: "\(quickActions)/source/outages.svg", png: "\(quickActions)/outages.png", size: 1024),
+  Job(svg: "\(quickActions)/source/analytics.svg", png: "\(quickActions)/analytics.png", size: 1024),
 ]
 
 func render(_ job: Job) throws {
-  let url = URL(fileURLWithPath: "\(source)/\(job.svg)")
+  let url = URL(fileURLWithPath: job.svg)
   guard let image = NSImage(contentsOf: url) else {
     throw NSError(domain: "render", code: 1, userInfo: [NSLocalizedDescriptionKey: "cannot read \(job.svg)"])
   }
@@ -55,7 +62,7 @@ func render(_ job: Job) throws {
   let rect = NSRect(x: 0, y: 0, width: job.width, height: job.height)
   image.draw(in: rect, from: .zero, operation: .sourceOver, fraction: 1)
   NSGraphicsContext.restoreGraphicsState()
-  let output = URL(fileURLWithPath: "\(target)/\(job.png)")
+  let output = URL(fileURLWithPath: job.png)
   if job.opaque {
     try writeOpaquePNG(rep, to: output)
   } else {
@@ -64,7 +71,7 @@ func render(_ job: Job) throws {
     }
     try data.write(to: output)
   }
-  print("\(job.svg) -> \(target)/\(job.png) \(job.width)×\(job.height)px")
+  print("\(job.svg) -> \(job.png) \(job.width)×\(job.height)px")
 }
 
 // Перемальовує RGBA у контекст без альфи й пише PNG RGB

@@ -23,9 +23,9 @@ description: "Task list for 019-home-quick-actions"
 
 **Purpose**: нативний модуль, плагін, іконки
 
-- [ ] T001 Встановити модуль `npx expo install expo-quick-actions` (не `npm install`); перевірити `npx expo-doctor` і що збірка під SDK 58 проходить; якщо ні — підібрати й зафіксувати робочу версію в `package.json` і записати її в `specs/019-home-quick-actions/research.md` (R1)
-- [ ] T002 [P] Створити 4 адаптивні іконки Android (білий гліф Material на прозорому тлі, foreground 432×432 з безпечною зоною 66%) у `assets/images/quick-actions/`: `object.png` (`apartment`), `bill.png` (`receipt_long`), `outages.png` (`lightbulb`), `analytics.png` (`show_chart`) — research R2
-- [ ] T003 Додати плагін у `app.json` → `expo.plugins`: `["expo-quick-actions", { "androidIcons": { "qa_object": { "foregroundImage": "./assets/images/quick-actions/object.png", "backgroundColor": "#14213A" }, "qa_bill": …, "qa_outages": …, "qa_analytics": … } }]` (без `iosActions` — лише динамічні дії); `ios/` і `android/` вручну не чіпати (CNG). Після цього потрібна нова development build: `npx expo run:ios` / `npx expo run:android`
+- [X] T001 Встановити модуль `npx expo install expo-quick-actions` (не `npm install`); перевірити `npx expo-doctor` і що збірка під SDK 58 проходить; якщо ні — підібрати й зафіксувати робочу версію в `package.json` і записати її в `specs/019-home-quick-actions/research.md` (R1)
+- [X] T002 [P] Створити 4 адаптивні іконки Android (білий гліф Material на прозорому тлі, foreground 432×432 з безпечною зоною 66%) у `assets/images/quick-actions/`: `object.png` (`apartment`), `bill.png` (`receipt_long`), `outages.png` (`lightbulb`), `analytics.png` (`show_chart`) — research R2
+- [X] T003 Додати плагін у `app.json` → `expo.plugins`: `["expo-quick-actions", { "androidIcons": { "qa_object": { "foregroundImage": "./assets/images/quick-actions/object.png", "backgroundColor": "#14213A" }, "qa_bill": …, "qa_outages": …, "qa_analytics": … } }]` (без `iosActions` — лише динамічні дії); `ios/` і `android/` вручну не чіпати (CNG). Після цього потрібна нова development build: `npx expo run:ios` / `npx expo run:android`
 
 ---
 
