@@ -4,7 +4,7 @@
 
 **Created**: 2026-12-08
 
-**Status**: Draft
+**Status**: Implemented — сторінка «iPhone Duo» в канвасі: 118 артбордів (52 ландшафт, 56 портрет з відступом під згин для кожного екрана, 10 Split View), стікери правил і закритого стану, патерн `docs/patterns/duo-layout.md`; інші сторінки канвасу без змін
 
 **Input**: User description: "треба створити окрему сторінку в канвасі і за прикладом з сайту як виглядає Telegram на iPhone Duo, зробити дизайни для всіх стейтів в канвасі https://worksonduo.com/apps/telegram-messenger"
 
