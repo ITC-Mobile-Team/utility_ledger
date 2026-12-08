@@ -1,0 +1,61 @@
+diff --git a/node_modules/expo-quick-actions/ios/AppDelegate.swift b/node_modules/expo-quick-actions/ios/AppDelegate.swift
+index 37558e0..8457a6c 100644
+--- a/node_modules/expo-quick-actions/ios/AppDelegate.swift
++++ b/node_modules/expo-quick-actions/ios/AppDelegate.swift
+@@ -17,6 +17,11 @@ public class ExpoQuickActionsAppDelegate: ExpoAppDelegateSubscriber {
+   }
+ 
+   public func application(_ application: UIApplication, performActionFor shortcutItem: UIApplicationShortcutItem, completionHandler: @escaping (Bool) -> Void) {
++    // Under the scene life cycle a cold-start quick action is forwarded here
++    // (not via launch options) before JS listens: keep it as the initial action
++    if !isObservingQuickActions {
++      initialAction = shortcutItem
++    }
+     NotificationCenter.default.post(name: Notification.Name(onQuickAction), object: shortcutItem)
+     completionHandler(true)
+   }
+diff --git a/node_modules/expo-quick-actions/ios/ExpoQuickActionsModule.swift b/node_modules/expo-quick-actions/ios/ExpoQuickActionsModule.swift
+index 252da49..2ff7707 100644
+--- a/node_modules/expo-quick-actions/ios/ExpoQuickActionsModule.swift
++++ b/node_modules/expo-quick-actions/ios/ExpoQuickActionsModule.swift
+@@ -72,6 +72,7 @@ func toActionObject(item: UIApplicationShortcutItem?) -> ActionObject? {
+ }
+ 
+ var initialAction: UIApplicationShortcutItem?
++var isObservingQuickActions = false
+ 
+ public class ExpoQuickActionsModule: Module {
+     
+@@ -80,10 +81,14 @@ public class ExpoQuickActionsModule: Module {
+         
+         Constants([
+             // https://developer.apple.com/design/human-interface-guidelines/home-screen-quick-actions
+-            "maxCount": 4,
+-            "initial": toActionObject(item: initialAction)?.toDictionary()
++            "maxCount": 4
+         ])
+ 
++        // Read lazily: the cold-start action may arrive after the module is created
++        Property("initial") { () -> [String: Any]? in
++            toActionObject(item: initialAction)?.toDictionary()
++        }
++                
+         AsyncFunction("setItems") { (items: [ActionObject]?) in
+             UIApplication.shared.shortcutItems = items?.map { item in
+                 UIApplicationShortcutItem(
+@@ -103,6 +108,7 @@ public class ExpoQuickActionsModule: Module {
+         Events(onQuickAction)
+         
+         OnStartObserving {
++            isObservingQuickActions = true
+             NotificationCenter.default.addObserver(
+                 self,
+                 selector: #selector(self.quickActionListener),
+@@ -112,6 +118,7 @@ public class ExpoQuickActionsModule: Module {
+         }
+         
+         OnStopObserving {
++            isObservingQuickActions = false
+             NotificationCenter.default.removeObserver(
+                 self,
+                 name: Notification.Name(onQuickAction),
