@@ -197,6 +197,8 @@ PODS:
     - RNWorklets
   - ExpoNotifications (58.1.8):
     - ExpoModulesCore
+  - ExpoQuickActions (6.0.2):
+    - ExpoModulesCore
   - ExpoRouter (58.0.23):
     - ExpoModulesCore
     - RNScreens
@@ -2545,6 +2547,7 @@ DEPENDENCIES:
   - ExpoModulesWorklets (from `../node_modules/expo/node_modules/expo-modules-core/ExpoModulesWorklets.podspec`)
   - ExpoModulesWorkletsAdapter (from `../node_modules/expo/node_modules/expo-modules-core`)
   - ExpoNotifications (from `../node_modules/expo-notifications/ios`)
+  - ExpoQuickActions (from `../node_modules/expo-quick-actions/ios`)
   - ExpoRouter (from `../node_modules/expo-router/ios`)
   - ExpoSplashScreen (from `../node_modules/expo-splash-screen/ios`)
   - ExpoSymbols (from `../node_modules/expo-symbols/ios`)
@@ -2715,6 +2718,8 @@ EXTERNAL SOURCES:
     :path: "../node_modules/expo/node_modules/expo-modules-core"
   ExpoNotifications:
     :path: "../node_modules/expo-notifications/ios"
+  ExpoQuickActions:
+    :path: "../node_modules/expo-quick-actions/ios"
   ExpoRouter:
     :path: "../node_modules/expo-router/ios"
   ExpoSplashScreen:
@@ -2959,6 +2964,7 @@ SPEC CHECKSUMS:
   ExpoModulesWorklets: 6256cf8b2b591c89c3576638d9f70bb46ef51ece
   ExpoModulesWorkletsAdapter: 1a8f385605e9fbcdc817666f76fb8043ce366554
   ExpoNotifications: d0621bf548676831247952ec23d280098391ea3c
+  ExpoQuickActions: edf2c5bc044f83dc9e9ed4dc4de7fe4a5b1b0422
   ExpoRouter: 6edd74e2d6252e291b5bdfa36e1927e201424905
   ExpoSplashScreen: fd71780cf74d7a8fdbf5f81eb07e7af78eb9485a
   ExpoSymbols: 1260e741b35b6fd105942779895418db306645c8

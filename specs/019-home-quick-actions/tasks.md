@@ -99,7 +99,7 @@ description: "Task list for 019-home-quick-actions"
 - [X] T025 [P] [US4] Створити `src/views/profile/quick-action-object-row.ios.tsx`: `Menu` + `Picker` (`@expo/ui/swift-ui`, `pickerStyle('inline')`, `tag`) як `start-tab-row.ios.tsx`; перший пункт «Остання додана» (тег `'last'`), далі неархівовані адреси в порядку списку обʼєктів; `accessibilityIdentifier('profile.quickActionObject')`, `accessibilityLabel(t.quickActions.a11y(value))` (залежить від T024)
 - [X] T026 [P] [US4] Створити `src/views/profile/quick-action-object-row.android.tsx` (`DropdownMenu` з `@expo/ui/jetpack-compose`, галочка біля поточного, `Pressable` з `testID='profile.quickActionObject'`) і `src/views/profile/quick-action-object-row.tsx` (fallback як `start-tab-row.tsx`); експорт у `src/views/profile/index.ts` (залежить від T024)
 - [X] T027 [US4] Додати рядок у `src/app/(tabs)/profile/index.tsx` під `StartTabRow`: показувати лише коли є неархівовані адреси; `value` — `quickActionObjectId`, лише якщо він серед неархівованих, інакше `null` («Остання додана»); `onChange` → `useProfileRepository().setQuickActionObject(id)` (застосовується одразу)
-- [ ] T028 [US4] Оновити канвас ([docs/design.md](../../docs/design.md)): на артбордах «16 · Профіль» і його темній версії додати рядок «Адреса для швидких дій» зі значенням «Остання додана» під «Стартова вкладка»; звірити верстку T024–T027 з артбордом
+- [X] T028 [US4] Оновити канвас ([docs/design.md](../../docs/design.md)): на артбордах «16 · Профіль» і його темній версії додати рядок «Адреса для швидких дій» зі значенням «Остання додана» під «Стартова вкладка»; звірити верстку T024–T027 з артбордом
 
 ---
 
@@ -116,8 +116,8 @@ description: "Task list for 019-home-quick-actions"
 
 ## Phase 8: Polish & Cross-Cutting Concerns
 
-- [ ] T031 [P] Створити патерн `docs/patterns/quick-actions.md` (модуль і чому не офіційний, набір дій і умови показу, адреса з профілю, черга дії й guard входу, пріоритет над стартовою вкладкою, навігація з історією, SF Symbols/Android-іконки як виключення з `icons.md`, subtitle лише iOS, потрібна development build) і додати рядок в індекс `docs/patterns/README.md`
-- [ ] T032 [P] Доповнити `docs/patterns/tab-bar.md` («Стартова вкладка»: швидка дія має пріоритет) і `docs/patterns/pickers.md` (короткий вибір — ще й адреса швидких дій)
+- [X] T031 [P] Створити патерн `docs/patterns/quick-actions.md` (модуль і чому не офіційний, набір дій і умови показу, адреса з профілю, черга дії й guard входу, пріоритет над стартовою вкладкою, навігація з історією, SF Symbols/Android-іконки як виключення з `icons.md`, subtitle лише iOS, потрібна development build) і додати рядок в індекс `docs/patterns/README.md`
+- [X] T032 [P] Доповнити `docs/patterns/tab-bar.md` («Стартова вкладка»: швидка дія має пріоритет) і `docs/patterns/pickers.md` (короткий вибір — ще й адреса швидких дій)
 - [ ] T033 [P] Перевірити рядок профілю скілом `ui-check` за testID `profile.quickActionObject` (схема `docs/patterns/test-ids.md`): відкриття меню, вибір адреси, повернення «Остання додана»
 - [ ] T034 Пройти сценарії `specs/019-home-quick-actions/quickstart.md` на iOS Simulator і Android (меню — довгим натисканням на іконку); у т.ч. зміну мови (англійські тексти, назва адреси без змін), вихід з акаунта (лише «Світло», «Аналітика», дотик → вхід), Android-заголовок «Розрахунок · Дім»; заміряти час від дотику до відкритого екрана з холодного запуску на обох платформах — ≤ 3 с (SC-001), результат записати в підсумок spec.md
 - [ ] T035 Запустити `npx expo lint` і `npx tsc --noEmit`, виправити всі помилки; після цього поставити в `specs/019-home-quick-actions/spec.md` **Status**: Implemented з коротким підсумком

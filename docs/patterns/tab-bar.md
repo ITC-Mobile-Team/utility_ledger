@@ -13,7 +13,7 @@
 
 ## Стартова вкладка
 
-При холодному запуску відкривається вкладка, яку користувач вибрав у профілі («Стартова вкладка»). Як це працює й чому не `initialRouteName` — у [preferences.md](preferences.md). Перехід робить `useOpenStartTab` у `src/app/(tabs)/_layout.tsx`; новий таб, який можна зробити стартовим, треба додати в `StartTab`, `toTabRouteName` і `startTabHrefs`.
+При холодному запуску відкривається вкладка, яку користувач вибрав у профілі («Стартова вкладка»). Як це працює й чому не `initialRouteName` — у [preferences.md](preferences.md). Перехід робить `useOpenStartTab` у `src/app/(tabs)/_layout.tsx`; новий таб, який можна зробити стартовим, треба додати в `StartTab`, `toTabRouteName` і `startTabHrefs`. Запуск зі швидкої дії має пріоритет: якщо в черзі є дія, стартова вкладка не відкривається ([quick-actions.md](quick-actions.md)).
 
 ## Перехід в екран іншого табу
 
