@@ -29,13 +29,22 @@ export const getQuickActionObjectLabel = (
 export function QuickActionObjectRowContent({
   objects,
   value,
-}: Pick<QuickActionObjectRowProps, 'objects' | 'value'>) {
+  width,
+}: Pick<QuickActionObjectRowProps, 'objects' | 'value'> & {
+  // Явна ширина рядка: у нативному меню iOS вміст міряється без обмеження
+  // ширини, тож без неї заголовок не переноситься й шеврон виходить за край
+  width?: number;
+}) {
   const i18n = useI18n();
   return (
-    <HStack align='center' spacing={12} style={styles.row}>
+    <HStack
+      align='center'
+      spacing={12}
+      style={[styles.row, width !== undefined && { width }]}
+    >
       <RowIcon icon='pin' />
       <VStack spacing={2} style={styles.copy}>
-        <ThemedText font='rowTitle'>
+        <ThemedText font='rowTitle' style={styles.title}>
           {i18n.t.quickActions.profileRow}
         </ThemedText>
       </VStack>
@@ -55,14 +64,21 @@ export const quickActionObjectRowStyles = StyleSheet.create({
 
 const styles = StyleSheet.create({
   row: {
+    width: '100%',
     paddingVertical: 14,
     paddingHorizontal: 16,
   },
   copy: {
     flex: 1,
+    minWidth: 0,
   },
+  title: {
+    flexShrink: 1,
+  },
+  // Значення не стискається: на вузькому екрані переноситься заголовок
   value: {
-    maxWidth: 140,
+    flexShrink: 0,
+    maxWidth: 130,
     fontSize: 15,
   },
 });

@@ -1,0 +1,23 @@
+# Адреса для швидких дій: рядок у «Застосунку» профілю, меню «Остання додана» + неархівовані адреси,
+# вибір іншої адреси й повернення «Остання додана». Потрібен вхід і щонайменше одна неархівована адреса.
+# Саме меню іконки застосунку цим сценарієм не перевіряється — лише довгим натисканням на іконку.
+# Запуск з кореня проєкту:
+# .claude/skills/ui-check/scripts/ui run .claude/skills/ui-check/flows/quick-actions.flow
+launch
+tap role=tab&label=Профіль
+wait id=profile.screen
+swipe id=profile.screen up distance=0.8
+sleep 0.6
+check id=profile.quickActionObject "label~=Остання додана"
+tap id=profile.quickActionObject
+sleep 1
+see Остання додана
+# Пункт меню з пробілом у назві — у лапках
+tap role=button&label=Test
+sleep 1
+check id=profile.quickActionObject "label~=Test"
+tap id=profile.quickActionObject
+sleep 1
+tap "role=button&label=Остання додана"
+sleep 1
+check id=profile.quickActionObject "label~=Остання додана"
