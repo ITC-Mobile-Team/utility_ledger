@@ -81,8 +81,8 @@ description: "Task list for 020-duo-canvas-designs"
 - [ ] T015 [US2] Портрет, флоу обʼєктів (джерела `Properties.dc.html`, `Property.dc.html`, `PropertyMonth.dc.html`): `project/DuoP_Properties.dc.html`, `project/DuoP_Property.dc.html`, `project/DuoP_PropertyMonth.dc.html`
 - [ ] T016 [US2] Портрет (джерела `MonthAddReading.dc.html`, `MonthCalculation.dc.html`, `PropertyMeters.dc.html`): `project/DuoP_MonthAddReading.dc.html`, `project/DuoP_MonthCalculation.dc.html`, `project/DuoP_PropertyMeters.dc.html`
 - [ ] T017 [US2] Портрет (джерела `Analytics.dc.html`, `Outage.dc.html`, `More.dc.html`, `Auth.dc.html`): `project/DuoP_Analytics.dc.html`, `project/DuoP_Outage.dc.html`, `project/DuoP_More.dc.html`, `project/DuoP_Auth.dc.html` (без бічних вкладок)
-- [ ] T018 [US2] Split View (джерела ті самі, що T015–T016): `project/DuoS_Properties.dc.html`, `project/DuoS_Property.dc.html`, `project/DuoS_PropertyMonth.dc.html`, `project/DuoS_MonthAddReading.dc.html`, `project/DuoS_MonthCalculation.dc.html`
-- [ ] T019 [US2] Split View (джерела ті самі, що T016–T017): `project/DuoS_PropertyMeters.dc.html`, `project/DuoS_Analytics.dc.html`, `project/DuoS_Outage.dc.html`, `project/DuoS_More.dc.html`, `project/DuoS_Auth.dc.html` (без таб-бару, як на телефоні)
+- [X] T018 [US2] Split View (джерела ті самі, що T015–T016): `project/DuoS_Properties.dc.html`, `project/DuoS_Property.dc.html`, `project/DuoS_PropertyMonth.dc.html`, `project/DuoS_MonthAddReading.dc.html`, `project/DuoS_MonthCalculation.dc.html`
+- [X] T019 [US2] Split View (джерела ті самі, що T016–T017): `project/DuoS_PropertyMeters.dc.html`, `project/DuoS_Analytics.dc.html`, `project/DuoS_Outage.dc.html`, `project/DuoS_More.dc.html`, `project/DuoS_Auth.dc.html` (без таб-бару, як на телефоні)
 - [ ] T020 [US2] Перевірити US2 за `quickstart.md` (кроки 3 і 6 для `DuoP_` і `DuoS_`); виправити знайдене
 
 **Checkpoint**: усі три розгорнуті стани мають головні екрани.
