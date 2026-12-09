@@ -30,12 +30,12 @@ description: "Task list: елементи керування на сторінц
 
 **Purpose**: робоча копія, базова лінія для порівняння, генератор
 
-- [ ] T001 Створити `<root>` у scratchpad. Зберегти базову лінію:
+- [X] T001 Створити `<root>` у scratchpad. Зберегти базову лінію:
   - `list_files` канвасу (шляхи й sha256) — у `<root>/baseline/files.json`;
   - `project/canvas.json` — у `<root>/baseline/canvas.json`.
 
   Завантажити через `read_file` у `<root>/project/`: усі 118 `project/Duo*.dc.html`, `project/duo.css`, `project/ui.css` і телефонні артборди-джерела, на які посилаються `dc-import` артбордів Duo.
-- [ ] T002 Написати генератор `<root>/tools/gen.py` (запуск `python3 -I`) за [data-model.md](data-model.md). Для кожного артборда Duo він:
+- [X] T002 Написати генератор `<root>/tools/gen.py` (запуск `python3 -I`) за [data-model.md](data-model.md). Для кожного артборда Duo він:
   - визначає `state`, `navScreen` і `column` (`none` для `DuoL_Auth`, `DuoL_AuthError`, `DuoL_Onboarding`, `DuoS_Auth` і всіх `DuoP_`);
   - бере `tabbar` (вибрана вкладка й колір `.tab.on`) з `.tabbar` телефонного файлу `navScreen`;
   - збирає `buttons` з `.hero-row` правого (ландшафт) або єдиного (Split View) екрана, без «Назад», що веде на екран лівої панелі;
@@ -50,13 +50,13 @@ description: "Task list: елементи керування на сторінц
 
 **Purpose**: нові стилі й пробна партія для перевірки вигляду
 
-- [ ] T003 Оновити `<root>/project/duo.css` за контрактом:
+- [X] T003 Оновити `<root>/project/duo.css` за контрактом:
   - видалити `.duo-rail` і зсуви `left:72px` у `.land .pane-left` / `.port .pane-full`;
   - додати `.duo-col` (`.trailing` / `.leading`), `.col-btns` (верх 44 pt, проміжок 8 pt);
   - додати `.duo-tabs`: ширина 56 pt, низ 26 pt, матеріал `.tabbar`, вкладки 56 × 54 pt;
   - додати `.inset-col`: правий відступ 72 pt у ландшафті, лівий у Split View; для героя, аркуша, прокрутки, аркушів і діалогів;
   - `.tabbar`: `display:none` у `land` / `split`, показується в `port`.
-- [ ] T004 Згенерувати й опублікувати пробну партію:
+- [X] T004 Згенерувати й опублікувати пробну партію:
   - `project/duo.css`;
   - `project/DuoL_Properties.dc.html` (колонка з капсулою, без кнопок);
   - `project/DuoL_PropertyMonth.dc.html` (без таб-бару, «Назад» 08 → 05 над лівою панеллю);
@@ -75,16 +75,16 @@ description: "Task list: елементи керування на сторінц
 
 **Independent Test**: `quickstart.md`, кроки 1, 2, 5 (лише `DuoL_`), 7.
 
-- [ ] T005 [US1] Ряд «Обʼєкти»: згенерувати й опублікувати `project/DuoL_Properties.dc.html`, `DuoL_PropertiesNoSelection`, `DuoL_PropertiesEmpty`, `DuoL_PropertiesLoading`, `DuoL_PropertiesOffline`, `DuoL_Archive`, `DuoL_ArchiveEmpty`, `DuoL_AddProperty`, `DuoL_AddPropertyCity` (аркуш 06a не заходить під колонку), `DuoL_AddressAdded`.
-- [ ] T006 [US1] Ряд «Обʼєкт і місяць»: `project/DuoL_PropertyMonth.dc.html`, `DuoL_PropertyEmpty`, `DuoL_PropertyMonthEmpty`, `DuoL_PropertyMonthDays`, `DuoL_PropertyMonthPicker`, `DuoL_PropertyMonthSwipe`, `DuoL_PropertyMonthResetConfirm`, `DuoL_PropertyMonthResetDone`. Кнопки 09 (📅 тощо) — у колонці, текстові кнопки навбару — у панелі.
-- [ ] T007 [US1] Ряди «Показник і сума» й «Розрахунок»: `project/DuoL_MonthAddReading.dc.html`, `DuoL_MonthReadingTyping`, `DuoL_MonthReadingError`, `DuoL_MonthEditReading`, `DuoL_BillAmount`, `DuoL_MonthCalculation`, `DuoL_MonthCalculationEmpty`, `DuoL_MonthCalculationOpen`. «Закрити» / «Назад» екрана 10 — угорі колонки, якщо не веде на 09 ліворуч.
-- [ ] T008 [US1] Ряд «Послуги обʼєкта»: `project/DuoL_PropertyMeters.dc.html`, `DuoL_PropertyMetersEmpty`, `DuoL_PropertyMetersSwipe`, `DuoL_PropertyAddMeter`, `DuoL_EmojiPicker` (аркуш 13a не заходить під колонку).
-- [ ] T009 [US1] Ряди «Аналітика» й «Світло»: `project/DuoL_Analytics.dc.html`, `DuoL_AnalyticsEmpty`, `DuoL_AnalyticsLoading`, `DuoL_AnalyticsPickerStart`, `DuoL_AnalyticsAddressSheet`, `DuoL_Outage`, `DuoL_OutageEmpty`, `DuoL_OutageLoading`, `DuoL_OutageTomorrow`, `DuoL_OutageCityMissing`. Колір вибраної вкладки — як на телефонних 14 і 20.
-- [ ] T010 [US1] Ряд «Профіль»: `project/DuoL_MoreTheme.dc.html`, `DuoL_MoreLanguage`, `DuoL_MoreEditName`, `DuoL_MoreNoSelection`, `DuoL_MoreLoading`, `DuoL_MoreSignOut`, `DuoL_MoreDelete`. Вкладка «Профіль» вибрана; діалоги 16c / 16b — над лівою панеллю.
-- [ ] T011 [US1] Одноколонкові:
+- [X] T005 [US1] Ряд «Обʼєкти»: згенерувати й опублікувати `project/DuoL_Properties.dc.html`, `DuoL_PropertiesNoSelection`, `DuoL_PropertiesEmpty`, `DuoL_PropertiesLoading`, `DuoL_PropertiesOffline`, `DuoL_Archive`, `DuoL_ArchiveEmpty`, `DuoL_AddProperty`, `DuoL_AddPropertyCity` (аркуш 06a не заходить під колонку), `DuoL_AddressAdded`.
+- [X] T006 [US1] Ряд «Обʼєкт і місяць»: `project/DuoL_PropertyMonth.dc.html`, `DuoL_PropertyEmpty`, `DuoL_PropertyMonthEmpty`, `DuoL_PropertyMonthDays`, `DuoL_PropertyMonthPicker`, `DuoL_PropertyMonthSwipe`, `DuoL_PropertyMonthResetConfirm`, `DuoL_PropertyMonthResetDone`. Кнопки 09 (📅 тощо) — у колонці, текстові кнопки навбару — у панелі.
+- [X] T007 [US1] Ряди «Показник і сума» й «Розрахунок»: `project/DuoL_MonthAddReading.dc.html`, `DuoL_MonthReadingTyping`, `DuoL_MonthReadingError`, `DuoL_MonthEditReading`, `DuoL_BillAmount`, `DuoL_MonthCalculation`, `DuoL_MonthCalculationEmpty`, `DuoL_MonthCalculationOpen`. «Закрити» / «Назад» екрана 10 — угорі колонки, якщо не веде на 09 ліворуч.
+- [X] T008 [US1] Ряд «Послуги обʼєкта»: `project/DuoL_PropertyMeters.dc.html`, `DuoL_PropertyMetersEmpty`, `DuoL_PropertyMetersSwipe`, `DuoL_PropertyAddMeter`, `DuoL_EmojiPicker` (аркуш 13a не заходить під колонку).
+- [X] T009 [US1] Ряди «Аналітика» й «Світло»: `project/DuoL_Analytics.dc.html`, `DuoL_AnalyticsEmpty`, `DuoL_AnalyticsLoading`, `DuoL_AnalyticsPickerStart`, `DuoL_AnalyticsAddressSheet`, `DuoL_Outage`, `DuoL_OutageEmpty`, `DuoL_OutageLoading`, `DuoL_OutageTomorrow`, `DuoL_OutageCityMissing`. Колір вибраної вкладки — як на телефонних 14 і 20.
+- [X] T010 [US1] Ряд «Профіль»: `project/DuoL_MoreTheme.dc.html`, `DuoL_MoreLanguage`, `DuoL_MoreEditName`, `DuoL_MoreNoSelection`, `DuoL_MoreLoading`, `DuoL_MoreSignOut`, `DuoL_MoreDelete`. Вкладка «Профіль» вибрана; діалоги 16c / 16b — над лівою панеллю.
+- [X] T011 [US1] Одноколонкові:
   - `project/DuoL_Auth.dc.html`, `DuoL_AuthError`, `DuoL_Onboarding` — без колонки, лише прибрати залишки бічної панелі, якщо є;
   - `DuoL_Privacy` — колонка з «Назад» угорі, без капсули.
-- [ ] T012 [US1] Перевірити US1 за `quickstart.md`:
+- [X] T012 [US1] Перевірити US1 за `quickstart.md`:
   - крок 1 (немає `duo-rail` у `DuoL_`);
   - крок 2;
   - крок 5 для всіх 52 `DuoL_` з `showFold`: колонка, кнопки, аркуші й діалоги поза зоною 429–461;
@@ -104,13 +104,13 @@ description: "Task list: елементи керування на сторінц
 
 **Independent Test**: `quickstart.md`, кроки 1, 3, 5 (лише `DuoP_`).
 
-- [ ] T013 [US2] Згенерувати всі 56 `project/DuoP_<Стем>.dc.html` без бічної панелі, з `hint-size` 626 pt і поточними правилами згину. Опублікувати партіями.
-- [ ] T014 [US2] Переміряти згин на всіх 56 портретних артбордах, ряд за рядом (Обʼєкти, Обʼєкт, Місяць, Показник і сума, Розрахунок, Послуги обʼєкта, Аналітика, Світло, Профіль, Одноколонкові). Для кожного блоку, що тепер перетинає y 429–461:
+- [X] T013 [US2] Згенерувати всі 56 `project/DuoP_<Стем>.dc.html` без бічної панелі, з `hint-size` 626 pt і поточними правилами згину. Опублікувати партіями.
+- [X] T014 [US2] Переміряти згин на всіх 56 портретних артбордах, ряд за рядом (Обʼєкти, Обʼєкт, Місяць, Показник і сума, Розрахунок, Послуги обʼєкта, Аналітика, Світло, Профіль, Одноколонкові). Для кожного блоку, що тепер перетинає y 429–461:
   - змінити правило в `<helmet><style>` артборда (прийоми — research фічі 020, R2);
   - перевірити, що нижній таб-бар не перекриває вміст, який раніше був видимий.
 
   Опублікувати змінені файли партіями.
-- [ ] T015 [US2] Перевірити US2 за `quickstart.md`, кроки 1, 3, 5 для всіх 56 `DuoP_`, і крок 7 на 10 артбордах. Виправити знайдене.
+- [X] T015 [US2] Перевірити US2 за `quickstart.md`, кроки 1, 3, 5 для всіх 56 `DuoP_`, і крок 7 на 10 артбордах. Виправити знайдене.
 
 **Checkpoint**: ландшафт і портрет відповідають HIG.
 
@@ -122,10 +122,10 @@ description: "Task list: елементи керування на сторінц
 
 **Independent Test**: `quickstart.md`, крок 4.
 
-- [ ] T016 [P] [US3] Згенерувати й опублікувати:
+- [X] T016 [P] [US3] Згенерувати й опублікувати:
   - `project/DuoS_Properties.dc.html`, `DuoS_Property`, `DuoS_PropertyMonth`, `DuoS_MonthAddReading`, `DuoS_MonthCalculation`, `DuoS_PropertyMeters`, `DuoS_Analytics`, `DuoS_Outage`, `DuoS_More` — з колонкою ліворуч, вміст з лівим відступом 72 pt (до 445);
   - `DuoS_Auth` — без колонки.
-- [ ] T017 [US3] Перевірити US3 за `quickstart.md`, крок 4, і крок 5 для 10 `DuoS_`; кнопки колонки й капсула не перетинаються. Виправити знайдене.
+- [X] T017 [US3] Перевірити US3 за `quickstart.md`, крок 4, і крок 5 для 10 `DuoS_`; кнопки колонки й капсула не перетинаються. Виправити знайдене.
 
 ---
 
@@ -135,7 +135,7 @@ description: "Task list: елементи керування на сторінц
 
 **Independent Test**: `quickstart.md`, крок 8.
 
-- [ ] T018 [US4] Перечитати live `project/canvas.json`. У нотатці `duoRules` замінити рядок «Вкладки — бічна панель 72 pt ліворуч…» на:
+- [X] T018 [US4] Перечитати live `project/canvas.json`. У нотатці `duoRules` замінити рядок «Вкладки — бічна панель 72 pt ліворуч…» на:
   - ландшафт — колонка справа (угорі «Назад» і дії правої панелі, унизу капсула вкладок; кнопки лівої панелі й текстові кнопки на місці);
   - портрет — телефонні смуги;
   - Split View — колонка на зовнішньому лівому краї;
@@ -143,7 +143,7 @@ description: "Task list: елементи керування на сторінц
   - джерело — Apple HIG «Designing for iPhone Duo».
 
   Рядок про Split View «телефонне компонування» уточнити відповідно. Інші ключі не змінювати. Опублікувати `project/canvas.json`.
-- [ ] T019 [P] [US4] Переписати розділ «Навігація» (і згадки бічних вкладок у «Стани пристрою», «Ландшафт», «Split View») у `docs/patterns/duo-layout.md`:
+- [X] T019 [P] [US4] Переписати розділ «Навігація» (і згадки бічних вкладок у «Стани пристрою», «Ландшафт», «Split View») у `docs/patterns/duo-layout.md`:
   - колонка 72 pt, капсула 56 pt, кнопки 44 pt;
   - які кнопки переходять у колонку;
   - видимість таб-бару;
@@ -152,8 +152,8 @@ description: "Task list: елементи керування на сторінц
   - посилання на HIG.
 
   Текст має збігатися зі стікером з T018. Оновити опис рядка в `docs/patterns/README.md`.
-- [ ] T020 [P] [US4] Оновити абзац «iPhone Duo» в `docs/design.md`: колонка керування замість бічних вкладок, посилання на HIG.
-- [ ] T021 [P] [US4] Позначити як замінені фічею 021:
+- [X] T020 [P] [US4] Оновити абзац «iPhone Duo» в `docs/design.md`: колонка керування замість бічних вкладок, посилання на HIG.
+- [X] T021 [P] [US4] Позначити як замінені фічею 021:
   - FR-005 у `specs/020-duo-canvas-designs/spec.md`;
   - R4 у `specs/020-duo-canvas-designs/research.md`;
   - рядок `.duo-rail` у `specs/020-duo-canvas-designs/contracts/canvas-duo-page.md`.
@@ -164,8 +164,8 @@ description: "Task list: елементи керування на сторінц
 
 ## Phase 7: Polish & Cross-Cutting
 
-- [ ] T022 Пройти весь `specs/021-duo-vertical-controls/quickstart.md`, зокрема крок 6: порівняти `canvas.json` і `list_files` з `<root>/baseline/`. Змінилися лише `duoRules`, `project/duo.css` і `project/Duo*.dc.html`. sha256 телефонних артбордів і `project/ui.css` ті самі. Також крок 9 (прототип).
-- [ ] T023 Фіналізація:
+- [X] T022 Пройти весь `specs/021-duo-vertical-controls/quickstart.md`, зокрема крок 6: порівняти `canvas.json` і `list_files` з `<root>/baseline/`. Змінилися лише `duoRules`, `project/duo.css` і `project/Duo*.dc.html`. sha256 телефонних артбордів і `project/ui.css` ті самі. Також крок 9 (прототип).
+- [X] T023 Фіналізація:
   - запустити `npx expo lint` і `npx tsc --noEmit`;
   - поставити в `specs/021-duo-vertical-controls/spec.md` **Status**: Implemented з коротким підсумком;
   - закомітити;

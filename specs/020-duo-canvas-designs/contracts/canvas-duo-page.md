@@ -13,7 +13,7 @@
 
 | Файл | Призначення |
 | --- | --- |
-| `project/duo.css` | Стилі Duo: `.duo` (корінь артборда), `.duo-rail` (бічні вкладки 72 pt), `.pane`, `.pane-left`, `.pane-right`, `.pane-hint` (підказка «Виберіть …»), `.fold` / `.fold-h` (пунктир згину), `.split-other` (заглушка «інший застосунок»), `.status-gap` (32 pt), `.home-gap` (20 pt) |
+| `project/duo.css` | Стилі Duo: `.duo` (корінь артборда), ~~`.duo-rail` (бічні вкладки 72 pt)~~ — замінено на `.duo-col` / `.duo-tabs` (фіча 021), `.pane`, `.pane-left`, `.pane-right`, `.pane-hint` (підказка «Виберіть …»), `.fold` / `.fold-h` (пунктир згину), `.split-other` (заглушка «інший застосунок»), `.status-gap` (32 pt), `.home-gap` (20 pt) |
 | `project/DuoL_<Стем>.dc.html` | Ландшафт, 890 × 626 |
 | `project/DuoP_<Стем>.dc.html` | Портрет, 626 × 890 |
 | `project/DuoS_<Стем>.dc.html` | Split View, 890 × 626: застосунок ліворуч 445 × 626, праворуч `.split-other` |
