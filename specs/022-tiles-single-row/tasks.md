@@ -55,14 +55,15 @@ description: "Task list: один ряд кнопок під заголовко�
   - inline-стиль `flex-wrap: nowrap; overflow-x: auto; overflow-y: hidden; scrollbar-width: none; padding: 4px 20px 24px; margin-bottom: -24px`;
   - кожна плитка `flex: 0 0 calc(50% + 20px)` замість `flex: 1 1 40%`; решту inline-стилів кнопок (`border: 0; font-family: inherit; …`) зберегти;
   - у `<helmet>` додати `<style>.tiles-row::-webkit-scrollbar{display:none}</style>`.
-- [ ] T004 [P] [US1] У `<root>/project/duo.css` додати в кінець правило з [research R7](research.md):
-  `.land .pane-left .tiles-row,.split .pane-left .tiles-row{clip-path:inset(-24px 16px -24px -24px)}`.
+- [ ] T004 [P] [US1] У `<root>/project/duo.css` додати в кінець правила з [research R7](research.md):
+  - `.land .pane-left .tiles-row,.split .pane-left .tiles-row{clip-path:inset(-24px 16px -24px -24px)}`;
+  - `.land .pane-right .tiles-row{clip-path:inset(-24px -24px -24px 16px)}`.
   Правила фічі 021 для `.tiles` у панелях з колонкою не чіпати.
 - [ ] T005 [US1] Опублікувати `project/Property.dc.html` і `project/duo.css` одним викликом.
-- [ ] T006 [US1] Перевірити телефон: 08 (один ряд, перша кнопка повністю, друга частково, прокрутка до останньої з відступом 20 pt, тінь не обрізана, смуги прокрутки немає), 08b (кнопок немає), 08 у темній темі.
+- [ ] T006 [US1] Перевірити телефон: 08 (один ряд, перша кнопка повністю, друга частково, прокрутка до останньої з відступом 20 pt, під час горизонтальної прокрутки екран не зсувається по вертикалі, тінь не обрізана, смуги прокрутки немає), 08b (кнопок немає), 08 у темній темі.
 - [ ] T007 [US1] Перевірити Duo ландшафт і Split View:
   - 08 + 09 і решта пар з 08 у лівій панелі: кнопка 222,5 pt, видимий ряд обривається до 429;
-  - 05 + 08 і 05c + 08a: ряд у правій панелі від 465 до колонки керування, колонка кнопок не перекриває;
+  - 05 + 08 і 05c + 08a: ряд у правій панелі від 465 до колонки керування, колонка кнопок не перекриває; після прокрутки ряду плитки не заходять лівіше 461;
   - Split View 08: ряд між колонкою й 429.
   За потреби виправити `<root>/project/duo.css` і перепублікувати.
 - [ ] T008 [US1] Перевірити портрет `DuoP_Property` і `DuoP_PropertyArchived` після зсуву вмісту на 88 pt: знайти картки чи текст на смузі згину (429–461).
@@ -91,7 +92,7 @@ description: "Task list: один ряд кнопок під заголовко�
   - «Архівувати» відкриває «Архівувати адресу?», «Видалити» — «Видалити обʼєкт?»;
   - «Послуги», «Додати послугу», «Редагувати» ведуть туди ж, куди й раніше;
   - «Повернути з архіву» на 08a показує активний стан із шістьма кнопками.
-- [ ] T013 [US2] Повторити T008: склад кнопок не змінює висоту ряду, але переконатися, що портретні артборди й `DuoL_Archive` виглядають так само, як після US1.
+- [ ] T013 [US2] Переглянути 08a у портреті (`DuoP_PropertyArchived`) і `DuoL_Archive`: один ряд із двох кнопок «Повернути з архіву» · «Видалити», ряд у правій панелі не заходить у зону згину й під колонку.
 
 **Checkpoint**: US1 і US2 готові: канвас збігається із застосунком за компонуванням і складом.
 
@@ -99,12 +100,12 @@ description: "Task list: один ряд кнопок під заголовко�
 
 ## Phase 5: Polish & Cross-Cutting Concerns
 
-- [ ] T014 [P] У [docs/patterns/duo-layout.md](../../docs/patterns/duo-layout.md), розділ «Згин», додати правило: ряд кнопок навбару в лівій панелі ландшафту й у Split View обрізається за 16 pt до згину ([R7](research.md)). [docs/patterns/navigation-bar-buttons.md](../../docs/patterns/navigation-bar-buttons.md) не змінюється, бо вже описує один ряд.
+- [ ] T014 [P] У [docs/patterns/duo-layout.md](../../docs/patterns/duo-layout.md), розділ «Згин», додати правило: ряд кнопок навбару обрізається за 16 pt до згину в обох панелях ландшафту й у Split View ([R7](research.md)). У [docs/patterns/README.md](../../docs/patterns/README.md) дописати це в рядок `duo-layout.md` (конституція IV). [docs/patterns/navigation-bar-buttons.md](../../docs/patterns/navigation-bar-buttons.md) не змінюється, бо вже описує один ряд.
 - [ ] T015 Перевірки з контракту:
   - у live-файлах `*.dc.html` немає блоків `.tiles` з `flex-wrap: wrap`;
   - `list_files` порівняно з `<root>/baseline/files.json`: змінено лише `Property.dc.html`, `duo.css`, `DuoP_Property.dc.html`, `DuoP_PropertyArchived.dc.html`;
   - 05, 09, 12 виглядають як до зміни ([quickstart.md](quickstart.md), розділ 3).
-- [ ] T016 Запустити `npx expo lint` і `npx tsc --noEmit`. Поставити статус специфікації `Implemented`, позначити задачі `[X]`, закомітити `specs/022-tiles-single-row/` і `docs/patterns/duo-layout.md`. Видалити `<root>` і копії `read_file`.
+- [ ] T016 Запустити `npx expo lint` і `npx tsc --noEmit`. Поставити статус специфікації `Implemented`, позначити задачі `[X]`, закомітити `specs/022-tiles-single-row/`, `docs/patterns/duo-layout.md` і `docs/patterns/README.md`. Видалити `<root>` і копії `read_file`.
 
 ---
 

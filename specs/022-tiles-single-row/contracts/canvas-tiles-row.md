@@ -7,7 +7,7 @@
 | Файл | Зміна |
 |------|-------|
 | `project/Property.dc.html` | обидва блоки `.tiles`: один ряд, що гортається; склад кнопок за [research R3](../research.md); у `<helmet>` — правило, що ховає смугу прокрутки |
-| `project/duo.css` | `clip-path` для `.tiles` у лівій панелі ландшафту й у Split View ([research R7](../research.md)) |
+| `project/duo.css` | `clip-path` для ряду кнопок біля згину: у лівій і правій панелі ландшафту та в Split View ([research R7](../research.md)) |
 | `project/DuoP_Property.dc.html`, `project/DuoP_PropertyArchived.dc.html` | перераховані правила згину в `<helmet>` |
 | усі інші файли, зокрема `ui.css`, `canvas.json`, решта телефонних і Duo-артбордів | без змін |
 
@@ -37,6 +37,7 @@
 
 ```css
 .land .pane-left .tiles-row,.split .pane-left .tiles-row{clip-path:inset(-24px 16px -24px -24px)}
+.land .pane-right .tiles-row{clip-path:inset(-24px -24px -24px 16px)}
 ```
 
 Правила фічі 021 (`margin-right` / `margin-left: 72px` для `.tiles` у панелях з колонкою) не змінюються.
