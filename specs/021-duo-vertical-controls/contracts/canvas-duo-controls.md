@@ -15,7 +15,6 @@
 | `.duo-tabs .tab` | 56 × 54 pt; вигляд `.tab` / `.tab.on` (+ `green` / `purple` / `power`) з `ui.css` |
 | `.land .pane-right.inset-col` | правий відступ 72 pt для вмісту імпортованого екрана (герой, аркуш, прокрутка, аркуші й діалоги) |
 | `.split .pane-left.inset-col` | лівий відступ 72 pt для вмісту |
-| `.duo .pane .col-moved` | приховує в панелі кнопки, що перейшли в колонку |
 | `.duo.land .pane .tabbar`, `.duo.split .pane .tabbar` | `display:none` (телефонний таб-бар замінено капсулою) |
 | `.duo.port .pane .tabbar` | показується (правило фічі 020 `display:none` знімається для портрета) |
 
